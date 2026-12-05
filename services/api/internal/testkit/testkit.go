@@ -231,3 +231,21 @@ func (c *Client) RawNoCSRF(req *http.Request) (int, []byte) {
 	b, _ := io.ReadAll(res.Body)
 	return res.StatusCode, b
 }
+
+// Invite adds a new person to owner's business with a role, through the emailed invitation.
+func (e *Env) Invite(owner *Client, name, role string) *Client {
+	e.T.Helper()
+	email := strings.ToLower(strings.ReplaceAll(name, " ", ".")) + "@example.co.za"
+	owner.Must(201, "POST", owner.B("/invitations"), map[string]any{"email": email, "role": role}, nil)
+	msg, ok := e.Mailer.Last()
+	i := strings.Index(msg.Text, "token=")
+	if !ok || msg.To != email || i < 0 {
+		e.T.Fatalf("no invitation email for %s", email)
+	}
+	token := strings.TrimSpace(msg.Text[i+len("token="):])
+	c := e.Client()
+	c.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": email, "password": "correct horse battery staple", "full_name": name}, nil)
+	c.Must(200, "POST", "/api/v1/invitations/accept", map[string]any{"token": token}, nil)
+	c.Biz = owner.Biz
+	return c
+}

@@ -2,6 +2,7 @@
 package server
 
 import (
+	"github.com/wedeliver01/business-os/services/api/openapi"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -57,6 +58,11 @@ func New(d Deps) (http.Handler, error) {
 		httpx.JSON(w, 200, map[string]string{"status": "ready"})
 	})
 	r.Route("/api/v1", func(r chi.Router) {
+		r.Get("/openapi.json", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Cache-Control", "public, max-age=300")
+			_, _ = w.Write(openapi.JSON)
+		})
 		idH.PublicRoutes(r)
 		r.Group(func(r chi.Router) {
 			r.Use(idH.Middleware)

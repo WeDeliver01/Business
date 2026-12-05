@@ -315,6 +315,21 @@ func DashboardFor(ctx context.Context, q database.Querier, p *authz.Principal, t
 		alert(authz.PeriodsClose, Alert{"info", "periods_open", fmt.Sprintf("%d earlier month%s not closed", openMonths, plural(openMonths)),
 			"Closing a month locks it against back-dated changes.", drill("accounting_periods")})
 	}
+	// The series carries revenue and expenses (reports) and cash (banking); strip what the role
+	// may not see so the chart cannot leak figures the metrics withhold.
+	seeReports, seeCash := p.Can(authz.ReportsView), p.Can(authz.BankingView)
+	if !seeReports && !seeCash {
+		d.Months = []MonthPoint{}
+	}
+	for i := range d.Months {
+		if !seeReports {
+			d.Months[i].Revenue, d.Months[i].Expenses, d.Months[i].Profit, d.Months[i].Drill = 0, 0, 0, nil
+		}
+		if !seeCash {
+			d.Months[i].CashIn, d.Months[i].CashOut, d.Months[i].Cash = 0, 0, 0
+		}
+	}
+
 	return d, nil
 }
 
