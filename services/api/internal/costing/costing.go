@@ -5,7 +5,6 @@ package costing
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -18,6 +17,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/platform/authz"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/database"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/httpx"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/numbering"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/money"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/validate"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/web"
@@ -333,8 +333,15 @@ type ProjectInput struct {
 
 func (h *Handler) createProject(w http.ResponseWriter, r *http.Request) {
 	web.Body(h.db, w, r, 201, func(ctx context.Context, tx pgx.Tx, p *authz.Principal, in ProjectInput) (Project, error) {
-		if in.Code == nil || in.Name == nil || strings.TrimSpace(*in.Code) == "" || strings.TrimSpace(*in.Name) == "" {
-			return Project{}, httpx.Invalid(map[string]string{"code": "code and name are required"})
+		if in.Name == nil || strings.TrimSpace(*in.Name) == "" {
+			return Project{}, httpx.Invalid(map[string]string{"name": "is required"})
+		}
+		if in.Code == nil || strings.TrimSpace(*in.Code) == "" {
+			code, _, err := numbering.Next(ctx, tx, p.BusinessID, "PRJ")
+			if err != nil {
+				return Project{}, err
+			}
+			in.Code = &code
 		}
 		var id uuid.UUID
 		err := tx.QueryRow(ctx, `INSERT INTO projects (business_id, code, name, customer_id, budget_revenue_cents, budget_cost_cents, start_date, end_date)
@@ -436,11 +443,10 @@ func (h *Handler) createJob(w http.ResponseWriter, r *http.Request) {
 			code = strings.TrimSpace(*in.Code)
 		}
 		if code == "" {
-			var n int64
-			if err := tx.QueryRow(ctx, `SELECT count(*) + 1 FROM jobs`).Scan(&n); err != nil {
+			var err error
+			if code, _, err = numbering.Next(ctx, tx, p.BusinessID, "JOB"); err != nil {
 				return Job{}, err
 			}
-			code = fmt.Sprintf("JOB-%04d", n)
 		}
 		var id uuid.UUID
 		if err := tx.QueryRow(ctx, `INSERT INTO jobs (business_id, code, name, project_id, customer_id, quoted_cents) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,

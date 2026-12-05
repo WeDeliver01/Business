@@ -514,7 +514,7 @@ func (h *Handler) ledgerLines(w http.ResponseWriter, r *http.Request) {
 	}
 	filters := map[string]string{}
 	ids := map[string]*uuid.UUID{}
-	for _, k := range []string{"account_id", "project_id", "job_id", "cost_centre_id", "customer_id", "supplier_id"} {
+	for _, k := range []string{"account_id", "project_id", "job_id", "cost_centre_id", "customer_id", "supplier_id", "tax_rate_id"} {
 		v, err := web.QUUID(r, k)
 		if err != nil {
 			httpx.Fail(w, r, err)
@@ -524,6 +524,10 @@ func (h *Handler) ledgerLines(w http.ResponseWriter, r *http.Request) {
 		if v != nil {
 			filters[k] = v.String()
 		}
+	}
+	cashOnly := web.QString(r, "cash") == "true"
+	if cashOnly {
+		filters["cash"] = "true"
 	}
 	types := splitList(web.QString(r, "type"))
 	subtypes := splitList(web.QString(r, "subtype"))
@@ -538,12 +542,15 @@ func (h *Handler) ledgerLines(w http.ResponseWriter, r *http.Request) {
 		where := `($1::uuid IS NULL OR l.account_id = $1) AND ($2::uuid IS NULL OR l.project_id = $2)
 			AND ($3::uuid IS NULL OR l.job_id = $3) AND ($4::uuid IS NULL OR l.cost_centre_id = $4)
 			AND ($5::uuid IS NULL OR l.customer_id = $5) AND ($6::uuid IS NULL OR l.supplier_id = $6)
-			AND (cardinality($7::text[]) = 0 OR a.type = ANY($7)) AND (cardinality($8::text[]) = 0 OR a.subtype = ANY($8))`
-		args := []any{ids["account_id"], ids["project_id"], ids["job_id"], ids["cost_centre_id"], ids["customer_id"], ids["supplier_id"], types, subtypes}
+			AND (cardinality($7::text[]) = 0 OR a.type = ANY($7)) AND (cardinality($8::text[]) = 0 OR a.subtype = ANY($8))
+			AND ($9::uuid IS NULL OR l.tax_rate_id = $9)
+			AND (NOT $10::bool OR EXISTS (SELECT 1 FROM journal_lines bl JOIN accounts ba ON ba.id = bl.account_id
+			                              WHERE bl.journal_entry_id = l.journal_entry_id AND ba.subtype = 'bank'))`
+		args := []any{ids["account_id"], ids["project_id"], ids["job_id"], ids["cost_centre_id"], ids["customer_id"], ids["supplier_id"], types, subtypes, ids["tax_rate_id"], cashOnly}
 		res := LedgerResult{From: web.D(from), To: web.D(to), Filters: filters}
 		err := tx.QueryRow(ctx, `SELECT coalesce(sum(l.debit_cents - l.credit_cents),0)
 			FROM journal_lines l JOIN journal_entries e ON e.id = l.journal_entry_id JOIN accounts a ON a.id = l.account_id
-			WHERE `+where+` AND e.entry_date < $9`, append(args, from)...).Scan(&res.OpeningCents)
+			WHERE `+where+` AND e.entry_date < $11`, append(args, from)...).Scan(&res.OpeningCents)
 		if err != nil {
 			return res, err
 		}
@@ -551,10 +558,10 @@ func (h *Handler) ledgerLines(w http.ResponseWriter, r *http.Request) {
 			SELECT e.id AS journal_entry_id, l.id AS line_id, e.entry_date, e.reference, e.description AS entry_description,
 			       l.description AS line_description, e.source_type, e.source_id, l.account_id, a.code AS account_code,
 			       a.name AS account_name, l.debit_cents, l.credit_cents,
-			       $9::bigint + sum(l.debit_cents - l.credit_cents) OVER (ORDER BY e.entry_date, e.entry_number, l.line_no) AS running_balance_cents
+			       $11::bigint + sum(l.debit_cents - l.credit_cents) OVER (ORDER BY e.entry_date, e.entry_number, l.line_no) AS running_balance_cents
 			FROM journal_lines l JOIN journal_entries e ON e.id = l.journal_entry_id JOIN accounts a ON a.id = l.account_id
-			WHERE `+where+` AND e.entry_date BETWEEN $10 AND $11
-			ORDER BY e.entry_date, e.entry_number, l.line_no LIMIT $12`, append(args, res.OpeningCents, from, to, max+1)...))
+			WHERE `+where+` AND e.entry_date BETWEEN $12 AND $13
+			ORDER BY e.entry_date, e.entry_number, l.line_no LIMIT $14`, append(args, res.OpeningCents, from, to, max+1)...))
 		if err != nil {
 			return res, err
 		}
@@ -563,7 +570,7 @@ func (h *Handler) ledgerLines(w http.ResponseWriter, r *http.Request) {
 		}
 		err = tx.QueryRow(ctx, `SELECT coalesce(sum(l.debit_cents),0), coalesce(sum(l.credit_cents),0)
 			FROM journal_lines l JOIN journal_entries e ON e.id = l.journal_entry_id JOIN accounts a ON a.id = l.account_id
-			WHERE `+where+` AND e.entry_date BETWEEN $9 AND $10`, append(args, from, to)...).Scan(&res.DebitCents, &res.CreditCents)
+			WHERE `+where+` AND e.entry_date BETWEEN $11 AND $12`, append(args, from, to)...).Scan(&res.DebitCents, &res.CreditCents)
 		res.ClosingCents = res.OpeningCents + res.DebitCents - res.CreditCents
 		return res, err
 	})

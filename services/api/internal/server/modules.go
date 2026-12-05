@@ -10,6 +10,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/ledger"
 	"github.com/wedeliver01/business-os/services/api/internal/payments"
 	"github.com/wedeliver01/business-os/services/api/internal/reconciliation"
+	"github.com/wedeliver01/business-os/services/api/internal/reports"
 )
 
 // extraModules builds the business modules beyond the ledger. Services are shared so that one
@@ -31,5 +32,6 @@ func extraModules(d Deps, led *ledger.Service) ([]Module, error) {
 		documents.NewHandler(d.DB, docs),
 		banking.NewHandler(d.DB, led, docs, d.Config.MaxUploadBytes),
 		reconciliation.NewHandler(d.DB, led, pay, exp),
+		reports.NewHandler(d.DB),
 	}, nil
 }
