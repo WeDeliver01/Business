@@ -178,6 +178,6 @@ function UserMenu() {
 }
 
 function initialsOf(name?: string | null): string {
-  return (name ?? "").split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+  return (name ?? "").split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w)).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 }
 
