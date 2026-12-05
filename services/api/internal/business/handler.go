@@ -195,7 +195,7 @@ func (h *Handler) members(w http.ResponseWriter, r *http.Request) {
 		rows, err := database.Collect[Member](tx.Query(ctx, `
 			SELECT m.user_id, u.email, u.full_name, m.role, m.status, u.mfa_enabled, u.last_login_at, m.created_at AS joined_at
 			FROM business_members m JOIN users u ON u.id = m.user_id WHERE m.business_id = app_business_id()
-			ORDER BY array_position(ARRAY['owner','administrator','finance_manager','accountant','procurement_manager','employee','viewer'], m.role), u.full_name`))
+			ORDER BY array_position(ARRAY['owner','administrator','manager','finance_manager','accountant','sales','operations','procurement_manager','employee','viewer'], m.role), u.full_name`))
 		return httpx.List[Member]{Data: rows}, err
 	})
 }

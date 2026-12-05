@@ -47,6 +47,18 @@ const (
 	ForecastsManage      Permission = "forecasts.manage"
 	DocumentsManage      Permission = "documents.manage"
 	ReadinessManage      Permission = "readiness.manage"
+	CRMView              Permission = "crm.view"
+	CRMManage            Permission = "crm.manage"
+	WorkView             Permission = "work.view"
+	WorkManage           Permission = "work.manage"
+	TeamView             Permission = "team.view"
+	TeamManage           Permission = "team.manage"
+	LeaveApprove         Permission = "leave.approve"
+	WorkflowsManage      Permission = "workflows.manage"
+	InventoryView        Permission = "inventory.view"
+	InventoryManage      Permission = "inventory.manage"
+	AssetsView           Permission = "assets.view"
+	AssetsManage         Permission = "assets.manage"
 )
 
 // Catalog is every permission with a description, in display order.
@@ -55,7 +67,19 @@ var Catalog = []struct {
 	Group       string     `json:"group"`
 	Description string     `json:"description"`
 }{
-	{DashboardView, "Overview", "See the dashboard"},
+	{DashboardView, "Overview", "See the dashboards"},
+	{CRMView, "Customers and CRM", "See leads, the pipeline, customer relationships and interactions"},
+	{CRMManage, "Customers and CRM", "Capture and convert leads, log interactions, edit customer relationships"},
+	{WorkView, "Work and projects", "See every task and project (everyone sees work assigned to them)"},
+	{WorkManage, "Work and projects", "Create and edit any task, project and milestone"},
+	{TeamView, "Team", "See the team directory"},
+	{TeamManage, "Team", "Manage employment records, teams and leave for everyone"},
+	{LeaveApprove, "Team", "Approve or reject leave requests"},
+	{WorkflowsManage, "Operations", "Create workflow templates and start checklists for others"},
+	{InventoryView, "Products and inventory", "See stock levels and movements"},
+	{InventoryManage, "Products and inventory", "Record stock receipts, issues, adjustments and stocktakes"},
+	{AssetsView, "Assets", "See the asset register and maintenance history"},
+	{AssetsManage, "Assets", "Register assets, assign custodians and log maintenance"},
 	{LedgerView, "Finances", "See the chart of accounts, journals and ledger"},
 	{AccountsManage, "Finances", "Create and edit accounts, tax rates and opening balances"},
 	{JournalsPost, "Finances", "Post manual journal entries"},
@@ -89,7 +113,7 @@ var Catalog = []struct {
 	{AuditView, "Settings", "See the audit log"},
 }
 
-var Roles = []string{"owner", "administrator", "finance_manager", "accountant", "procurement_manager", "employee", "viewer"}
+var Roles = []string{"owner", "administrator", "manager", "finance_manager", "accountant", "sales", "operations", "procurement_manager", "employee", "viewer"}
 
 func all() []Permission {
 	out := make([]Permission, 0, len(Catalog))
@@ -100,23 +124,40 @@ func all() []Permission {
 }
 
 var views = []Permission{DashboardView, LedgerView, SalesView, PurchasesView, BankingView, OperationsView,
-	ProcurementView, ForecastsView, ReportsView, DocumentsView, ReadinessView, MembersView}
+	ProcurementView, ForecastsView, ReportsView, DocumentsView, ReadinessView, MembersView,
+	CRMView, WorkView, TeamView, InventoryView, AssetsView}
+
+// businessViews are the read permissions of the business management workspace.
+var businessViews = []Permission{DashboardView, CRMView, WorkView, TeamView, InventoryView, AssetsView, DocumentsView, MembersView}
 
 // Defaults are the grants a new business starts with. Owners always hold everything.
 func Defaults() map[string][]Permission {
 	finance := append(slices.Clone(views), AuditView, AccountsManage, JournalsPost, JournalsReverse, PeriodsClose,
 		SalesManage, PurchasesManage, PaymentsManage, TransactionsManage, BankingManage, ReconciliationManage,
 		OperationsManage, ProcurementRequest, ProcurementManage, ProcurementApprove, ForecastsManage, DocumentsManage, ReadinessManage)
-	accountant := append(slices.Clone(views), AuditView, AccountsManage, JournalsPost, JournalsReverse, PeriodsClose,
+	// The external accountant reviews and corrects the books but does not see people or sales work.
+	accountant := []Permission{DashboardView, LedgerView, SalesView, PurchasesView, BankingView, OperationsView,
+		ProcurementView, ForecastsView, ReportsView, DocumentsView, ReadinessView, MembersView, InventoryView, AssetsView,
+		AuditView, AccountsManage, JournalsPost, JournalsReverse, PeriodsClose,
 		SalesManage, PurchasesManage, PaymentsManage, TransactionsManage, BankingManage, ReconciliationManage,
-		ForecastsManage, DocumentsManage, ReadinessManage)
+		ForecastsManage, DocumentsManage, ReadinessManage}
+	// Managers run the operation; finance access is granted per business, not by default.
+	manager := append(slices.Clone(businessViews), CRMManage, WorkManage, TeamManage, LeaveApprove, WorkflowsManage,
+		InventoryManage, AssetsManage, OperationsView, ProcurementView, ProcurementRequest, ProcurementApprove, DocumentsManage)
+	sales := []Permission{DashboardView, CRMView, CRMManage, SalesView, TeamView, DocumentsView, DocumentsManage, MembersView}
+	operations := []Permission{DashboardView, WorkView, WorkManage, WorkflowsManage, InventoryView, InventoryManage,
+		AssetsView, AssetsManage, CRMView, TeamView, OperationsView, ProcurementView, ProcurementRequest,
+		DocumentsView, DocumentsManage, MembersView}
 	return map[string][]Permission{
 		"owner":               all(),
 		"administrator":       all(),
+		"manager":             manager,
 		"finance_manager":     finance,
 		"accountant":          accountant,
-		"procurement_manager": {DashboardView, PurchasesView, ProcurementView, OperationsView, DocumentsView, ProcurementRequest, ProcurementManage, ProcurementApprove, PurchasesManage, DocumentsManage, MembersView},
-		"employee":            {DashboardView, ProcurementView, ProcurementRequest, DocumentsView, DocumentsManage, MembersView},
+		"sales":               sales,
+		"operations":          operations,
+		"procurement_manager": {DashboardView, PurchasesView, ProcurementView, OperationsView, DocumentsView, ProcurementRequest, ProcurementManage, ProcurementApprove, PurchasesManage, DocumentsManage, MembersView, InventoryView, InventoryManage, AssetsView, TeamView},
+		"employee":            {DashboardView, ProcurementView, ProcurementRequest, DocumentsView, DocumentsManage, MembersView, TeamView},
 		"viewer":              slices.Clone(views),
 	}
 }

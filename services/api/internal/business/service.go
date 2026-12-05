@@ -172,6 +172,9 @@ func (s *Service) Create(ctx context.Context, p *authz.Principal, in CreateInput
 		}{{"STD", "Standard rate 15%", "standard", 1500}, {"ZERO", "Zero rated", "zero", 0}, {"EXEMPT", "Exempt", "exempt", 0}, {"NONE", "No VAT", "no_vat", 0}} {
 			batch.Queue(`INSERT INTO tax_rates (business_id, code, name, kind, rate_bp) VALUES ($1,$2,$3,$4,$5)`, id, t.code, t.name, t.kind, t.bp)
 		}
+		for i, st := range DefaultPipeline {
+			batch.Queue(`INSERT INTO pipeline_stages (business_id, name, position, outcome) VALUES ($1,$2,$3,$4)`, id, st[0], i+1, st[1])
+		}
 		batch.Queue(`INSERT INTO subscriptions (business_id, plan, status, trial_ends_at) VALUES ($1,'essential','trialing', now() + interval '30 days')`, id)
 		if err := tx.SendBatch(ctx, batch).Close(); err != nil {
 			return err
@@ -185,6 +188,9 @@ func (s *Service) Create(ctx context.Context, p *authz.Principal, in CreateInput
 	})
 	return out, err
 }
+
+// DefaultPipeline is the sales pipeline a new business starts with: name and outcome.
+var DefaultPipeline = [][2]string{{"New", "open"}, {"Contacted", "open"}, {"Qualified", "open"}, {"Quote sent", "open"}, {"Won", "won"}, {"Lost", "lost"}}
 
 func mustJSON(v any) []byte {
 	b, _ := json.Marshal(v)

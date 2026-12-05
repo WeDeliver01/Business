@@ -367,7 +367,7 @@ func (h *Handler) updateProject(w http.ResponseWriter, r *http.Request) {
 	web.Body(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal, in ProjectInput) (Project, error) {
 		if in.Status != nil {
 			v := validate.V{}
-			v.OneOf("status", *in.Status, "active", "completed", "cancelled")
+			v.OneOf("status", *in.Status, "planned", "active", "on_hold", "completed", "cancelled")
 			if f := v.Result(); f != nil {
 				return Project{}, httpx.Invalid(f)
 			}

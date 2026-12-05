@@ -17,8 +17,8 @@ import (
 )
 
 var roleTitles = map[string]string{
-	"owner": "Owner", "administrator": "Admin", "finance_manager": "Finance mgr", "accountant": "Accountant",
-	"procurement_manager": "Procurement mgr", "employee": "Employee", "viewer": "Viewer",
+	"owner": "Owner", "administrator": "Admin", "manager": "Manager", "finance_manager": "Finance mgr", "accountant": "Accountant",
+	"sales": "Sales", "operations": "Operations", "procurement_manager": "Procurement mgr", "employee": "Employee", "viewer": "Viewer",
 }
 
 func main() {

@@ -24,10 +24,12 @@ type Handler struct{ db *database.DB }
 func NewHandler(db *database.DB) *Handler { return &Handler{db: db} }
 
 func (h *Handler) Routes(r chi.Router) {
-	r.With(authz.Require(authz.SalesView)).Get("/customers", h.listCustomers)
-	r.With(authz.Require(authz.SalesManage)).Post("/customers", h.createCustomer)
-	r.With(authz.Require(authz.SalesView)).Get("/customers/{id}", h.getCustomer)
-	r.With(authz.Require(authz.SalesManage)).Patch("/customers/{id}", h.updateCustomer)
+	// A customer is one shared record: the Business workspace reaches it through CRM permissions
+	// and Finance through sales permissions. Balances and credit terms need sales.view.
+	r.With(anyOf(authz.SalesView, authz.CRMView)).Get("/customers", h.listCustomers)
+	r.With(anyOf(authz.SalesManage, authz.CRMManage)).Post("/customers", h.createCustomer)
+	r.With(anyOf(authz.SalesView, authz.CRMView)).Get("/customers/{id}", h.getCustomer)
+	r.With(anyOf(authz.SalesManage, authz.CRMManage)).Patch("/customers/{id}", h.updateCustomer)
 	r.With(anyOf(authz.PurchasesView, authz.ProcurementView)).Get("/suppliers", h.listSuppliers)
 	r.With(anyOf(authz.PurchasesManage, authz.ProcurementManage)).Post("/suppliers", h.createSupplier)
 	r.With(anyOf(authz.PurchasesView, authz.ProcurementView)).Get("/suppliers/{id}", h.getSupplier)
@@ -63,9 +65,16 @@ type Customer struct {
 	CreditLimitCents *int64    `json:"credit_limit_cents" db:"credit_limit_cents"`
 	Notes            *string   `json:"notes" db:"notes"`
 	IsActive         bool      `json:"is_active" db:"is_active"`
-	OutstandingCents int64     `json:"outstanding_cents" db:"outstanding_cents"`
-	OverdueCents     int64     `json:"overdue_cents" db:"overdue_cents"`
+	OutstandingCents *int64    `json:"outstanding_cents" db:"outstanding_cents"`
+	OverdueCents     *int64    `json:"overdue_cents" db:"overdue_cents"`
 	CreatedAt        time.Time `json:"created_at" db:"created_at"`
+}
+
+// redactFinance hides money owed and credit terms from people without sales.view.
+func redactFinance(p *authz.Principal, c *Customer) {
+	if !p.Can(authz.SalesView) {
+		c.OutstandingCents, c.OverdueCents, c.CreditLimitCents = nil, nil, nil
+	}
 }
 
 type Supplier struct {
@@ -108,6 +117,9 @@ func (h *Handler) listCustomers(w http.ResponseWriter, r *http.Request) {
 		rows, err := database.Collect[Customer](tx.Query(ctx, customerSelect+`
 			WHERE ($2 OR c.is_active) AND ($3 = '' OR c.name ILIKE '%' || $3 || '%' OR c.email ILIKE '%' || $3 || '%')
 			GROUP BY c.id ORDER BY c.name`, web.Today(), all, q))
+		for i := range rows {
+			redactFinance(p, &rows[i])
+		}
 		return httpx.List[Customer]{Data: rows}, err
 	})
 }
@@ -123,6 +135,7 @@ func (h *Handler) getCustomer(w http.ResponseWriter, r *http.Request) {
 		if database.NotFound(err) {
 			return c, httpx.NotFound("customer")
 		}
+		redactFinance(p, &c)
 		return c, err
 	})
 }
@@ -137,6 +150,18 @@ type CustomerInput struct {
 	CreditLimitCents *int64  `json:"credit_limit_cents"`
 	Notes            *string `json:"notes"`
 	IsActive         *bool   `json:"is_active"`
+}
+
+// financeAllowed keeps billing terms with Finance: VAT number, payment terms and credit limit
+// need sales.manage, so CRM users can keep contact details current without changing them.
+func (in CustomerInput) financeAllowed(p *authz.Principal) error {
+	if p.Can(authz.SalesManage) {
+		return nil
+	}
+	if in.VATNumber != nil || in.PaymentTermsDays != nil || in.CreditLimitCents != nil {
+		return httpx.Forbidden("VAT number, payment terms and credit limit need the sales.manage permission")
+	}
+	return nil
 }
 
 func (in CustomerInput) check(create bool) map[string]string {
@@ -175,14 +200,17 @@ func (h *Handler) createCustomer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	web.Tx(h.db, w, r, 201, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (Customer, error) {
+		if err := in.financeAllowed(p); err != nil {
+			return Customer{}, err
+		}
 		terms := 30
 		if in.PaymentTermsDays != nil {
 			terms = *in.PaymentTermsDays
 		}
 		var id uuid.UUID
-		err := tx.QueryRow(ctx, `INSERT INTO customers (business_id, name, email, phone, vat_number, billing_address, payment_terms_days, credit_limit_cents, notes)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`, p.BusinessID, strings.TrimSpace(*in.Name), in.Email, in.Phone, in.VATNumber,
-			in.BillingAddress, terms, in.CreditLimitCents, in.Notes).Scan(&id)
+		err := tx.QueryRow(ctx, `INSERT INTO customers (business_id, name, email, phone, vat_number, billing_address, payment_terms_days, credit_limit_cents, notes, created_by, owner_user_id, source)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,'direct') RETURNING id`, p.BusinessID, strings.TrimSpace(*in.Name), in.Email, in.Phone, in.VATNumber,
+			in.BillingAddress, terms, in.CreditLimitCents, in.Notes, p.UserID).Scan(&id)
 		if err != nil {
 			return Customer{}, err
 		}
@@ -190,7 +218,11 @@ func (h *Handler) createCustomer(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return c, err
 		}
-		return c, audit.Record(ctx, tx, "customer.create", "customer", id.String(), nil, c)
+		if err := audit.Record(ctx, tx, "customer.create", "customer", id.String(), nil, c); err != nil {
+			return c, err
+		}
+		redactFinance(p, &c)
+		return c, nil
 	})
 }
 
@@ -217,6 +249,9 @@ func (h *Handler) updateCustomer(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return before, err
 		}
+		if err := in.financeAllowed(p); err != nil {
+			return before, err
+		}
 		_, err = tx.Exec(ctx, `UPDATE customers SET name = coalesce($2, name), email = coalesce($3, email), phone = coalesce($4, phone),
 			vat_number = coalesce($5, vat_number), billing_address = coalesce($6, billing_address),
 			payment_terms_days = coalesce($7, payment_terms_days), credit_limit_cents = coalesce($8, credit_limit_cents),
@@ -229,7 +264,11 @@ func (h *Handler) updateCustomer(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return after, err
 		}
-		return after, audit.Record(ctx, tx, "customer.update", "customer", id.String(), before, after)
+		if err := audit.Record(ctx, tx, "customer.update", "customer", id.String(), before, after); err != nil {
+			return after, err
+		}
+		redactFinance(p, &after)
+		return after, nil
 	})
 }
 

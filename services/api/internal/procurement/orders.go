@@ -133,7 +133,8 @@ func (h *Handler) listOrders(w http.ResponseWriter, r *http.Request) {
 	}
 	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (httpx.List[Order], error) {
 		rows, err := database.Collect[Order](tx.Query(ctx, orderSelect+`
-			WHERE ($1 = '' OR o.status = $1) AND ($2::uuid IS NULL OR o.supplier_id = $2) ORDER BY o.order_date DESC, o.created_at DESC LIMIT 500`, status, supplier))
+			WHERE ($1 = '' OR o.status = $1 OR ($1 = 'late' AND o.status IN ('approved','partially_received') AND o.expected_date < $3::date))
+			  AND ($2::uuid IS NULL OR o.supplier_id = $2) ORDER BY o.order_date DESC, o.created_at DESC LIMIT 500`, status, supplier, web.Today()))
 		return httpx.List[Order]{Data: rows}, err
 	})
 }
@@ -607,9 +608,19 @@ func (h *Handler) receive(w http.ResponseWriter, r *http.Request) {
 				continue
 			}
 			any = true
-			if _, err := tx.Exec(ctx, `INSERT INTO goods_receipt_lines (business_id, goods_receipt_id, purchase_order_line_id, quantity_received, quantity_rejected, note)
-				VALUES ($1,$2,$3,$4,$5,$6)`, p.BusinessID, grnID, l.ID, rl.QuantityReceived, rl.QuantityRejected, rl.Note); err != nil {
+			var grlID uuid.UUID
+			if err := tx.QueryRow(ctx, `INSERT INTO goods_receipt_lines (business_id, goods_receipt_id, purchase_order_line_id, quantity_received, quantity_rejected, note)
+				VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`, p.BusinessID, grnID, l.ID, rl.QuantityReceived, rl.QuantityRejected, rl.Note).Scan(&grlID); err != nil {
 				return nil, err
+			}
+			// Accepted quantities of stock-tracked items enter stock. Quantities only: receiving
+			// goods posts nothing to the ledger; the supplier bill does that.
+			if l.ProductID != nil && accepted > 0 {
+				if _, err := tx.Exec(ctx, `INSERT INTO stock_movements (business_id, product_id, kind, quantity, reason, goods_receipt_line_id, project_id, occurred_at, created_by)
+					SELECT $1, pr.id, 'receipt', $3, $4, $5, $6, $7::date, $8 FROM products pr WHERE pr.id = $2 AND pr.track_stock`,
+					p.BusinessID, *l.ProductID, accepted, "Received on "+number, grlID, o.ProjectID, in.ReceivedDate, p.UserID); err != nil {
+					return nil, err
+				}
 			}
 			if _, err := tx.Exec(ctx, `UPDATE purchase_order_lines SET quantity_received = quantity_received + $2 WHERE id = $1`, l.ID, accepted); err != nil {
 				return nil, err
