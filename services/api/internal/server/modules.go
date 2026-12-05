@@ -10,6 +10,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/invoicing"
 	"github.com/wedeliver01/business-os/services/api/internal/ledger"
 	"github.com/wedeliver01/business-os/services/api/internal/payments"
+	"github.com/wedeliver01/business-os/services/api/internal/procurement"
 	"github.com/wedeliver01/business-os/services/api/internal/reconciliation"
 	"github.com/wedeliver01/business-os/services/api/internal/reports"
 )
@@ -35,5 +36,6 @@ func extraModules(d Deps, led *ledger.Service) ([]Module, error) {
 		reconciliation.NewHandler(d.DB, led, pay, exp),
 		reports.NewHandler(d.DB),
 		forecasting.NewHandler(d.DB),
+		procurement.NewHandler(d.DB, led, exp),
 	}, nil
 }
