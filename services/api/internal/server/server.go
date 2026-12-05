@@ -38,7 +38,11 @@ func New(d Deps) (http.Handler, error) {
 	modules := []Module{
 		ledger.NewHandler(d.DB, led),
 	}
-	modules = append(modules, extraModules(d, led)...)
+	extra, err := extraModules(d, led)
+	if err != nil {
+		return nil, err
+	}
+	modules = append(modules, extra...)
 
 	userLimiter := ratelimit.New(600, 120)
 
