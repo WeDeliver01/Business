@@ -1,0 +1,11 @@
+node_modules/
+.next/
+dist/
+var/
+*.log
+.env
+.env.local
+coverage/
+test-results/
+playwright-report/
+services/api/bin/

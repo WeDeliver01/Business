@@ -1,0 +1,76 @@
+// Package server wires every module into one HTTP handler.
+package server
+
+import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/wedeliver01/business-os/services/api/internal/business"
+	"github.com/wedeliver01/business-os/services/api/internal/identity"
+	"github.com/wedeliver01/business-os/services/api/internal/ledger"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/authz"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/config"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/database"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/httpx"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/mailer"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/ratelimit"
+)
+
+type Deps struct {
+	Config config.Config
+	DB     *database.DB
+	Mailer mailer.Mailer
+}
+
+// Module is anything that mounts routes under /businesses/{businessID}.
+type Module interface{ Routes(r chi.Router) }
+
+func New(d Deps) (http.Handler, error) {
+	idSvc, err := identity.NewService(d.DB, d.Config, d.Mailer)
+	if err != nil {
+		return nil, err
+	}
+	idH := identity.NewHandler(idSvc)
+	bizSvc := business.NewService(d.DB, d.Config, d.Mailer)
+	bizH := business.NewHandler(d.DB, bizSvc)
+	led := ledger.NewService()
+
+	modules := []Module{
+		ledger.NewHandler(d.DB, led),
+	}
+	modules = append(modules, extraModules(d, led)...)
+
+	userLimiter := ratelimit.New(600, 120)
+
+	r := chi.NewRouter()
+	r.Use(httpx.RequestContext(d.Config.TrustProxyHeader), httpx.Recover, httpx.Logger, httpx.SecurityHeaders)
+	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) { httpx.JSON(w, 200, map[string]string{"status": "ok"}) })
+	r.Get("/readyz", func(w http.ResponseWriter, r *http.Request) {
+		if err := d.DB.Pool.Ping(r.Context()); err != nil {
+			httpx.JSON(w, 503, map[string]string{"status": "database unavailable"})
+			return
+		}
+		httpx.JSON(w, 200, map[string]string{"status": "ready"})
+	})
+	r.Route("/api/v1", func(r chi.Router) {
+		idH.PublicRoutes(r)
+		r.Group(func(r chi.Router) {
+			r.Use(idH.Middleware)
+			r.Use(userLimiter.Middleware(func(r *http.Request) string { return authz.From(r.Context()).UserID.String() }))
+			idH.Routes(r)
+			bizH.UserRoutes(r)
+			r.Route("/businesses/{businessID}", func(r chi.Router) {
+				r.Use(bizSvc.Membership)
+				bizH.Routes(r)
+				for _, m := range modules {
+					m.Routes(r)
+				}
+			})
+		})
+	})
+	r.NotFound(func(w http.ResponseWriter, r *http.Request) { httpx.Fail(w, r, httpx.NotFound("route")) })
+	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
+		httpx.Fail(w, r, httpx.E(http.StatusMethodNotAllowed, "method_not_allowed", "method not allowed"))
+	})
+	return r, nil
+}

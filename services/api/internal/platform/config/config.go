@@ -1,0 +1,122 @@
+// Package config reads process configuration from the environment once at start-up.
+package config
+
+import (
+	"encoding/base64"
+	"errors"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+)
+
+type Config struct {
+	Env              string // development | test | staging | production
+	HTTPAddr         string
+	DatabaseURL      string // bos_app: subject to RLS
+	MigrateURL       string // owner role, used only to run migrations
+	AppSecret        []byte // HMAC key for access and MFA tokens
+	EncryptionKey    []byte // 32-byte AES-256-GCM key for secrets at rest (MFA seeds, integration configs)
+	PublicURL        string // web origin, for links in emails and the CORS / CSRF origin check
+	AccessTokenTTL   time.Duration
+	RefreshTokenTTL  time.Duration
+	StorageDriver    string // local | s3
+	StorageDir       string
+	S3Endpoint       string
+	S3Bucket         string
+	S3AccessKey      string
+	S3SecretKey      string
+	S3UseSSL         bool
+	S3Region         string
+	MaxUploadBytes   int64
+	CookieSecure     bool
+	TrustProxyHeader bool
+	AuthRatePerMin   int // per IP on /auth endpoints
+	AuthBurst        int
+}
+
+func (c Config) Production() bool { return c.Env == "production" || c.Env == "staging" }
+
+func Load() (Config, error) {
+	c := Config{
+		Env:              get("APP_ENV", "development"),
+		HTTPAddr:         get("HTTP_ADDR", ":8080"),
+		DatabaseURL:      os.Getenv("DATABASE_URL"),
+		MigrateURL:       os.Getenv("MIGRATE_DATABASE_URL"),
+		PublicURL:        strings.TrimRight(get("PUBLIC_URL", "http://localhost:3000"), "/"),
+		AccessTokenTTL:   dur("ACCESS_TOKEN_TTL", 15*time.Minute),
+		RefreshTokenTTL:  dur("REFRESH_TOKEN_TTL", 30*24*time.Hour),
+		StorageDriver:    get("STORAGE_DRIVER", "local"),
+		StorageDir:       get("STORAGE_DIR", "./var/documents"),
+		S3Endpoint:       os.Getenv("S3_ENDPOINT"),
+		S3Bucket:         os.Getenv("S3_BUCKET"),
+		S3AccessKey:      os.Getenv("S3_ACCESS_KEY"),
+		S3SecretKey:      os.Getenv("S3_SECRET_KEY"),
+		S3UseSSL:         get("S3_USE_SSL", "true") == "true",
+		S3Region:         get("S3_REGION", "af-south-1"),
+		MaxUploadBytes:   int64(num("MAX_UPLOAD_BYTES", 20<<20)),
+		TrustProxyHeader: get("TRUST_PROXY", "false") == "true",
+		AuthRatePerMin:   num("AUTH_RATE_PER_MIN", 20),
+		AuthBurst:        num("AUTH_RATE_BURST", 10),
+	}
+	c.CookieSecure = get("COOKIE_SECURE", strconv.FormatBool(c.Production())) == "true"
+	if c.DatabaseURL == "" {
+		return c, errors.New("DATABASE_URL is required")
+	}
+	if c.MigrateURL == "" {
+		c.MigrateURL = c.DatabaseURL
+	}
+	secret := os.Getenv("APP_SECRET")
+	key := os.Getenv("APP_ENCRYPTION_KEY")
+	if c.Production() {
+		if len(secret) < 32 {
+			return c, errors.New("APP_SECRET must be at least 32 characters in production")
+		}
+		if key == "" {
+			return c, errors.New("APP_ENCRYPTION_KEY is required in production")
+		}
+	}
+	if secret == "" {
+		secret = "development-only-secret-do-not-use-in-production"
+	}
+	c.AppSecret = []byte(secret)
+	if key == "" {
+		c.EncryptionKey = []byte("development-only-encryption-key!") // 32 bytes
+	} else {
+		k, err := base64.StdEncoding.DecodeString(key)
+		if err != nil || len(k) != 32 {
+			return c, fmt.Errorf("APP_ENCRYPTION_KEY must be 32 bytes, base64 encoded")
+		}
+		c.EncryptionKey = k
+	}
+	if c.StorageDriver == "s3" && (c.S3Endpoint == "" || c.S3Bucket == "") {
+		return c, errors.New("S3_ENDPOINT and S3_BUCKET are required when STORAGE_DRIVER=s3")
+	}
+	return c, nil
+}
+
+func get(k, def string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return def
+}
+
+func dur(k string, def time.Duration) time.Duration {
+	if v := os.Getenv(k); v != "" {
+		if d, err := time.ParseDuration(v); err == nil {
+			return d
+		}
+	}
+	return def
+}
+
+func num(k string, def int) int {
+	if v := os.Getenv(k); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			return n
+		}
+	}
+	return def
+}
