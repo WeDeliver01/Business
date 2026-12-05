@@ -1,0 +1,179 @@
+# Calculation reference
+
+How every figure in Business OS is produced. All figures are computed when requested from posted journal lines and open documents ([ADR 0003](../adr/0003-ledger-source-of-truth.md)); none is stored. Amounts are integer cents and rates are basis points ([ADR 0004](../adr/0004-money-representation.md)). Each section names the code that implements it, which is the authority if this page and the code ever differ.
+
+Conventions used below:
+
+- *Natural balance*: debit minus credit for assets and expenses; credit minus debit for liabilities, equity and revenue.
+- *Bank accounts*: ledger accounts with subtype `bank`. Transfers between two bank accounts net to zero in every cash figure.
+- *Financial year*: starts the month after the business's year-end month (February by default, so 1 March).
+
+## Ledger rules
+
+`internal/ledger`, `migrations/00001_foundation.sql`
+
+| Rule | Enforcement |
+|---|---|
+| Every entry balances: total debits equal total credits, and there are at least two lines | Database trigger; the entry is rejected |
+| A line is a debit or a credit, never both, never negative | Check constraint |
+| Postings dated in a closed month are refused | Database trigger on `accounting_periods` |
+| Posted entries are never edited or deleted | Corrections post a reversal; documents are voided, which posts their reversal |
+| Reversal is allowed for manual, opening-balance and depreciation entries | Ledger service; document entries are reversed by voiding the document |
+| Receivables and payables control accounts take postings only from invoices, bills and payments | Ledger service (`TestControlAccountsNeedDocuments`) |
+| Opening balances are balanced automatically against the opening-balance equity account | Ledger service |
+| Imported bank statement lines are immutable | Database trigger |
+
+## Documents
+
+`internal/invoicing`, `internal/expenses`, `internal/payments`, `internal/platform/money`
+
+- **Line amount** = quantity × unit price, rounded half away from zero to the cent once per line.
+- **Line VAT** = line amount × rate, rounded per line. Zero-rated, exempt and no-VAT lines carry no VAT but are tagged with their rate so the VAT return can report them.
+- **Document total** = sum of line amounts + sum of line VAT.
+- **Outstanding** = total − amount paid. Payments are allocated to documents; one payment can settle several.
+- **Overdue** = outstanding > 0 and due date before today.
+
+## Dashboard
+
+`internal/reports/dashboard.go`. Metrics the member's role may not see are left out, not shown as zero.
+
+| Figure | Definition | Opens |
+|---|---|---|
+| Cash in bank | Sum of debit − credit on bank accounts for entries dated up to today | Bank ledger to today |
+| Average monthly net outflow | Mean of (cash out − cash in) on bank accounts over the last three full months, transfers excluded. Negative means cash grew | Cash flow for those months |
+| Cash runway | Cash in bank ÷ average monthly net outflow, in tenths of a month. Shown only when there is an outflow | Cash flow |
+| Revenue this month | Natural balance of revenue accounts from the 1st to today. Compared with the same days of last month | Revenue ledger lines |
+| Gross margin this month | Gross profit ÷ revenue | Income statement, month to date |
+| Net profit this month / financial year | Net profit from the income statement for the period | Income statement |
+| Owed to you | Sum of outstanding on issued and part-paid invoices | Aged receivables |
+| Overdue from customers | Outstanding on those invoices whose due date has passed | Overdue invoices |
+| You owe suppliers | Sum of outstanding on posted and part-paid bills | Aged payables |
+| Bills due in 7 days | Outstanding on bills due from today to today + 7 | Those bills |
+| VAT owed (refund if negative) | Credit − debit on the VAT output and VAT input accounts to today. Payments to SARS reduce it | VAT ledger |
+| Bank lines to reconcile | Count of statement lines with status unreconciled | Those lines |
+
+Alerts: runway under three months, cash in bank below the low-cash threshold set in Settings, overdue invoices, bills past their due date, bills due this week, bank lines older than 30 days not reconciled, a loss-making month so far, and earlier months not yet closed. Each alert opens the records behind it.
+
+## Income statement
+
+`ProfitAndLossFor` in `internal/reports/statements.go`
+
+```
+Revenue                      natural balance of revenue accounts
+- Cost of sales              natural balance of cost-of-sales expense accounts
+= Gross profit               gross margin = gross profit / revenue
+- Operating expenses         all other expense accounts except finance costs, depreciation is included here
+= Operating profit           EBITDA = operating profit + depreciation
++ Other income               revenue accounts with subtype other_income
+- Finance and other costs
+= Profit before tax
+- Income tax
+= Net profit                 net margin = net profit / revenue
+```
+
+Margins are omitted, not shown as zero, when revenue is zero. **Comparison**: the previous period of the same length, or the same dates a year earlier. Any dimension filter (customer, project, job, cost centre) narrows every line, so a filtered statement still adds up.
+
+## Balance sheet
+
+`BalanceSheetFor`. Balances to the date, by account subtype: current assets, non-current assets, current liabilities, non-current liabilities, and equity. **Current year earnings** is net profit from the start of the financial year to the date; **retained earnings** includes all earlier years' profit. The statement checks that assets = liabilities + equity and shows the difference if any; posting rules make it zero.
+
+## Cash flow (direct method)
+
+`CashFlowFor`. Every entry that moves a bank account is split by its other lines: each counterpart line's credit − debit is the cash it brought in. Because entries balance, the counterparts sum exactly to the bank movement, and transfers between banks net to zero. Each counterpart account's cash-flow category (operating, investing or financing) places it in a section. The report shows opening cash + net change = closing cash and confirms that closing cash equals the bank ledger.
+
+## Trial balance
+
+`TrialBalanceFor`. Each account's debits and credits in the range, and the closing balance. Totals of debit and credit balances must be equal; the report states whether they are.
+
+## VAT return
+
+`VATFor` in `internal/reports/analysis.go`. Lines are grouped by tax rate. A taxed line belongs to the output side when its entry carries VAT output (or, for zero-rated and exempt lines with no VAT line, when it is revenue); otherwise it is input. For each rate: net amount and VAT. **VAT payable** = output VAT − input VAT. The ledger movement on the two VAT accounts is shown beside it, so a manual posting to a VAT account without a rate shows as a difference to investigate.
+
+**Registration threshold** (`readiness.VATThresholdCents`): R1 million of taxable supplies in 12 months until 31 March 2026, R2.3 million from 1 April 2026 (SARS, [registration threshold](https://www.sars.gov.za/faq/what-is-the-new-threshold-for-vat-registration/)).
+
+## Ageing
+
+`AgeingAsOf`. Rebuilds what was outstanding at a date: documents issued by then and not voided by then, less payments dated by then that were not reversed by then. Days overdue = date − due date. Buckets: current (not yet due), 1 to 30, 31 to 60, 61 to 90, over 90. The total is shown beside the receivables or payables control-account balance so any difference is visible.
+
+## Profitability by dimension
+
+`ProfitabilityFor`. Revenue and costs are split by a dimension tag on journal lines: customer, project, job or cost centre. Lines without the tag are reported as **unallocated**, so the rows always add up to the income statement. For products, revenue comes from invoice lines and cost from each product's standard cost price × quantity.
+
+## Break-even
+
+`BreakEvenFor`. Expense accounts are classified by cost behaviour: cost of sales is variable unless set otherwise; an account with no behaviour set counts as fixed and is listed as unclassified so it can be reviewed. Income tax is excluded.
+
+```
+Contribution             = revenue - variable costs
+Contribution margin      = contribution / revenue
+Break-even revenue       = fixed costs / contribution margin      (not reachable if margin <= 0)
+Monthly figures          = period figure x 30.4375 / days in period
+Margin of safety         = (revenue - break-even revenue) / revenue
+```
+
+## Bank reconciliation
+
+`internal/reconciliation`
+
+**Suggestions for a statement line**, best first:
+
+1. *Ledger lines already posted to this bank account* with the same amount, dated within the match window (Settings, default 7 days). Score = 80 − 5 × days apart, plus 20 if the entry's reference appears on the statement line. The app labels 80 and above *strong*, 50 to 79 *possible*, below 50 *weak*.
+2. *Open invoices or bills* whose outstanding balance equals the amount, or whose number or reference appears on the statement line.
+3. *Categories* used before for statement lines from the same counterparty. The counterparty key is the first two alphabetic words of the description after bank prefixes such as "POS PURCHASE" are removed.
+
+**Matching** records which ledger lines explain a statement line. The selected lines must sit on that bank's ledger account, be unmatched, not belong to a reversed pair, and sum exactly to the statement amount. Matching never edits a journal; unmatching stamps the match as undone.
+
+**Status** at the statement date: statement balance = ledger balance + unrecorded (on the statement, not in the ledger) − unpresented (in the ledger, not yet on the statement). Any remaining difference is shown for investigation.
+
+## Fixed assets
+
+`internal/costing`. Straight-line depreciation: monthly charge = (cost − residual value) ÷ useful life in months, rounded to the cent; the final month takes the remainder so the total is exact. A depreciation run charges one month for every active asset acquired before the month ended, and skips assets already charged for that month, so it can be run more than once safely.
+
+**Recurring commitments** convert to a monthly equivalent: weekly × 52 ÷ 12, quarterly ÷ 3, annually ÷ 12.
+
+## Cash forecast
+
+`internal/forecasting/engine.go`. A list of dated cash movements summed into a daily closing balance, starting from today's cash in bank.
+
+| Layer | Date | Amount |
+|---|---|---|
+| Open invoices | Due date + this customer's average days late over the last year (weighted by amount). Already overdue: within 7 days | Outstanding |
+| Open bills | Due date. Already overdue: tomorrow | − outstanding |
+| Approved purchase orders not yet billed | Expected delivery + supplier payment terms | − order total not yet billed |
+| Recurring commitments | Each occurrence from the next due date | ± amount |
+| VAT | 25th of the next month | − VAT owed today (estimate) |
+| Run rate (optional) | Daily from the collection period (inflows) or payment period (outflows) | Trailing 90-day operating cash in and out per day, excluding transfers, opening balances, financing and investing flows, and spending already covered by recurring commitments |
+
+**Collection and payment periods** are the amount-weighted average days from issue to payment for documents settled in the last year.
+
+**Scenario assumptions** adjust layers explicitly: revenue change and cost change (basis points, applied to run rate and recurring items), payment delay (days, for all customers or one), one-off items, and recurring items. With no horizon given, a scenario's own horizon is used.
+
+**Outputs**: closing balance per day, totals in and out, the balance at 30, 60 and 90 days, and the lowest balance with its date. Items are grouped weekly in the list to stay readable.
+
+**Accuracy**: each saved snapshot's predicted balance for a target date is compared with the bank balance the ledger shows on that date once it has passed. Error = predicted − actual; the miss is |error| ÷ |actual|, averaged per horizon (for example 30, 60 and 90 days).
+
+## Financial readiness
+
+`internal/readiness/readiness.go`. Score = points earned ÷ 100 points available, as a percentage. A check that passes earns its points, one that partly passes earns half, one that fails earns none. **Grade**: ready at 85 and above, nearly ready at 65 to 84, not ready below 65. Next steps list the failing and partial checks.
+
+| Category | Check | Points | Pass | Partial |
+|---|---|---:|---|---|
+| Record keeping (30) | Bank accounts reconciled | 8 | ≥ 95% of statement lines in the last 90 days reconciled | ≥ 70% |
+| | No old unreconciled items | 4 | None older than 30 days | 5 or fewer |
+| | Past months closed | 6 | No month before last month open | 2 or fewer open |
+| | Nothing in suspense or uncategorised | 6 | Zero balance | Under R5,000 |
+| | Debtors and creditors agree with the ledger | 6 | Open documents equal control accounts | |
+| Compliance (20) | Company details complete | 5 | Registration number, address and email on file | One missing |
+| | VAT registration in order | 8 | Registered with a number, or turnover below the threshold | |
+| | Registration and tax documents on file | 7 | Both kinds uploaded | One kind |
+| Financial health (30) | Profitable over the last 12 months | 8 | Net profit > 0 | Last three months profitable |
+| | Short-term assets cover short-term debts | 6 | Current ratio ≥ 1.5 | ≥ 1.0 |
+| | Cash runway | 8 | Operating and investing cash grew over three months, or ≥ 6 months of runway | ≥ 3 months |
+| | Debtors are collectable | 4 | Under 10% of debtors over 90 days | Under 25% |
+| | Revenue holding or growing | 4 | Last three months ≥ the three before | Some revenue |
+| Reporting and controls (20) | Twelve months of records | 6 | 12 months with transactions | 6 months |
+| | A cash forecast is maintained | 4 | A scenario or recent forecast snapshot exists | |
+| | Management accounts produced recently | 5 | A report snapshot in the last 45 days | |
+| | Finance users protect their accounts | 5 | Everyone with financial access uses two-factor sign-in | At least one does |
+
+The readiness runway excludes financing flows, so a loan received does not count as cash generated. The dashboard runway uses total net bank movement and does include it; see the [backlog](../product/backlog.md) item to unify them.

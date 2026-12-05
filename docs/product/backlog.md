@@ -1,0 +1,38 @@
+# Backlog
+
+What is not built yet, in priority order, with the reason it matters. Items move to done when merged with tests.
+
+## Now: before the first paying customer
+
+| # | Item | Why |
+|---|---|---|
+| 1 | Unify the runway definition | The dashboard divides cash by total net bank movement (a loan received counts as inflow); the readiness check excludes financing. Use the readiness definition on the dashboard and say so in the hint |
+| 2 | Invoice PDF and email to the customer | Owners must be able to send what they issue. Render from the same totals, attach to an email, record that it was sent |
+| 3 | Data export | A business must be able to take its records with it (POPIA access requests and plain good practice): journal, documents and contacts as CSV, plus uploaded files |
+| 4 | Encryption key rotation | `APP_ENCRYPTION_KEY` protects two-factor seeds; rotating it today makes existing seeds unreadable. Add key versions and re-encrypt on rotation |
+| 5 | Subscription billing | Plans and limits exist as read-only state; connect a payment provider and enforce limits |
+| 6 | Pin CI actions by commit and sign images | Supply-chain hardening: pin each action to a commit, produce an SBOM and sign the images on release |
+
+## Next
+
+| # | Item | Why |
+|---|---|---|
+| 7 | Budgets against actuals | The schema has budgets and budget lines; add the API, entry screens and a budget column in the income statement |
+| 8 | OFX and other statement formats; bank feeds | CSV covers every South African bank's export, but feeds remove the weekly upload |
+| 9 | Credit notes and supplier credits as documents | Today corrections are voids and re-issues; a credit note is the expected document |
+| 10 | Period balances for large ledgers | Reports read journal lines directly; past a few million lines per business, keep closed-period balances and read only the open months |
+| 11 | Tracing and metrics | Structured logs with request ids exist; add OpenTelemetry traces and RED metrics per route |
+| 12 | Operator console | An audited, separate role for support staff to see a business with the owner's consent |
+
+## Later
+
+| # | Item | Why |
+|---|---|---|
+| 13 | Multi-currency | Foreign customers and suppliers, with realised and unrealised exchange differences |
+| 14 | Payroll journal import | Post payroll from the payroll provider's export instead of a manual journal |
+| 15 | Dark theme | The token set has room for it; light only today by decision |
+| 16 | Mobile capture | Photograph a receipt and attach it to a bank line |
+
+## Done in this release
+
+Ledger with posting rules enforced by the database; tenancy by row-level security with a direct database test; invoicing, bills, payments and transactions; CSV statement import and reconciliation with suggestions; operations costing and depreciation; procurement from request to bill; deterministic forecasting with scenarios and accuracy; statements, VAT, ageing, profitability, break-even and snapshots; readiness with history and funding pack; roles and permissions; two-factor sign-in, sessions and audit log; SMTP email; containers, compose stack, CI with contract and documentation drift checks; browser tests for figures, reconciliation, onboarding, isolation and invitations.
