@@ -172,16 +172,16 @@ async function main() {
 
   // A bank statement for the last three weeks: most lines are already in the ledger, a few are not.
   const lines = [["Date", "Description", "Amount"]];
-  const recent = await call("GET", `/bank-transactions?bank_account_id=${bank.id}`);
   const ledger = await call("GET", `/ledger?account_id=${bank.ledger_account_id}&from=${iso(addDays(TODAY, -21))}&to=${iso(TODAY)}`);
   for (const l of (ledger.lines ?? ledger.data ?? []).slice(0, 40)) {
     const amt = (l.debit_cents ?? 0) - (l.credit_cents ?? 0);
-    if (amt !== 0) lines.push([l.entry_date ?? l.date, (l.description ?? "Transaction").replace(/,/g, " "), (amt / 100).toFixed(2)]);
+    // Banks narrate in capitals and truncate; the ledger wording is the closest honest source for the demo.
+    const narration = (l.line_description || l.entry_description || l.reference).toUpperCase().replace(/[^A-Z0-9 &.-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (amt !== 0) lines.push([l.entry_date, narration, (amt / 100).toFixed(2)]);
   }
   lines.push([iso(addDays(TODAY, -4)), "CARD PURCHASE MAKRO MILNERTON", "-1849.50"]);
   lines.push([iso(addDays(TODAY, -3)), "EFT CREDIT FYNBOS WINE DEPOSIT", "5000.00"]);
   lines.push([iso(addDays(TODAY, -2)), "MONTHLY ACCOUNT FEE", "-195.00"]);
-  void recent;
   const csv = lines.map((r) => r.join(",")).join("\n");
   const form = new FormData();
   form.set("bank_account_id", bank.id);

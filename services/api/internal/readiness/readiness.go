@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -125,7 +126,7 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 			"Reconcile the remaining lines; funders test cash against statements first.", "/banking/reconcile")
 	}
 	b.add("records", "stale_unreconciled", "No old unreconciled items", 4, tier(stale == 0, stale <= 5),
-		fmt.Sprintf("%d statement line(s) older than 30 days are unreconciled.", stale), "Clear the oldest unreconciled lines.", "/banking/reconcile")
+		count(stale, "statement line older than 30 days is", "statement lines older than 30 days are")+" unreconciled.", "Clear the oldest unreconciled lines.", "/banking/reconcile")
 
 	var openMonths int64
 	if err := q.QueryRow(ctx, `SELECT count(DISTINCT date_trunc('month', e.entry_date)) FROM journal_entries e
@@ -134,7 +135,7 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 		return nil, err
 	}
 	b.add("records", "periods_closed", "Past months closed", 6, tier(openMonths == 0, openMonths <= 2),
-		fmt.Sprintf("%d month(s) before last month are still open.", openMonths), "Review and close completed months so figures cannot change after you share them.", "/finances/periods")
+		count(openMonths, "month before last month is", "months before last month are")+" still open.", "Review and close completed months so figures cannot change after you share them.", "/finances/periods")
 
 	var suspense int64
 	if err := q.QueryRow(ctx, `SELECT coalesce(sum(abs(bal)), 0) FROM (SELECT sum(l.debit_cents - l.credit_cents) AS bal FROM journal_lines l
@@ -165,14 +166,19 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 		Scan(&reg, &addr, &email, &vatNo, &vatRegistered); err != nil {
 		return nil, err
 	}
-	missing := 0
-	for _, s := range []*string{reg, addr, email} {
+	var gaps []string
+	for i, s := range []*string{reg, addr, email} {
 		if s == nil || *s == "" {
-			missing++
+			gaps = append(gaps, []string{"registration number", "address", "email"}[i])
 		}
 	}
+	missing := len(gaps)
+	detail := "Registration number, address and email are on file."
+	if missing > 0 {
+		detail = "Missing: " + strings.Join(gaps, ", ") + "."
+	}
 	b.add("compliance", "business_profile", "Company details complete", 5, tier(missing == 0, missing == 1),
-		fmt.Sprintf("%d of registration number, address and email missing.", missing), "Complete the business profile.", "/settings/business")
+		detail, "Complete the business profile.", "/settings")
 
 	var turnover int64
 	if err := q.QueryRow(ctx, `SELECT coalesce(sum(l.credit_cents - l.debit_cents), 0) FROM journal_lines l JOIN accounts a ON a.id = l.account_id
@@ -182,13 +188,13 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 	threshold := VATThresholdCents(asOf)
 	switch {
 	case vatRegistered && (vatNo == nil || *vatNo == ""):
-		b.add("compliance", "vat_status", "VAT registration in order", 8, "fail", "Marked as VAT registered without a VAT number.", "Add the VAT number to the business profile.", "/settings/business")
+		b.add("compliance", "vat_status", "VAT registration in order", 8, "fail", "Marked as VAT registered without a VAT number.", "Add the VAT number to the business profile.", "/settings")
 	case vatRegistered:
 		b.add("compliance", "vat_status", "VAT registration in order", 8, "pass", "VAT registered with number "+*vatNo+".", "", "")
 	case turnover >= threshold:
 		b.add("compliance", "vat_status", "VAT registration in order", 8, "fail",
 			fmt.Sprintf("Income over the last 12 months is %s, above the %s compulsory registration threshold.", money.Format(turnover), money.Format(threshold)),
-			"Register for VAT with SARS within 21 days of exceeding the threshold.", "/settings/business")
+			"Register for VAT with SARS within 21 days of exceeding the threshold.", "/settings")
 	default:
 		b.add("compliance", "vat_status", "VAT registration in order", 8, "pass",
 			fmt.Sprintf("Not registered; 12-month income of %s is below the %s threshold.", money.Format(turnover), money.Format(threshold)), "", "")
@@ -200,8 +206,8 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 		return nil, err
 	}
 	b.add("compliance", "documents", "Registration and tax documents on file", 7, tier(regDocs > 0 && taxDocs > 0, regDocs > 0 || taxDocs > 0),
-		fmt.Sprintf("%d registration and %d tax document(s) uploaded.", regDocs, taxDocs),
-		"Upload company registration documents and a recent tax clearance or compliance status pin.", "/documents")
+		count(regDocs, "registration document", "registration documents")+" and "+count(taxDocs, "tax document", "tax documents")+" uploaded.",
+		"Upload company registration documents and a recent tax clearance or compliance status pin.", "/settings/documents")
 
 	// ---- financial health
 	ttm, err := reports.ProfitAndLossFor(ctx, q, yearAgo, asOf, reports.Dims{})
@@ -273,7 +279,7 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 		months = (asOf.Year()-firstEntry.Year())*12 + int(asOf.Month()-firstEntry.Month())
 	}
 	b.add("governance", "history", "Twelve months of records", 6, tier(months >= 12, months >= 6),
-		fmt.Sprintf("%d month(s) of transactions recorded.", months), "Capture historical months, or explain the short history.", "/banking")
+		count(months, "month", "months")+" of transactions recorded.", "Capture historical months, or explain the short history.", "/banking")
 
 	var forecasts, recentPacks int64
 	if err := q.QueryRow(ctx, `SELECT (SELECT count(*) FROM forecast_scenarios) + (SELECT count(*) FROM forecast_snapshots WHERE as_of > $1::date - 31),
@@ -281,9 +287,9 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 		return nil, err
 	}
 	b.add("governance", "forecast", "A cash forecast is maintained", 4, tier(forecasts > 0, false),
-		fmt.Sprintf("%d forecast scenario(s) or recent forecast snapshot(s).", forecasts), "Create at least one forecast scenario.", "/forecasting")
+		count(forecasts, "forecast scenario or recent forecast snapshot", "forecast scenarios or recent forecast snapshots")+".", "Create at least one forecast scenario.", "/forecasting")
 	b.add("governance", "management_accounts", "Management accounts produced recently", 5, tier(recentPacks > 0, false),
-		fmt.Sprintf("%d saved report(s) in the last 45 days.", recentPacks), "Save this month's statements as a snapshot.", "/reports")
+		count(recentPacks, "saved report", "saved reports")+" in the last 45 days.", "Save this month's statements as a snapshot.", "/reports")
 
 	var finUsers, mfaUsers int64
 	if err := q.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE u.mfa_enabled) FROM business_members m JOIN users u ON u.id = m.user_id
@@ -458,4 +464,12 @@ func (h *Handler) pack(w http.ResponseWriter, r *http.Request) {
 		}
 		return pk, audit.Record(ctx, tx, "readiness.pack", "business", p.BusinessID.String(), nil, map[string]string{"as_of": asOf.Format("2006-01-02")})
 	})
+}
+
+// count writes "1 thing" or "n things", so detail lines read as sentences.
+func count[N ~int | ~int64](n N, one, many string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return fmt.Sprintf("%d %s", n, many)
 }

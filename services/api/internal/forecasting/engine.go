@@ -205,7 +205,7 @@ func Build(ctx context.Context, q database.Querier, o Options) (*Forecast, error
 		note := "due date"
 		if d.AvgLate != nil && *d.AvgLate > 0.5 {
 			late = int(*d.AvgLate + 0.5)
-			note = "due date plus this customer's average " + itoa(late) + " days late"
+			note = "due date plus this customer's average " + itoa(late) + plural(late, " day", " days") + " late"
 		}
 		late += delayAll + delayFor[d.ContactID]
 		expected := d.DueDate.AddDate(0, 0, late)
@@ -443,3 +443,10 @@ func deref(p *int64) int64 {
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
+}
