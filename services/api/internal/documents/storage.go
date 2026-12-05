@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
@@ -31,6 +32,19 @@ func NewStorage(cfg config.Config) (Storage, error) {
 		})
 		if err != nil {
 			return nil, err
+		}
+		// Create the bucket on first start so a fresh deployment needs no manual step. Failing here
+		// stops start-up, which is the honest outcome: uploads would fail anyway.
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		exists, err := c.BucketExists(ctx, cfg.S3Bucket)
+		if err != nil {
+			return nil, fmt.Errorf("object storage at %s: %w", cfg.S3Endpoint, err)
+		}
+		if !exists {
+			if err := c.MakeBucket(ctx, cfg.S3Bucket, minio.MakeBucketOptions{Region: cfg.S3Region}); err != nil {
+				return nil, fmt.Errorf("create bucket %s: %w", cfg.S3Bucket, err)
+			}
 		}
 		return &s3Store{c: c, bucket: cfg.S3Bucket}, nil
 	case "local", "":

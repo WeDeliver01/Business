@@ -34,6 +34,11 @@ type Config struct {
 	TrustProxyHeader bool
 	AuthRatePerMin   int // per IP on /auth endpoints
 	AuthBurst        int
+	SMTPHost         string // empty: emails are logged (recipient and subject only), not sent
+	SMTPPort         int
+	SMTPUsername     string
+	SMTPPassword     string
+	MailFrom         string
 }
 
 func (c Config) Production() bool { return c.Env == "production" || c.Env == "staging" }
@@ -59,6 +64,11 @@ func Load() (Config, error) {
 		TrustProxyHeader: get("TRUST_PROXY", "false") == "true",
 		AuthRatePerMin:   num("AUTH_RATE_PER_MIN", 20),
 		AuthBurst:        num("AUTH_RATE_BURST", 10),
+		SMTPHost:         os.Getenv("SMTP_HOST"),
+		SMTPPort:         num("SMTP_PORT", 587),
+		SMTPUsername:     os.Getenv("SMTP_USERNAME"),
+		SMTPPassword:     os.Getenv("SMTP_PASSWORD"),
+		MailFrom:         get("MAIL_FROM", "Business OS <no-reply@localhost>"),
 	}
 	c.CookieSecure = get("COOKIE_SECURE", strconv.FormatBool(c.Production())) == "true"
 	if c.DatabaseURL == "" {

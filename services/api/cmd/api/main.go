@@ -2,6 +2,7 @@
 //
 //	api            serve (runs pending migrations first unless MIGRATE_ON_START=false)
 //	api migrate    run migrations and exit
+//	api healthcheck  exit 0 when the local server answers /readyz (for container health checks)
 package main
 
 import (
@@ -21,7 +22,13 @@ import (
 	"github.com/wedeliver01/business-os/services/api/migrations"
 )
 
+// version is set at build time with -ldflags "-X main.version=..."; logged at start-up.
+var version = "dev"
+
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		os.Exit(healthcheck())
+	}
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})))
 	if err := run(); err != nil {
 		slog.Error("fatal", "err", err)
@@ -55,7 +62,14 @@ func run() error {
 		return err
 	}
 	defer db.Close()
-	h, err := server.New(server.Deps{Config: cfg, DB: db, Mailer: &mailer.Log{}})
+	var mail mailer.Mailer = &mailer.Log{}
+	if cfg.SMTPHost != "" {
+		mail = &mailer.SMTP{Host: cfg.SMTPHost, Port: cfg.SMTPPort, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, From: cfg.MailFrom}
+		slog.Info("email via smtp", "host", cfg.SMTPHost, "port", cfg.SMTPPort)
+	} else if cfg.Production() {
+		slog.Warn("SMTP_HOST is not set: invitations and password resets are logged, not delivered")
+	}
+	h, err := server.New(server.Deps{Config: cfg, DB: db, Mailer: mail})
 	if err != nil {
 		return err
 	}
@@ -67,9 +81,30 @@ func run() error {
 		defer cancel()
 		_ = srv.Shutdown(shutdown)
 	}()
-	slog.Info("listening", "addr", cfg.HTTPAddr, "env", cfg.Env)
+	slog.Info("listening", "addr", cfg.HTTPAddr, "env", cfg.Env, "version", version)
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
 	return nil
+}
+
+// healthcheck lets a distroless image, which has no shell or curl, report readiness.
+func healthcheck() int {
+	addr := os.Getenv("HTTP_ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+	if addr[0] == ':' {
+		addr = "127.0.0.1" + addr
+	}
+	c := http.Client{Timeout: 3 * time.Second}
+	res, err := c.Get("http://" + addr + "/readyz")
+	if err != nil {
+		return 1
+	}
+	_ = res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
 }
