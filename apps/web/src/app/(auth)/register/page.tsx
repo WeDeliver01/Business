@@ -1,7 +1,8 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -16,13 +17,24 @@ const schema = z.object({
 });
 
 export default function RegisterPage() {
+  return <Suspense><Register /></Suspense>;
+}
+
+/** Only same-origin paths, so a crafted link cannot send a new user to another site. */
+function safeNext(next: string | null) {
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+}
+
+function Register() {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get("next"));
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { full_name: "", email: "", password: "" } });
   const { errors } = form.formState;
   const submit = form.handleSubmit(async (body) => {
     try {
       await fetchClient.POST("/api/v1/auth/register", { body });
-      router.replace("/businesses/new");
+      // Someone arriving from an invitation joins that business instead of starting their own.
+      router.replace(next ?? "/businesses/new");
     } catch (e) {
       applyApiError(e, form.setError);
     }
@@ -31,7 +43,7 @@ export default function RegisterPage() {
     <div>
       <h1 className="text-headline-sm">Create your account</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Already have one? <Link href="/login" className="font-semibold text-foreground underline-offset-4 hover:underline">Sign in</Link>
+        Already have one? <Link href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-foreground underline-offset-4 hover:underline">Sign in</Link>
       </p>
       <form onSubmit={submit} className="mt-8 grid gap-5" noValidate>
         <Field label="Full name" htmlFor="full_name" error={errors.full_name?.message}>

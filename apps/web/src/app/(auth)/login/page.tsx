@@ -75,7 +75,7 @@ function Login() {
     <div>
       <h1 className="text-headline-sm">Sign in</h1>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        New here? <Link href="/register" className="font-semibold text-foreground underline-offset-4 hover:underline">Create an account</Link>
+        New here? <Link href={params.get("next") ? `/register?next=${encodeURIComponent(safeNext(params.get("next")))}` : "/register"} className="font-semibold text-foreground underline-offset-4 hover:underline">Create an account</Link>
       </p>
       <form onSubmit={signIn} className="mt-8 grid gap-5" noValidate>
         {failure && <p role="alert" className="rounded-md bg-critical-wash px-3 py-2 text-sm font-medium text-critical">{failure}</p>}

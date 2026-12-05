@@ -107,7 +107,7 @@ function CashHero({ cash, runway, burn, businessId }: { cash: Metric; runway?: M
           </div>
         )}
       </dl>
-      {href && <Link href={href} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-tertiary-fixed hover:underline">Bank ledger <ArrowRight className="size-4" /></Link>}
+      {href && <Link href={href} aria-label={`${cash.label}: ${formatMetric(cash)}. View the transactions.`} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-tertiary-fixed hover:underline">Bank ledger <ArrowRight className="size-4" /></Link>}
     </div>
   );
 }
