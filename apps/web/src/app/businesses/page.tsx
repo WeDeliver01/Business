@@ -19,7 +19,7 @@ export default function BusinessesPage() {
 
   return (
     <main className="mx-auto max-w-xl px-6 py-20">
-      <p className="label-caps text-on-tertiary-fixed-variant">Business OS</p>
+      <p className="label-caps text-on-tertiary-fixed-variant">Mind your Business</p>
       <h1 className="mt-2 text-headline-sm">Choose a business</h1>
       <div className="mt-8 grid gap-3">
         {isPending && [0, 1].map((i) => <Skeleton key={i} className="h-16" />)}

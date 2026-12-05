@@ -1,4 +1,4 @@
-// Command api is the Business OS HTTP API.
+// Command api is the Mind your Business HTTP API.
 //
 //	api            serve (runs pending migrations first unless MIGRATE_ON_START=false)
 //	api migrate    run migrations and exit

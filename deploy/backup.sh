@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Backs up everything needed to restore Business OS: the database, uploaded documents and .env
+# Backs up everything needed to restore Mind your Business: the database, uploaded documents and .env
 # (which holds APP_ENCRYPTION_KEY). Run on the server from the release directory. Keeps the last
 # KEEP backups (default 14) in BACKUP_DIR (default ~/business-os-backups).
 #

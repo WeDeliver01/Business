@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: { default: "Business OS", template: "%s · Business OS" },
+  title: { default: "Mind your Business", template: "%s · Mind your Business" },
   description: "Financial, operational and procurement intelligence for growing businesses.",
   robots: { index: false, follow: false },
 };

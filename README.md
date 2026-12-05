@@ -1,4 +1,4 @@
-# Business OS
+# Mind your Business
 
 The financial operating system for small and medium businesses: double-entry books, banking and reconciliation, invoicing and expenses, procurement, operations costing, cash forecasting, statements and analysis, and an evidence-based funding-readiness score. Multi-tenant, built for South African businesses (rand, SARS VAT, CIPC, POPIA) and ready for others.
 

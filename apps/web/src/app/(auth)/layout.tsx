@@ -1,24 +1,23 @@
+import { Brand } from "@/components/shell/brand";
+
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      <section className="relative hidden flex-col justify-between bg-m3-primary p-12 text-primary-fixed-dim lg:flex">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-md bg-tertiary-fixed text-base font-bold text-on-tertiary-fixed">B</span>
-          <span className="text-lg font-semibold tracking-tight text-white">Business OS</span>
-        </div>
+      <section className="relative hidden flex-col justify-between border-r border-sidebar-border bg-sidebar p-12 lg:flex">
+        <Brand />
         <div className="max-w-lg">
-          <p className="label-caps mb-4 text-tertiary-fixed-dim">Financial intelligence</p>
-          <p className="text-display-md text-white">Every rand accounted for, every number explained.</p>
-          <p className="mt-5 text-body-md text-on-primary-container">
-            Double-entry books, bank reconciliation, cash forecasting and supplier comparison in one place. Click any figure to see the
-            transactions behind it.
+          <p className="label-caps mb-4 text-on-tertiary-fixed-variant">Run the business, keep the books</p>
+          <p className="text-display-md">Customers, work, people and money in one place.</p>
+          <p className="mt-5 text-body-md text-muted-foreground">
+            Pipeline, tasks, projects, leave and stock in a workspace built for running the business, with double-entry books, bank
+            reconciliation and forecasting in a finance workspace beside it. Every figure opens the records behind it.
           </p>
         </div>
-        <dl className="grid grid-cols-3 gap-6 border-t border-primary-container pt-8">
+        <dl className="grid grid-cols-3 gap-6 border-t border-sidebar-border pt-8">
           {[["Ledger", "Balanced by the database"], ["Tenancy", "Row-level isolation"], ["Privacy", "POPIA by design"]].map(([k, v]) => (
             <div key={k}>
-              <dt className="label-caps text-[11px] text-tertiary-fixed-dim">{k}</dt>
-              <dd className="mt-1 text-sm text-primary-fixed-dim">{v}</dd>
+              <dt className="label-caps text-[11px] text-on-tertiary-fixed-variant">{k}</dt>
+              <dd className="mt-1 text-sm text-muted-foreground">{v}</dd>
             </div>
           ))}
         </dl>

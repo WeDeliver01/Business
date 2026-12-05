@@ -7,7 +7,7 @@ import (
 )
 
 func TestComposeCannotInjectHeaders(t *testing.T) {
-	from := &mail.Address{Name: "Business OS", Address: "no-reply@example.co.za"}
+	from := &mail.Address{Name: "Mind your Business", Address: "no-reply@example.co.za"}
 	to := &mail.Address{Name: "Thandi\r\nBcc: attacker@example.com", Address: "thandi@example.co.za"}
 	raw := string(compose(from, to, Message{Subject: "Invite\r\nBcc: attacker@example.com", Text: "line one\nline two"}))
 	head, body, ok := strings.Cut(raw, "\r\n\r\n")

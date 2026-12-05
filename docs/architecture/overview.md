@@ -1,6 +1,6 @@
 # Architecture overview
 
-Business OS is a multi-tenant finance platform for small and medium businesses: double-entry bookkeeping, banking and reconciliation, invoicing and expenses, procurement, operations costing, cash forecasting, reporting and a funding-readiness assessment. Every figure it shows can be opened to the ledger lines behind it.
+Mind your Business is a multi-tenant finance platform for small and medium businesses: double-entry bookkeeping, banking and reconciliation, invoicing and expenses, procurement, operations costing, cash forecasting, reporting and a funding-readiness assessment. Every figure it shows can be opened to the ledger lines behind it.
 
 ## Components
 

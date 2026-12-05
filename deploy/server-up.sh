@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Brings Business OS up (or updates it) on one Linux server with Docker. Run it from the
+# Brings Mind your Business up (or updates it) on one Linux server with Docker. Run it from the
 # release directory on the server; deploy/deploy.sh ships the code and runs it for you.
 #
 #   deploy/server-up.sh business.example.co.za            # first run and every update
@@ -82,7 +82,7 @@ APP_ENV=production
 # SMTP_PORT=587
 # SMTP_USERNAME=
 # SMTP_PASSWORD=
-# MAIL_FROM=Business OS <no-reply@$DOMAIN>
+# MAIL_FROM=Mind your Business <no-reply@$DOMAIN>
 EOF
   chmod 600 .env
   first_run=true
@@ -182,8 +182,8 @@ Add this to the web server that owns ports 80 and 443, then reload it.
 EOF
 fi
 
-if [[ "$profiles" == *https* ]]; then headline="Business OS is up: https://$DOMAIN"
-else headline="Business OS is running. Once the proxy above is in place: https://$DOMAIN"; fi
+if [[ "$profiles" == *https* ]]; then headline="Mind your Business is up: https://$DOMAIN"
+else headline="Mind your Business is running. Once the proxy above is in place: https://$DOMAIN"; fi
 cat <<EOF
 
 $headline

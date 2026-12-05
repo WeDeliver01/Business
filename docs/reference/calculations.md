@@ -1,6 +1,6 @@
 # Calculation reference
 
-How every figure in Business OS is produced. All figures are computed when requested from posted journal lines and open documents ([ADR 0003](../adr/0003-ledger-source-of-truth.md)); none is stored. Amounts are integer cents and rates are basis points ([ADR 0004](../adr/0004-money-representation.md)). Each section names the code that implements it, which is the authority if this page and the code ever differ.
+How every figure in Mind your Business is produced. All figures are computed when requested from posted journal lines and open documents ([ADR 0003](../adr/0003-ledger-source-of-truth.md)); none is stored. Amounts are integer cents and rates are basis points ([ADR 0004](../adr/0004-money-representation.md)). Each section names the code that implements it, which is the authority if this page and the code ever differ.
 
 Conventions used below:
 

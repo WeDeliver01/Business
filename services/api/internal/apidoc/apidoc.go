@@ -156,7 +156,7 @@ func Spec() obj {
 	return obj{
 		"openapi": "3.1.0",
 		"info": obj{
-			"title":   "Business OS API",
+			"title":   "Mind your Business API",
 			"version": "1.0.0",
 			"description": "Financial, operational, cash flow, procurement and readiness intelligence for small and medium businesses. " +
 				"Amounts are integers in cents (ZAR) with the suffix _cents; ratios are basis points with the suffix _bp; quantities are decimal strings with up to 4 places. " +

@@ -274,7 +274,7 @@ func (s *Service) Membership(next http.Handler) http.Handler {
 // ---- invitations -----------------------------------------------------------------------------
 
 func (s *Service) sendInvite(ctx context.Context, email, businessName, inviter, token string) error {
-	return s.mail.Send(ctx, mailer.Message{To: email, Subject: inviter + " invited you to " + businessName + " on Business OS",
+	return s.mail.Send(ctx, mailer.Message{To: email, Subject: inviter + " invited you to " + businessName + " on Mind your Business",
 		Text: inviter + " invited you to work on " + businessName + ".\n\nAccept within 7 days:\n" + s.cfg.PublicURL + "/accept-invite?token=" + url.QueryEscape(token)})
 }
 

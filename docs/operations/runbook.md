@@ -1,6 +1,6 @@
 # Runbook
 
-How to run, deploy, back up, upgrade and troubleshoot Business OS.
+How to run, deploy, back up, upgrade and troubleshoot Mind your Business.
 
 ## Run it locally
 

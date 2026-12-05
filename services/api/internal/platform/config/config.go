@@ -68,7 +68,7 @@ func Load() (Config, error) {
 		SMTPPort:         num("SMTP_PORT", 587),
 		SMTPUsername:     os.Getenv("SMTP_USERNAME"),
 		SMTPPassword:     os.Getenv("SMTP_PASSWORD"),
-		MailFrom:         get("MAIL_FROM", "Business OS <no-reply@localhost>"),
+		MailFrom:         get("MAIL_FROM", "Mind your Business <no-reply@localhost>"),
 	}
 	c.CookieSecure = get("COOKIE_SECURE", strconv.FormatBool(c.Production())) == "true"
 	if c.DatabaseURL == "" {

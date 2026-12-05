@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Business OS API: a static Go binary on a distroless, non-root base. No shell in the runtime image.
+# Mind your Business API: a static Go binary on a distroless, non-root base. No shell in the runtime image.
 
 # Base images are arguments so a registry mirror can be used: --build-arg GO_IMAGE=mirror.example/golang:1.26-alpine
 ARG GO_IMAGE=golang:1.26-alpine

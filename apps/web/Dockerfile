@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Business OS web: Next.js standalone server on a slim Node base, non-root.
+# Mind your Business web: Next.js standalone server on a slim Node base, non-root.
 
 # The base image is an argument so a registry mirror can be used: --build-arg NODE_IMAGE=mirror.example/node:22-alpine
 ARG NODE_IMAGE=node:22-alpine

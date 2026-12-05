@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Business OS design tokens.
+ * Mind your Business design tokens.
  * Surfaces and ink follow the Stitch / Material 3 set: navy primary (#030813), warm sand tertiary
  * (#f5dfc4 / #d8c3a9 / #524531), neutral secondary. No gradients anywhere: depth comes from the
  * ambient shadows and hairline borders. Chart colours are a separate, validated set (see --series-*).
@@ -34,6 +34,9 @@
 
   /* Semantic roles (shadcn names) */
   --color-background: #f7f6f3;
+  --color-sidebar: #f7f6f3;
+  --color-sidebar-hover: #eeebe5;
+  --color-sidebar-border: #e8e4dc;
   --color-foreground: #030813;
   --color-card: #ffffff;
   --color-card-foreground: #030813;

@@ -39,7 +39,7 @@ function Accept() {
       {!token && <p className="mt-6 text-sm text-critical">This link has no invitation in it. Open the link from the email again.</p>}
       <Button className="mt-6 w-full" size="lg" loading={busy} disabled={!token} onClick={accept}>Accept invitation</Button>
       <p className="mt-6 text-sm text-muted-foreground">
-        New to Business OS?{" "}
+        New to Mind your Business?{" "}
         <Link href={`/register?next=${next}`} className="font-semibold text-foreground underline-offset-4 hover:underline">Create your account</Link>{" "}
         with the invited email, then accept.
       </p>
