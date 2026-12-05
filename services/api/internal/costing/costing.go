@@ -17,8 +17,8 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/platform/authz"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/database"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/httpx"
-	"github.com/wedeliver01/business-os/services/api/internal/platform/numbering"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/money"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/numbering"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/validate"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/web"
 )
