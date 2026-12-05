@@ -126,6 +126,7 @@ def main():
         funcs = {}
         for m in re.finditer(r'^func \(h \*Handler\) (\w+)\(([^)]*)\)[^{]*\{\n(.*?)^\}', src, re.M | re.S):
             funcs[m.group(1)] = m.group(3)
+        helpers = {m.group(1): m.group(2) for m in re.finditer(r'^func (\w+)\(r \*http\.Request[^)]*\)[^{]*\{\n(.*?)^\}', src, re.M | re.S)}
         for kind in ("PublicRoutes", "UserRoutes", "Routes"):
             body = funcs.get(kind)
             if body is None:
@@ -173,6 +174,14 @@ def main():
                     if method == "Delete" and op["status"] == 200:
                         op["status"] = 204
                 seen = set()
+                for name, hb in helpers.items():
+                    if re.search(r'\b%s\(r\b' % name, hbody):
+                        hbody += "\n" + hb
+                for lm in re.finditer(r'range \[\]string\{([^}]*)\}', hbody):
+                    kind_ = "uuid" if re.search(r'web\.QUUID\(r, k\)', hbody) else "string"
+                    for k in re.findall(r'"(\w+)"', lm.group(1)):
+                        if k not in seen:
+                            seen.add(k); op["query"].append((k, kind_))
                 for qm in query_re.finditer(hbody):
                     if qm.group(2) not in seen:
                         seen.add(qm.group(2)); op["query"].append((qm.group(2), qm.group(1).lower()))
