@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/*
+ * Business OS design tokens.
+ * Surfaces and ink follow the Stitch / Material 3 set: navy primary (#030813), warm sand tertiary
+ * (#f5dfc4 / #d8c3a9 / #524531), neutral secondary. No gradients anywhere: depth comes from the
+ * ambient shadows and hairline borders. Chart colours are a separate, validated set (see --series-*).
+ */
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Stitch / M3 palette */
+  --color-m3-primary: #030813;
+  --color-m3-on-primary: #ffffff;
+  --color-primary-container: #1a202c;
+  --color-on-primary-container: #828796;
+  --color-primary-fixed: #dde2f3;
+  --color-primary-fixed-dim: #c1c6d7;
+  --color-on-primary-fixed: #161c27;
+  --color-on-primary-fixed-variant: #414754;
+  --color-m3-secondary: #5c5f60;
+  --color-secondary-container: #e1e3e4;
+  --color-on-secondary-container: #626566;
+  --color-tertiary: #0e0700;
+  --color-tertiary-container: #291e0d;
+  --color-on-tertiary-container: #96856d;
+  --color-tertiary-fixed: #f5dfc4;
+  --color-tertiary-fixed-dim: #d8c3a9;
+  --color-on-tertiary-fixed: #241a09;
+  --color-on-tertiary-fixed-variant: #524531;
+  --color-m3-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Semantic roles (shadcn names) */
+  --color-background: #f7f6f3;
+  --color-foreground: #030813;
+  --color-card: #ffffff;
+  --color-card-foreground: #030813;
+  --color-muted: #f1efea;
+  --color-muted-foreground: #5c5f60;
+  --color-border: #e6e2da;
+  --color-input: #d9d4ca;
+  --color-ring: #524531;
+  --color-primary: #030813;
+  --color-primary-foreground: #ffffff;
+  --color-accent: #f5dfc4;
+  --color-accent-foreground: #241a09;
+  --color-destructive: #ba1a1a;
+  --color-destructive-foreground: #ffffff;
+
+  /* Status: text steps pass 4.5:1 on white; marks use the brighter steps with an icon and a label */
+  --color-good: #006c10;
+  --color-good-mark: #0aac23;
+  --color-good-wash: #e6f4e8;
+  --color-warning: #7a5200;
+  --color-warning-mark: #fbb315;
+  --color-warning-wash: #fdf3dc;
+  --color-critical: #93000a;
+  --color-critical-mark: #dc3c3d;
+  --color-critical-wash: #ffdad6;
+
+  /* Chart: validated categorical set (CVD and normal-vision separation, 3:1 on white) */
+  --color-series-1: #2f6db3;
+  --color-series-2: #c9792a;
+  --color-series-3: #1f9a8a;
+  --color-grid: #ece9e3;
+  --color-axis: #c2c2c2;
+
+  /* Type scale (Stitch) */
+  --text-body-md: 16px;
+  --text-body-md--line-height: 1.6;
+  --text-headline-sm: 24px;
+  --text-headline-sm--line-height: 1.3;
+  --text-headline-sm--letter-spacing: -0.01em;
+  --text-headline-sm--font-weight: 600;
+  --text-display-md: 36px;
+  --text-display-md--line-height: 1.15;
+  --text-display-md--letter-spacing: -0.02em;
+  --text-display-md--font-weight: 700;
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+  --text-label-caps: 12px;
+  --text-label-caps--line-height: 1.5;
+  --text-label-caps--letter-spacing: 0.1em;
+  --text-label-caps--font-weight: 700;
+  --text-stats-number: 32px;
+  --text-stats-number--line-height: 1.2;
+  --text-stats-number--letter-spacing: -0.03em;
+  --text-stats-number--font-weight: 500;
+
+  --radius-sm: 0.1875rem;
+  --radius: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  --shadow-ambient: 0 1px 2px rgb(3 8 19 / 0.04), 0 4px 16px rgb(3 8 19 / 0.04);
+  --shadow-ambient-hover: 0 1px 2px rgb(3 8 19 / 0.06), 0 8px 28px rgb(3 8 19 / 0.08);
+
+  --animate-fade-in: fade-in 0.25s ease-out;
+  @keyframes fade-in {
+    0% { opacity: 0; transform: translateY(4px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "ss01";
+  }
+  *, ::before, ::after { border-color: var(--color-border); }
+  :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+  ::selection { background: var(--color-tertiary-fixed); color: var(--color-on-tertiary-fixed); }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; }
+@utility label-caps {
+  font-size: var(--text-label-caps);
+  line-height: var(--text-label-caps--line-height);
+  letter-spacing: var(--text-label-caps--letter-spacing);
+  font-weight: var(--text-label-caps--font-weight);
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  body { background: white; }
+  .shadow-ambient, .shadow-ambient-hover { box-shadow: none !important; }
+  a { text-decoration: none; color: inherit; }
+}

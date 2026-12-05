@@ -1,0 +1,13 @@
+"use client";
+import { SubNav } from "./sub-nav";
+
+export const SalesNav = () => <SubNav items={[{ href: "/invoices", label: "Invoices", exact: true }, { href: "/invoices/customers", label: "Customers" }]} />;
+export const ExpensesNav = () => <SubNav items={[{ href: "/expenses", label: "Bills", exact: true }, { href: "/expenses/spend", label: "Spend and receive money" }]} />;
+export const BankingNav = () => <SubNav items={[{ href: "/banking", label: "Accounts", exact: true }, { href: "/banking/reconcile", label: "Reconcile" }, { href: "/banking/transactions", label: "Statement lines" }, { href: "/banking/imports", label: "Imports" }]} />;
+export const FinancesNav = () => <SubNav items={[{ href: "/finances", label: "Summary", exact: true }, { href: "/finances/accounts", label: "Chart of accounts" }, { href: "/finances/periods", label: "Periods" }, { href: "/finances/tax-rates", label: "VAT rates" }]} />;
+export const OperationsNav = () => <SubNav items={[{ href: "/operations", label: "Projects", exact: true }, { href: "/operations/jobs", label: "Jobs" }, { href: "/operations/cost-centres", label: "Cost centres" }, { href: "/operations/commitments", label: "Recurring commitments" }, { href: "/operations/assets", label: "Fixed assets" }]} />;
+export const ProcurementNav = () => <SubNav items={[{ href: "/procurement", label: "Summary", exact: true }, { href: "/procurement/requests", label: "Requests" }, { href: "/procurement/orders", label: "Orders" }, { href: "/procurement/receipts", label: "Goods received" }, { href: "/procurement/compare", label: "Compare prices" }]} />;
+export const SuppliersNav = () => <SubNav items={[{ href: "/suppliers", label: "Suppliers", exact: true }, { href: "/suppliers/catalogue", label: "Catalogue" }, { href: "/suppliers/products", label: "Products" }]} />;
+export const SettingsNav = () => <SubNav items={[{ href: "/settings", label: "Business", exact: true }, { href: "/settings/members", label: "Team" }, { href: "/settings/roles", label: "Roles" }, { href: "/settings/security", label: "Security" }, { href: "/settings/documents", label: "Documents" }, { href: "/settings/audit", label: "Audit log" }]} />;
+export const ForecastingNav = () => <SubNav items={[{ href: "/forecasting", label: "Cash forecast", exact: true }, { href: "/forecasting/scenarios", label: "Scenarios" }, { href: "/forecasting/accuracy", label: "Accuracy" }]} />;
+export const ReadinessNav = () => <SubNav items={[{ href: "/readiness", label: "Score", exact: true }, { href: "/readiness/history", label: "History" }, { href: "/readiness/pack", label: "Funding pack" }]} />;
