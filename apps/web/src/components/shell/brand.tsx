@@ -1,11 +1,15 @@
 import { cn } from "@/lib/utils";
 
-/** The product mark and name. */
-export function Brand({ inverse = false }: { inverse?: boolean }) {
+/**
+ * The product wordmark: "mind your business" in lowercase with "business" in heavy weight,
+ * followed by a tan dot. The product's name in running text stays "Mind your Business".
+ */
+export function Brand({ size = "md", className }: { size?: "md" | "lg"; className?: string }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <span className={cn("grid size-8 place-items-center rounded-md text-sm font-bold", inverse ? "bg-tertiary-fixed text-on-tertiary-fixed" : "bg-m3-primary text-white")} aria-hidden>M</span>
-      <span className={cn("text-[15px] font-semibold tracking-tight", inverse ? "text-white" : "text-foreground")}>Mind your Business</span>
+    <span role="img" aria-label="Mind your Business"
+      className={cn("inline-flex items-baseline whitespace-nowrap font-medium tracking-[-0.02em] text-foreground", size === "lg" ? "text-[22px]" : "text-[17px]", className)}>
+      <span aria-hidden>mind your <b className="font-extrabold">business</b></span>
+      <span aria-hidden className={cn("ml-1 inline-block rounded-full border-foreground bg-tertiary-fixed", size === "lg" ? "size-2 border-2" : "size-1.5 border-[1.5px]")} />
     </span>
   );
 }

@@ -4,7 +4,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <section className="relative hidden flex-col justify-between border-r border-sidebar-border bg-sidebar p-12 lg:flex">
-        <Brand />
+        <Brand size="lg" />
         <div className="max-w-lg">
           <p className="label-caps mb-4 text-on-tertiary-fixed-variant">Run the business, keep the books</p>
           <p className="text-display-md">Customers, work, people and money in one place.</p>
