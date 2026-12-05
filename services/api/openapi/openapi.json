@@ -4054,7 +4054,7 @@
           },
           "lines": {
             "items": {
-              "$ref": "#/components/schemas/LedgerLine"
+              "$ref": "#/components/schemas/LedgerRow"
             },
             "type": [
               "array",
@@ -4107,6 +4107,86 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "LedgerRow": {
+        "properties": {
+          "account_code": {
+            "type": "string"
+          },
+          "account_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "account_name": {
+            "type": "string"
+          },
+          "credit_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "debit_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "entry_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "entry_description": {
+            "type": "string"
+          },
+          "journal_entry_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "line_description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "running_balance_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "source_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_code",
+          "account_id",
+          "account_name",
+          "credit_cents",
+          "debit_cents",
+          "entry_date",
+          "entry_description",
+          "journal_entry_id",
+          "line_description",
+          "line_id",
+          "reference",
+          "running_balance_cents",
+          "source_id",
+          "source_type"
+        ],
         "type": "object"
       },
       "LineInput": {

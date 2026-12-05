@@ -431,6 +431,14 @@ func (g *gen) plan(ops []Op) {
 		}
 		base[t] = n
 	}
+	owner := map[string]reflect.Type{}
+	for _, t := range types {
+		if other, clash := owner[base[t]]; clash {
+			panic(fmt.Sprintf("apidoc: %s.%s and %s.%s would share the schema name %s; rename one",
+				other.PkgPath(), other.Name(), t.PkgPath(), t.Name(), base[t]))
+		}
+		owner[base[t]] = t
+	}
 	taken := map[string]bool{}
 	for _, t := range types {
 		if uses[t].out {

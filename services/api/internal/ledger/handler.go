@@ -470,7 +470,7 @@ func (h *Handler) openingBalances(w http.ResponseWriter, r *http.Request) {
 
 // ---- ledger drill-down -----------------------------------------------------------------------
 
-type LedgerLine struct {
+type LedgerRow struct {
 	JournalEntryID uuid.UUID  `json:"journal_entry_id" db:"journal_entry_id"`
 	LineID         uuid.UUID  `json:"line_id" db:"line_id"`
 	EntryDate      web.Date   `json:"entry_date" db:"entry_date"`
@@ -494,7 +494,7 @@ type LedgerResult struct {
 	DebitCents   int64             `json:"total_debit_cents"`
 	CreditCents  int64             `json:"total_credit_cents"`
 	ClosingCents int64             `json:"closing_balance_cents"`
-	Lines        []LedgerLine      `json:"lines"`
+	Lines        []LedgerRow       `json:"lines"`
 	Truncated    bool              `json:"truncated"`
 	Filters      map[string]string `json:"filters"`
 }
@@ -554,7 +554,7 @@ func (h *Handler) ledgerLines(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return res, err
 		}
-		res.Lines, err = database.Collect[LedgerLine](tx.Query(ctx, `
+		res.Lines, err = database.Collect[LedgerRow](tx.Query(ctx, `
 			SELECT e.id AS journal_entry_id, l.id AS line_id, e.entry_date, e.reference, e.description AS entry_description,
 			       l.description AS line_description, e.source_type, e.source_id, l.account_id, a.code AS account_code,
 			       a.name AS account_name, l.debit_cents, l.credit_cents,
