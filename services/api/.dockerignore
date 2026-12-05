@@ -1,0 +1,6 @@
+bin/
+var/
+**/*_test.go
+tests/
+tools/
+*.log

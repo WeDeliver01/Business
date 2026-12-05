@@ -1,0 +1,116 @@
+# Business OS: the whole platform on one machine.
+#   cp .env.example .env   # then replace every secret (see docs/operations/runbook.md)
+#   docker compose up -d --build
+#   open http://localhost:3000
+# Optional demo business:  docker compose --profile demo run --rm seed
+
+name: business-os
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *restart
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: business_os
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      BOS_APP_PASSWORD: ${BOS_APP_PASSWORD:?set BOS_APP_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres/01-app-role.sh:/docker-entrypoint-initdb.d/01-app-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d business_os"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # Not published: only the API reaches the database. Uncomment for local psql access.
+    # ports: ["127.0.0.1:5432:5432"]
+
+  storage:
+    <<: *restart
+    # S3-compatible object store for uploaded documents (receipts, statements, registration papers).
+    # Any S3 service works in production: point S3_ENDPOINT at it and drop this container.
+    image: versity/versitygw:v1.11.0
+    command: ["--port", ":7070", "posix", "/data"]
+    environment:
+      ROOT_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY in .env}
+      ROOT_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY in .env}
+      VGW_REGION: ${S3_REGION:-af-south-1}
+    volumes:
+      - objects:/data
+
+  mail:
+    <<: *restart
+    # Catches every email the platform sends and shows it at http://localhost:8025. For real
+    # delivery set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD and MAIL_FROM in .env.
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-8025}:8025"
+
+  api:
+    <<: *restart
+    build:
+      context: ./services/api
+      args:
+        VERSION: ${VERSION:-dev}
+        GO_IMAGE: ${GO_IMAGE:-golang:1.26-alpine}
+    depends_on:
+      postgres: { condition: service_healthy }
+      storage: { condition: service_started }
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      DATABASE_URL: postgres://bos_app:${BOS_APP_PASSWORD}@postgres:5432/business_os?sslmode=disable
+      MIGRATE_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/business_os?sslmode=disable
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?set APP_ENCRYPTION_KEY in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # The web server is the only client and it sits in front of the API on this network.
+      TRUST_PROXY: "true"
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: storage:7070
+      S3_USE_SSL: "false"
+      S3_BUCKET: ${S3_BUCKET:-business-os-documents}
+      S3_REGION: ${S3_REGION:-af-south-1}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+      SMTP_HOST: ${SMTP_HOST:-mail}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-Business OS <no-reply@localhost>}
+    # Not published: browsers reach the API through the web server's /api proxy, which keeps
+    # session cookies first-party. Uncomment to call it directly while developing.
+    # ports: ["127.0.0.1:8080:8080"]
+
+  web:
+    <<: *restart
+    build:
+      context: ./apps/web
+      args:
+        API_URL: http://api:8080
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-alpine}
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+  seed:
+    # Builds the fictional Harbour & Vine demo business through the public API.
+    profiles: ["demo"]
+    image: node:22-alpine
+    depends_on:
+      api: { condition: service_healthy }
+    working_dir: /scripts
+    volumes:
+      - ./scripts:/scripts:ro
+    environment:
+      API_URL: http://api:8080
+    command: ["node", "seed-demo.mjs"]
+
+volumes:
+  pgdata:
+  objects:

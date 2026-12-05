@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (vet, format, tests, contract)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
+      - name: Format
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; echo "run gofmt -w ."; exit 1; }
+      - name: Vet
+        run: go vet ./...
+      - name: Tests (ledger, tenant isolation, financial scenarios, contract)
+        env:
+          # Each test creates its own database and the bos_app role, then drops the database.
+          TEST_DATABASE_URL: postgres://postgres:ci-only-password@localhost:5432/postgres?sslmode=disable
+        run: go test -race -count=1 ./...
+      - name: OpenAPI contract is up to date
+        run: |
+          python3 tools/gen_routes.py
+          go run ./cmd/openapi
+          git diff --exit-code -- internal/apidoc/routes_gen.go openapi/openapi.json \
+            || { echo "Regenerate: python3 tools/gen_routes.py && go run ./cmd/openapi"; exit 1; }
+      - name: Generated reference docs are up to date
+        env:
+          PGPASSWORD: ci-only-password
+          DATABASE_URL: postgres://postgres:ci-only-password@localhost:5432/business_os?sslmode=disable
+          MIGRATE_DATABASE_URL: postgres://postgres:ci-only-password@localhost:5432/business_os?sslmode=disable
+        run: |
+          psql -h localhost -U postgres -c "CREATE DATABASE business_os"
+          go run ./cmd/api migrate
+          go run ./cmd/docgen ../../docs/reference/permissions.md
+          python3 tools/gen_erd.py ../../docs/reference/erd.md
+          git diff --exit-code -- ../../docs/reference \
+            || { echo "Regenerate: go run ./cmd/docgen and python3 tools/gen_erd.py"; exit 1; }
+
+  web:
+    name: Web (types, lint, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: API types match the contract
+        run: |
+          npm run -s api:types
+          git diff --exit-code -- src/lib/api/schema.d.ts || { echo "Regenerate: npm run api:types"; exit 1; }
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  e2e:
+    name: End to end (containers, demo seed, browser)
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets for this run only
+        run: |
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "BOS_APP_PASSWORD=$(openssl rand -hex 24)"
+            echo "APP_SECRET=$(openssl rand -hex 32)"
+            echo "APP_ENCRYPTION_KEY=$(openssl rand -base64 32)"
+            echo "S3_ACCESS_KEY=$(openssl rand -hex 10)"
+            echo "S3_SECRET_KEY=$(openssl rand -hex 24)"
+            echo "PUBLIC_URL=http://localhost:3000"
+            echo "VERSION=${GITHUB_SHA::12}"
+          } > .env
+      - name: Build and start the stack
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Seed the demo business
+        run: docker compose --profile demo run --rm seed
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Browser tests
+        working-directory: apps/web
+        env:
+          E2E_BASE_URL: http://localhost:3000
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --no-color --tail 300
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+      - name: Stop
+        if: always()
+        run: docker compose down -v
