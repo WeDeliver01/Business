@@ -134,7 +134,7 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 		return nil, err
 	}
 	b.add("records", "periods_closed", "Past months closed", 6, tier(openMonths == 0, openMonths <= 2),
-		fmt.Sprintf("%d month(s) before last month are still open.", openMonths), "Review and close completed months so figures cannot change after you share them.", "/ledger/periods")
+		fmt.Sprintf("%d month(s) before last month are still open.", openMonths), "Review and close completed months so figures cannot change after you share them.", "/finances/periods")
 
 	var suspense int64
 	if err := q.QueryRow(ctx, `SELECT coalesce(sum(abs(bal)), 0) FROM (SELECT sum(l.debit_cents - l.credit_cents) AS bal FROM journal_lines l
@@ -143,7 +143,7 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 		return nil, err
 	}
 	b.add("records", "no_suspense", "Nothing left in suspense or uncategorised", 6, tier(suspense == 0, suspense < 500000),
-		fmt.Sprintf("%s sits in suspense or uncategorised accounts.", money.Format(suspense)), "Reallocate those amounts to the right accounts.", "/ledger")
+		fmt.Sprintf("%s sits in suspense or uncategorised accounts.", money.Format(suspense)), "Reallocate those amounts to the right accounts.", "/transactions")
 
 	ar, err := reports.AgeingAsOf(ctx, q, "receivables", asOf)
 	if err != nil {
@@ -241,12 +241,12 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 	burn := -(cf.Operating.TotalCents + cf.Investing.TotalCents) / 3
 	switch {
 	case burn <= 0:
-		b.add("health", "runway", "Cash runway", 8, "pass", fmt.Sprintf("Operating cash grew by %s over the last three months.", money.Format(-burn*3)), "", "/forecast")
+		b.add("health", "runway", "Cash runway", 8, "pass", fmt.Sprintf("Operating cash grew by %s over the last three months.", money.Format(-burn*3)), "", "/forecasting")
 	default:
 		months := money.MulDiv(cf.ClosingCash, 10, burn)
 		b.add("health", "runway", "Cash runway", 8, tier(months >= 60, months >= 30),
 			fmt.Sprintf("About %d.%d months of cash at the recent outflow of %s a month.", months/10, months%10, money.Format(burn)),
-			"Build a forecast scenario to plan the gap.", "/forecast")
+			"Build a forecast scenario to plan the gap.", "/forecasting")
 	}
 
 	if ar.Totals.Total == 0 {
@@ -281,7 +281,7 @@ func Assess(ctx context.Context, q database.Querier, asOf time.Time) (*Assessmen
 		return nil, err
 	}
 	b.add("governance", "forecast", "A cash forecast is maintained", 4, tier(forecasts > 0, false),
-		fmt.Sprintf("%d forecast scenario(s) or recent forecast snapshot(s).", forecasts), "Create at least one forecast scenario.", "/forecast")
+		fmt.Sprintf("%d forecast scenario(s) or recent forecast snapshot(s).", forecasts), "Create at least one forecast scenario.", "/forecasting")
 	b.add("governance", "management_accounts", "Management accounts produced recently", 5, tier(recentPacks > 0, false),
 		fmt.Sprintf("%d saved report(s) in the last 45 days.", recentPacks), "Save this month's statements as a snapshot.", "/reports")
 

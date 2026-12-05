@@ -102,17 +102,52 @@ const billSelect = `
 	FROM bills b JOIN suppliers s ON s.id = b.supplier_id`
 
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
+	// status: a stored status, or open/outstanding (posted or part paid), or overdue (open and past due).
 	status := web.QString(r, "status")
 	supplier, err := web.QUUID(r, "supplier_id")
 	if err != nil {
 		httpx.Fail(w, r, err)
 		return
 	}
+	dueFrom, err := web.QDate(r, "due_from", time.Time{})
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	dueTo, err := web.QDate(r, "due_to", time.Time{})
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	asOf, err := web.QDate(r, "as_of", web.Today())
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	from, err := web.QDate(r, "from", time.Time{})
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	to, err := web.QDate(r, "to", time.Time{})
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	overdue := status == "overdue"
+	if status == "overdue" || status == "outstanding" {
+		status = "open"
+	}
 	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (httpx.List[Bill], error) {
 		rows, err := database.Collect[Bill](tx.Query(ctx, billSelect+`
 			WHERE ($2 = '' OR b.status = $2 OR ($2 = 'open' AND b.status IN ('posted','partially_paid')))
 			  AND ($3::uuid IS NULL OR b.supplier_id = $3)
-			ORDER BY b.bill_date DESC, b.number DESC LIMIT 500`, web.Today(), status, supplier))
+			  AND (NOT $4 OR b.due_date < $1)
+			  AND ($5::date = '0001-01-01' OR b.due_date <= $5)
+			  AND ($8::date = '0001-01-01' OR b.due_date >= $8)
+			  AND ($6::date = '0001-01-01' OR b.bill_date >= $6)
+			  AND ($7::date = '0001-01-01' OR b.bill_date <= $7)
+			ORDER BY b.bill_date DESC, b.number DESC LIMIT 500`, asOf, status, supplier, overdue, dueTo, from, to, dueFrom))
 		return httpx.List[Bill]{Data: rows}, err
 	})
 }

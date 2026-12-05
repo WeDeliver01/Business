@@ -198,10 +198,10 @@ func DashboardFor(ctx context.Context, q database.Querier, p *authz.Principal, t
 	}
 	add(authz.SalesView, Metric{Key: "receivables", Label: "Owed to you", Unit: "cents", Value: i64(arTotal), Drill: drill("aged_receivables", "as_of", t)})
 	add(authz.SalesView, Metric{Key: "receivables_overdue", Label: "Overdue from customers", Unit: "cents", Value: i64(arOverdue),
-		Drill: drill("invoices", "status", "overdue")})
+		Drill: drill("invoices", "status", "overdue", "as_of", ds(today))})
 	add(authz.PurchasesView, Metric{Key: "payables", Label: "You owe suppliers", Unit: "cents", Value: i64(apTotal), Drill: drill("aged_payables", "as_of", t)})
 	add(authz.PurchasesView, Metric{Key: "payables_due_7", Label: "Bills due in 7 days", Unit: "cents", Value: i64(apDue7),
-		Drill: drill("bills", "status", "outstanding", "due_to", ds(today.AddDate(0, 0, 7)))})
+		Drill: drill("bills", "status", "outstanding", "due_from", ds(today), "due_to", ds(today.AddDate(0, 0, 7)))})
 
 	var vatNet int64
 	if err := q.QueryRow(ctx, `SELECT coalesce(sum(l.credit_cents - l.debit_cents), 0) FROM journal_lines l JOIN accounts a ON a.id = l.account_id
@@ -286,11 +286,11 @@ func DashboardFor(ctx context.Context, q database.Querier, p *authz.Principal, t
 	}
 	if arOverdueCount > 0 {
 		alert(authz.SalesView, Alert{"warning", "overdue_invoices", fmt.Sprintf("%d overdue invoice%s", arOverdueCount, plural(arOverdueCount)),
-			fmt.Sprintf("%s is past its due date.", money.Format(arOverdue)), drill("invoices", "status", "overdue")})
+			fmt.Sprintf("%s is past its due date.", money.Format(arOverdue)), drill("invoices", "status", "overdue", "as_of", ds(today))})
 	}
 	if apOverdue > 0 {
 		alert(authz.PurchasesView, Alert{"warning", "overdue_bills", "Bills past their due date",
-			fmt.Sprintf("%s owed to suppliers is overdue.", money.Format(apOverdue)), drill("bills", "status", "overdue")})
+			fmt.Sprintf("%s owed to suppliers is overdue.", money.Format(apOverdue)), drill("bills", "status", "overdue", "as_of", ds(today))})
 	}
 	if unrecOld > 0 {
 		alert(authz.BankingView, Alert{"warning", "stale_reconciliation", fmt.Sprintf("%d bank line%s older than 30 days not reconciled", unrecOld, plural(unrecOld)),
@@ -302,7 +302,7 @@ func DashboardFor(ctx context.Context, q database.Querier, p *authz.Principal, t
 	}
 	if apDue7Count > 0 {
 		alert(authz.PurchasesView, Alert{"info", "bills_due", fmt.Sprintf("%d bill%s due this week", apDue7Count, plural(apDue7Count)),
-			fmt.Sprintf("%s falls due in the next 7 days.", money.Format(apDue7)), drill("bills", "status", "outstanding", "due_to", ds(today.AddDate(0, 0, 7)))})
+			fmt.Sprintf("%s falls due in the next 7 days.", money.Format(apDue7)), drill("bills", "status", "outstanding", "due_from", ds(today), "due_to", ds(today.AddDate(0, 0, 7)))})
 	}
 	var openMonths int64
 	if err := q.QueryRow(ctx, `SELECT count(DISTINCT date_trunc('month', e.entry_date)) FROM journal_entries e

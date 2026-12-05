@@ -85,19 +85,46 @@ const invoiceSelect = `
 	FROM invoices i JOIN customers c ON c.id = i.customer_id`
 
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
+	// status: a stored status, or open/outstanding (issued or part paid), or overdue (open and past due).
 	status := web.QString(r, "status")
 	customer, err := web.QUUID(r, "customer_id")
 	if err != nil {
 		httpx.Fail(w, r, err)
 		return
 	}
-	overdue := web.QString(r, "overdue") == "true"
+	product, err := web.QUUID(r, "product_id")
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	asOf, err := web.QDate(r, "as_of", web.Today())
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	from, err := web.QDate(r, "from", time.Time{})
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	to, err := web.QDate(r, "to", time.Time{})
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	overdue := web.QString(r, "overdue") == "true" || status == "overdue"
+	if status == "overdue" || status == "outstanding" {
+		status = "open"
+	}
 	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (httpx.List[Invoice], error) {
 		rows, err := database.Collect[Invoice](tx.Query(ctx, invoiceSelect+`
 			WHERE ($2 = '' OR i.status = $2 OR ($2 = 'open' AND i.status IN ('issued','partially_paid')))
 			  AND ($3::uuid IS NULL OR i.customer_id = $3)
 			  AND (NOT $4 OR (i.status IN ('issued','partially_paid') AND i.due_date < $1))
-			ORDER BY i.issue_date DESC, i.number DESC LIMIT 500`, web.Today(), status, customer, overdue))
+			  AND ($5::uuid IS NULL OR EXISTS (SELECT 1 FROM invoice_lines l WHERE l.invoice_id = i.id AND l.product_id = $5))
+			  AND ($6::date = '0001-01-01' OR i.issue_date >= $6)
+			  AND ($7::date = '0001-01-01' OR i.issue_date <= $7)
+			ORDER BY i.issue_date DESC, i.number DESC LIMIT 500`, asOf, status, customer, overdue, product, from, to))
 		return httpx.List[Invoice]{Data: rows}, err
 	})
 }

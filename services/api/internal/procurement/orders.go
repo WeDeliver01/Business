@@ -781,7 +781,7 @@ func (h *Handler) billOrder(w http.ResponseWriter, r *http.Request) {
 		}
 		if status == "variance" {
 			if err := business.Notify(ctx, tx, authz.PurchasesManage, "bill_variance", "Bill for "+o.Number+" does not match the order", joined,
-				"/purchases/bills/"+bill.ID.String()); err != nil {
+				"/expenses/"+bill.ID.String()); err != nil {
 				return nil, err
 			}
 		}
