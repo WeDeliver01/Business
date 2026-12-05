@@ -96,7 +96,28 @@ services:
     depends_on:
       api: { condition: service_healthy }
     ports:
-      - "${WEB_PORT:-3000}:3000"
+      # Loopback only: a reverse proxy (the https profile below, or one already on the host)
+      # serves it to the internet over TLS. Set WEB_BIND=0.0.0.0 only on a private network.
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-3000}:3000"
+
+  https:
+    <<: *restart
+    # TLS for a host with nothing else on ports 80 and 443: Caddy obtains and renews a Let's
+    # Encrypt certificate for DOMAIN. Enable with: docker compose --profile https up -d
+    profiles: ["https"]
+    image: caddy:2-alpine
+    depends_on:
+      web: { condition: service_healthy }
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env for the https profile}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
 
   seed:
     # Builds the fictional Harbour & Vine demo business through the public API.
@@ -114,3 +135,5 @@ services:
 volumes:
   pgdata:
   objects:
+  caddy_data:
+  caddy_config:

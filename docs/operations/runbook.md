@@ -65,7 +65,27 @@ The web image takes one build argument, `API_URL` (default `http://api:8080`): N
 
 ## Deploy to production
 
-The compose file is a complete single-host deployment. For production:
+### One server over SSH
+
+For a single Linux server with Docker Engine and the compose plugin (2 GB of memory or swap for the web build), from a checkout on any machine that can SSH to it:
+
+```bash
+deploy/deploy.sh ubuntu@203.0.113.10 business.example.co.za
+```
+
+It sends the committed code (`git archive HEAD`, never `.env`) to `~/business-os`, keeps the previous release in `~/business-os.previous`, and runs `deploy/server-up.sh` there, which:
+
+1. On the first run writes `.env` with generated secrets (mode 600) and `PUBLIC_URL=https://<domain>`. Later runs keep it.
+2. Chooses how HTTPS is served and saves the choice as `COMPOSE_PROFILES` in `.env`. With ports 80 and 443 free it starts the `https` profile: Caddy with a Let's Encrypt certificate it renews itself. With another web server on them it leaves that server alone and prints the nginx or Caddy block that proxies to the app on `127.0.0.1:WEB_PORT`.
+3. Builds and starts the stack, waits for every health check, and checks the API, the web server and the certificate.
+
+Before the first run, point the domain's A record at the server's public IP and open ports 80 and 443 in any cloud firewall: the certificate is issued over them. Run the same command to deploy each new commit. Without `SMTP_*` in the server's `.env`, invitations and resets go to Mailpit on the server; the deploy output says how to open it over SSH. `--demo` loads the demo business, whose password is published in the README: use it only on a server nobody else can reach, or change that password straight after.
+
+`deploy/backup.sh` on the server writes the database, the documents and `.env` to `~/business-os-backups` and keeps the last 14; its header has the cron line. Copy those backups off the server.
+
+### Other platforms
+
+The compose file is a complete single-host deployment. Elsewhere:
 
 1. **TLS in front of the web container.** Terminate HTTPS at a reverse proxy or load balancer and forward to `web:3000`. Set `PUBLIC_URL` to the https address and keep `COOKIE_SECURE=true`. Do not publish the API or Postgres ports.
 2. **Managed Postgres** if you can: version 16 or later, with point-in-time recovery. Create the `bos_app` role as in `deploy/postgres/01-app-role.sh` and point the two URLs at it. Use `sslmode=require` or stricter.
@@ -78,7 +98,7 @@ Health checks: `GET /healthz` (process up) and `GET /readyz` (database reachable
 
 ## Back up and restore
 
-Back up three things together: the database, the object storage bucket and the secrets.
+Back up three things together: the database, the object storage bucket and the secrets. On a server set up with `deploy/deploy.sh`, `deploy/backup.sh` does all three. By hand:
 
 ```bash
 docker compose exec -T postgres pg_dump -U postgres -Fc business_os > business_os-$(date +%F).dump
@@ -86,6 +106,12 @@ docker compose exec -T postgres pg_dump -U postgres -Fc business_os > business_o
 
 ```bash
 docker compose exec -T postgres pg_restore -U postgres -d business_os --clean --if-exists < business_os-YYYY-MM-DD.dump
+```
+
+Documents from a `deploy/backup.sh` backup:
+
+```bash
+docker compose exec -T storage tar -C /data -xf - < documents.tar
 ```
 
 Restore into a scratch database at least once a quarter and open the app against it: a backup that has not been restored is not a backup. Ledger tables are append-only (corrections are reversals), so a point-in-time restore loses only what was posted after that point.

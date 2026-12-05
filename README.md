@@ -24,6 +24,14 @@ docker compose --profile demo run --rm seed
 
 Sign in as `demo@business-os.local`, password `harbour and vine local seed`.
 
+To put it on a server with HTTPS, from a machine that can SSH to it:
+
+```bash
+deploy/deploy.sh ubuntu@203.0.113.10 business.example.co.za
+```
+
+See the [runbook](docs/operations/runbook.md#one-server-over-ssh) for what it does, DNS and backups.
+
 ## What is in the box
 
 | Area | What it does |

@@ -1,0 +1,16 @@
+# Serves the web container over HTTPS with an automatically renewed certificate. The API is not
+# exposed: the web server proxies /api to it on the private network.
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy web:3000 {
+		header_up X-Forwarded-Proto {scheme}
+	}
+	log {
+		output stdout
+		format json
+	}
+}
