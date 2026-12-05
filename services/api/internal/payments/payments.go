@@ -105,6 +105,11 @@ func (s *Service) Load(ctx context.Context, tx pgx.Tx, id uuid.UUID) (*Payment, 
 
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	dir := web.QString(r, "direction")
+	customer, err := web.QUUID(r, "customer_id")
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
 	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (httpx.List[Payment], error) {
 		if dir == "received" && !p.Can(authz.SalesView) || dir == "made" && !p.Can(authz.PurchasesView) {
 			return httpx.List[Payment]{}, httpx.Forbidden("your role does not allow this")
@@ -112,7 +117,8 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 		rows, err := database.Collect[Payment](tx.Query(ctx, paymentSelect+`
 			WHERE ($1 = '' OR p.direction = $1)
 			  AND (p.direction <> 'received' OR $2) AND (p.direction <> 'made' OR $3)
-			ORDER BY p.payment_date DESC, p.created_at DESC LIMIT 500`, dir, p.Can(authz.SalesView), p.Can(authz.PurchasesView)))
+			  AND ($4::uuid IS NULL OR p.customer_id = $4)
+			ORDER BY p.payment_date DESC, p.created_at DESC LIMIT 500`, dir, p.Can(authz.SalesView), p.Can(authz.PurchasesView), customer))
 		return httpx.List[Payment]{Data: rows}, err
 	})
 }

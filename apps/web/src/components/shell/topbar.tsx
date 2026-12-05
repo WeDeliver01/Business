@@ -3,6 +3,8 @@ import * as Popover from "@radix-ui/react-popover";
 import { useQueryClient } from "@tanstack/react-query";
 import { Bell, Menu } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { workspaceOf } from "@/components/shell/nav";
 import { $api, fetchClient } from "@/lib/api/client";
 import { date } from "@/lib/format";
 import { useBiz } from "@/lib/hooks/business";
@@ -13,9 +15,23 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
       <button type="button" onClick={onMenu} className="rounded-md p-2 hover:bg-muted lg:hidden" aria-label="Open navigation">
         <Menu className="size-5" />
       </button>
+      <WorkspaceTitle />
       <div className="flex-1" />
       <Notifications />
     </header>
+  );
+}
+
+/** Names the workspace the page belongs to, so Business and Finance never feel like one crowded app. */
+function WorkspaceTitle() {
+  const { businessID } = useBiz();
+  const pathname = usePathname();
+  const ws = workspaceOf(pathname, `/b/${businessID}`);
+  if (!ws) return null;
+  return (
+    <p className="label-caps hidden text-[11px] text-muted-foreground sm:block">
+      {ws === "finance" ? "Financial management" : "Business management"}
+    </p>
   );
 }
 
@@ -58,6 +74,9 @@ function Notifications() {
               return <li key={n.id} className="border-b last:border-0">{n.link ? <Link href={`/b/${businessID}${n.link}`}>{body}</Link> : body}</li>;
             })}
           </ul>
+          <Popover.Close asChild>
+            <Link href={`/b/${businessID}/notifications`} className="block border-t px-4 py-2.5 text-center text-sm font-semibold hover:bg-muted">View all</Link>
+          </Popover.Close>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

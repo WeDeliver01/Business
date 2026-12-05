@@ -45,5 +45,5 @@ test("an invited accountant registers from the email and lands in the business",
   await page.waitForURL(/\/accept-invite\?token=/);
   await page.getByRole("button", { name: "Accept invitation" }).click();
   await page.waitForURL(new RegExp(`/b/${business}`));
-  await expect(page.getByRole("heading", { name: "Harbour & Vine" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Good to see you, Sipho/ })).toBeVisible();
 });

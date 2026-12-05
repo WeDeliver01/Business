@@ -138,7 +138,7 @@ export default function OrderPage() {
                 <ul className="grid gap-2 text-sm">
                   {(o.bills ?? []).map((bl) => (
                     <li key={bl.id} className="flex items-center justify-between gap-3 border-b pb-2 last:border-0">
-                      <Link className="font-medium hover:underline" href={`${b}/expenses/${bl.id}`}>{bl.number}</Link>
+                      <Link className="font-medium hover:underline" href={`${b}/finance/expenses/${bl.id}`}>{bl.number}</Link>
                       <span className="flex items-center gap-2">{bl.match_status && <StatusBadge status={bl.match_status} />}<StatusBadge status={bl.status} /><span className="tabular">{money(bl.total_cents)}</span></span>
                     </li>
                   ))}
@@ -217,7 +217,7 @@ function BillDialog({ order, onClose }: { order: Order; onClose: () => void }) {
           },
         });
         if (data?.match_status === "variance") toast.warning(`Held in draft: ${(data.match_notes ?? []).join("; ")}`);
-        if (data?.bill) router.push(`/b/${businessID}/expenses/${data.bill.id}`);
+        if (data?.bill) router.push(`/b/${businessID}/finance/expenses/${data.bill.id}`);
       }}>
       <div className="grid gap-4 sm:grid-cols-4">
         <Field label="Supplier's invoice number" htmlFor="bl-ref" className="sm:col-span-2"><Input id="bl-ref" required value={v.supplier_reference} onChange={(e) => setV({ ...v, supplier_reference: e.target.value })} /></Field>

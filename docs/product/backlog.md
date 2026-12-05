@@ -24,6 +24,19 @@ What is not built yet, in priority order, with the reason it matters. Items move
 | 11 | Tracing and metrics | Structured logs with request ids exist; add OpenTelemetry traces and RED metrics per route |
 | 12 | Operator console | An audited, separate role for support staff to see a business with the owner's consent |
 
+## Business management, after Cycle 1
+
+See the [Cycle 1 gap matrix](cycle1-gap-matrix.md) for what is built.
+
+| # | Item | Why |
+|---|---|---|
+| 17 | Sales quotes | Acceptance scenario 24 expects an invoice issued from an accepted quote; leads stop at a quote document today |
+| 18 | Expense claims with approval | The approvals inbox covers purchasing and leave; staff spend needs its own record before it can be approved and posted |
+| 19 | South African public holidays in leave | Leave days skip weekends only, so a request over a public holiday counts one day too many |
+| 20 | Recurring checklists | Templates run when started; opening and closing routines should start themselves on a schedule |
+| 21 | Time capture on tasks | Needed before labour cost can reach project profitability |
+| 22 | Stock valuation | Stock is quantities only by decision; valuing it needs a costing method and postings, which is a ledger change |
+
 ## Later
 
 | # | Item | Why |

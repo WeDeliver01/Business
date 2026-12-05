@@ -1,6 +1,6 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { emptyLine, LineItems, toApiLines, type DocValues } from "@/components/forms/line-items";
@@ -33,17 +33,23 @@ type Values = z.infer<typeof schema>;
 export type DocumentSubmit = Omit<Values, "lines"> & { lines: ReturnType<typeof toApiLines> };
 
 /** The shared invoice and bill form. post decides whether the document is posted to the ledger now. */
-export function DocumentForm({ kind, contacts, onSubmit }: {
+export function DocumentForm({ kind, contacts, onSubmit, contactId = "" }: {
   kind: "sales" | "purchases";
   contacts: { id: string; name: string; terms: number }[];
+  contactId?: string;
   onSubmit: (v: DocumentSubmit, post: boolean) => Promise<void>;
 }) {
   const [posting, setPosting] = useState<boolean | null>(null);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { contact_id: "", date: today(), due_date: "", reference: "", notes: "", prices_include_tax: false, lines: [emptyLine()] },
+    defaultValues: { contact_id: contactId, date: today(), due_date: "", reference: "", notes: "", prices_include_tax: false, lines: [emptyLine()] },
   });
   const { errors } = form.formState;
+  // A prefilled contact can only be selected once its option has loaded.
+  const ready = contactId !== "" && contacts.some((c) => c.id === contactId);
+  useEffect(() => {
+    if (ready) form.setValue("contact_id", contactId);
+  }, [ready, contactId, form]);
   const contact = contacts.find((c) => c.id === form.watch("contact_id"));
   const sales = kind === "sales";
 

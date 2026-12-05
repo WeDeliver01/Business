@@ -1,85 +1,91 @@
 "use client";
-import { AlertTriangle, ArrowRight, CircleAlert, Info, Plus, Upload } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarOff, CircleAlert, Info, Plus } from "lucide-react";
 import Link from "next/link";
-import { ForecastLine, RevenueExpenses } from "@/components/charts/trend-charts";
-import { RankedBars } from "@/components/charts/ranked-bars";
-import { formatMetric, type Metric, MetricTile } from "@/components/metric";
+import { CountTile } from "@/components/biz/detail";
+import { MetricTile } from "@/components/metric";
 import { PageHeader } from "@/components/shell/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { $api, type Schemas } from "@/lib/api/client";
 import { drillHref } from "@/lib/drill";
-import { date, money, startOfMonth, today } from "@/lib/format";
-import { useBiz, useBusiness, useCan } from "@/lib/hooks/business";
+import { date, money, moneyCompact } from "@/lib/format";
+import { useBiz, useBusiness, useCan, useMe } from "@/lib/hooks/business";
 import { cn } from "@/lib/utils";
 
-export default function OverviewPage() {
+const sections: { key: string; title: string }[] = [
+  { key: "work", title: "Work" },
+  { key: "crm", title: "Customers and pipeline" },
+  { key: "team", title: "People" },
+  { key: "operations", title: "Operations" },
+  { key: "purchasing", title: "Purchasing" },
+];
+
+export default function BusinessOverviewPage() {
   const { businessID, path } = useBiz();
   const { data: biz } = useBusiness();
+  const { data: me } = useMe();
   const can = useCan();
-  const dash = $api.useQuery("get", "/api/v1/businesses/{businessID}/dashboard", { params: { path } });
-  const d = dash.data;
-  const metric = (k: string) => d?.metrics?.find((m) => m.key === k);
-  const cash = metric("cash");
+  const q = $api.useQuery("get", "/api/v1/businesses/{businessID}/overview", { params: { path } });
+  const o = q.data;
+  const b = `/b/${businessID}`;
+  const first = me?.full_name?.split(" ")[0];
 
   return (
     <>
       <PageHeader
-        eyebrow={d ? `As of ${date(d.as_of)}` : "Overview"}
-        title={biz?.trading_name || biz?.legal_name || "Overview"}
-        description="Where the money is, where it is going, and what needs attention. Click any figure for the transactions behind it."
+        eyebrow={o ? `Business overview · ${date(o.as_of)}` : "Business overview"}
+        title={first ? `Good to see you, ${first}` : biz?.trading_name || biz?.legal_name || "Overview"}
+        description="What needs doing across customers, work, people and operations. Every figure opens the records behind it."
         actions={
           <>
-            {can("banking.manage") && <Button asChild variant="secondary"><Link href={`/b/${businessID}/banking?import=1`}><Upload /> Import statement</Link></Button>}
-            {can("sales.manage") && <Button asChild><Link href={`/b/${businessID}/invoices/new`}><Plus /> New invoice</Link></Button>}
+            {can("crm.manage") && <Button asChild variant="secondary"><Link href={`${b}/crm/leads?new=1`}><Plus /> Lead</Link></Button>}
+            <Button asChild><Link href={`${b}/work/tasks?new=1`}><Plus /> Task</Link></Button>
           </>
         }
       />
-      <ErrorNote error={dash.error} className="mb-6" />
-      {dash.isPending ? <DashboardSkeleton /> : d && (
+      <ErrorNote error={q.error} className="mb-6" />
+      {q.isPending ? (
+        <div className="grid gap-4"><Skeleton className="h-28" /><Skeleton className="h-64" /></div>
+      ) : o && (
         <div className="grid gap-6">
-          <div className="grid gap-4 lg:grid-cols-3">
-            {cash ? <CashHero cash={cash} runway={metric("runway")} burn={metric("monthly_burn")} businessId={businessID} /> : null}
-            <div className={cn("grid gap-4 sm:grid-cols-2", cash ? "lg:col-span-2" : "lg:col-span-3 lg:grid-cols-4")}>
-              {["revenue_mtd", "net_profit_ytd", "receivables", "payables"].map((k) => metric(k)).filter(Boolean)
-                .map((m) => <MetricTile key={m!.key} m={m!} businessId={businessID} />)}
-            </div>
-          </div>
-
-          <Alerts alerts={d.alerts ?? []} businessId={businessID} />
-
-          {(d.months?.length ?? 0) > 0 && (
-            <div className="grid gap-6 xl:grid-cols-3">
-              <Card className="xl:col-span-2">
-                <CardHeader><div><CardTitle>Revenue and expenses</CardTitle><CardDescription>Last 12 months. Click a month for its income statement.</CardDescription></div></CardHeader>
-                <CardContent><RevenueExpenses months={d.months ?? []} businessId={businessID} /></CardContent>
-              </Card>
-              {can("reports.view") && <ThisMonth />}
-            </div>
-          )}
-
           <div className="grid gap-6 xl:grid-cols-3">
-            {can("forecasts.view") && <ForecastCard />}
-            <Card>
-              <CardHeader><div><CardTitle>Position</CardTitle><CardDescription>Balances that turn into cash</CardDescription></div></CardHeader>
-              <CardContent className="grid gap-1">
-                {["receivables_overdue", "payables_due_7", "vat_position", "gross_margin_mtd", "net_profit_mtd", "unreconciled"].map((k) => metric(k)).filter(Boolean)
-                  .map((m) => <PositionRow key={m!.key} m={m!} businessId={businessID} />)}
-              </CardContent>
-            </Card>
+            <ActionList actions={o.actions ?? []} businessId={businessID} className="xl:col-span-2" />
+            <MyWork items={o.my_work ?? []} businessId={businessID} />
           </div>
+
+          {sections.map((s) => {
+            const tiles = (o.tiles ?? []).filter((t) => t.section === s.key);
+            if (tiles.length === 0) return null;
+            return (
+              <section key={s.key} aria-labelledby={`sec-${s.key}`}>
+                <h2 id={`sec-${s.key}`} className="label-caps mb-3 text-[11px] text-muted-foreground">{s.title}</h2>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {tiles.map((t) => (
+                    <CountTile key={t.key} label={t.label} href={`${b}${t.href}`}
+                      tone={t.tone === "critical" ? "critical" : t.tone === "attention" ? "attention" : "neutral"}
+                      value={t.unit === "cents" ? money(t.value, { whole: true }) : t.value.toLocaleString("en-ZA")} />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
 
           <div className="grid gap-6 lg:grid-cols-3">
-            <Card>
-              <CardHeader><div><CardTitle>Largest expenses</CardTitle><CardDescription>This financial year, by account</CardDescription></div></CardHeader>
-              <CardContent><RankedBars items={d.top_expenses ?? []} businessId={businessID} color="var(--color-series-2)" empty="No expenses posted yet." /></CardContent>
-            </Card>
-            <Card>
-              <CardHeader><div><CardTitle>Top customers</CardTitle><CardDescription>This financial year, by revenue</CardDescription></div></CardHeader>
-              <CardContent><RankedBars items={d.top_customers ?? []} businessId={businessID} empty="No invoiced revenue yet." /></CardContent>
-            </Card>
-            {can("ledger.view") && <RecentActivity />}
+            {(o.pipeline?.length ?? 0) > 0 && <PipelineCard stages={o.pipeline ?? []} businessId={businessID} />}
+            {can("team.view") && <AwayCard away={o.away_this_week ?? []} businessId={businessID} />}
+            {(o.finance?.length ?? 0) > 0 && (
+              <Card>
+                <CardHeader>
+                  <div><CardTitle>Financial snapshot</CardTitle><CardDescription>From the books. Open Finance for the detail.</CardDescription></div>
+                  <Link href={`${b}/finance`} className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap hover:underline">Finance <ArrowRight className="size-4" /></Link>
+                </CardHeader>
+                <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                  {(o.finance ?? []).slice(0, 4).map((m) => <MetricTile key={m.key} m={m} businessId={businessID} className="p-4 shadow-none" />)}
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
       )}
@@ -87,171 +93,35 @@ export default function OverviewPage() {
   );
 }
 
-function CashHero({ cash, runway, burn, businessId }: { cash: Metric; runway?: Metric; burn?: Metric; businessId: string }) {
-  const href = drillHref(businessId, cash.drill);
-  return (
-    <div className="flex flex-col justify-between rounded-xl bg-m3-primary p-6 text-primary-fixed-dim shadow-ambient">
-      <div>
-        <p className="label-caps text-tertiary-fixed-dim">{cash.label}</p>
-        <p className="mt-3 text-[40px] font-bold leading-none tracking-tight text-white xl:text-display-lg">{formatMetric(cash, true)}</p>
-      </div>
-      <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-primary-container pt-4 text-sm">
-        <div>
-          <dt className="text-on-primary-container">Runway</dt>
-          <dd className="mt-0.5 font-semibold text-white" title={runway?.hint}>{runway && runway.value !== null ? formatMetric(runway) : "Cash is growing"}</dd>
-        </div>
-        {burn && burn.value !== null && (
-          <div>
-            <dt className="text-on-primary-container">{burn.value < 0 ? "Monthly net inflow" : "Monthly net outflow"}</dt>
-            <dd className="mt-0.5 font-semibold text-white" title={burn.hint}>{money(Math.abs(burn.value), { whole: true })}</dd>
-          </div>
-        )}
-      </dl>
-      {href && <Link href={href} aria-label={`${cash.label}: ${formatMetric(cash)}. View the transactions.`} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-tertiary-fixed hover:underline">Bank ledger <ArrowRight className="size-4" /></Link>}
-    </div>
-  );
-}
-
-const severityStyle = {
-  critical: { icon: CircleAlert, cls: "border-critical-wash bg-critical-wash/40", ink: "text-critical" },
-  warning: { icon: AlertTriangle, cls: "border-warning-wash bg-warning-wash/60", ink: "text-warning" },
-  info: { icon: Info, cls: "border-border bg-card", ink: "text-on-tertiary-fixed-variant" },
+const severity = {
+  critical: { icon: CircleAlert, ink: "text-critical", wash: "bg-critical-wash/40" },
+  warning: { icon: AlertTriangle, ink: "text-warning", wash: "bg-warning-wash/50" },
+  info: { icon: Info, ink: "text-on-tertiary-fixed-variant", wash: "bg-muted/60" },
 } as const;
 
-function Alerts({ alerts, businessId }: { alerts: Schemas["Alert"][]; businessId: string }) {
-  if (alerts.length === 0) return null;
+function ActionList({ actions, businessId, className }: { actions: Schemas["ActionItem"][]; businessId: string; className?: string }) {
   return (
-    <section aria-label="Alerts" className="grid gap-3 md:grid-cols-2">
-      {alerts.map((a) => {
-        const s = severityStyle[(a.severity as keyof typeof severityStyle)] ?? severityStyle.info;
-        const href = drillHref(businessId, a.drill);
-        return (
-          <div key={a.code} className={cn("flex gap-3 rounded-xl border px-4 py-3.5", s.cls)}>
-            <s.icon className={cn("mt-0.5 size-[18px] shrink-0", s.ink)} aria-hidden />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold"><span className="sr-only">{a.severity}: </span>{a.title}</p>
-              <p className="text-sm text-muted-foreground">{a.body}</p>
-            </div>
-            {href && <Link href={href} className="self-center text-sm font-semibold whitespace-nowrap hover:underline">Review</Link>}
-          </div>
-        );
-      })}
-    </section>
-  );
-}
-
-function PositionRow({ m, businessId }: { m: Metric; businessId: string }) {
-  const href = drillHref(businessId, m.drill);
-  const body = (
-    <div className="flex items-baseline justify-between gap-4 py-2.5">
-      <span className="text-sm text-muted-foreground" title={m.hint}>{m.label}</span>
-      <span className="tabular text-sm font-semibold">{formatMetric(m)}</span>
-    </div>
-  );
-  return href ? <Link href={href} className="-mx-2 rounded-md border-b border-border px-2 last:border-0 hover:bg-muted/70">{body}</Link> : <div className="border-b last:border-0">{body}</div>;
-}
-
-/** The month so far as a short income statement, every line drillable. */
-function ThisMonth() {
-  const { businessID, path } = useBiz();
-  const to = today();
-  const pl = $api.useQuery("get", "/api/v1/businesses/{businessID}/reports/profit-and-loss", { params: { path, query: { from: startOfMonth(to), to } } });
-  const p = pl.data;
-  const rows: { label: string; cents?: number; drill?: Schemas["Drill"] | null; strong?: boolean }[] = p ? [
-    { label: "Revenue", cents: p.revenue.total_cents, drill: p.revenue.drill },
-    { label: "Cost of sales", cents: -p.cost_of_sales.total_cents, drill: p.cost_of_sales.drill },
-    { label: "Gross profit", cents: p.gross_profit_cents, strong: true },
-    { label: "Operating expenses", cents: -p.operating_expenses.total_cents, drill: p.operating_expenses.drill },
-    { label: "Operating profit", cents: p.operating_profit_cents, strong: true },
-    { label: "Net profit", cents: p.net_profit_cents, strong: true },
-  ] : [];
-  return (
-    <Card>
-      <CardHeader>
-        <div><CardTitle>This month</CardTitle><CardDescription>Income statement, month to date</CardDescription></div>
-        <Link href={`/b/${businessID}/reports/profit-and-loss?from=${startOfMonth(to)}&to=${to}`} className="text-sm font-semibold whitespace-nowrap hover:underline">Full report</Link>
-      </CardHeader>
+    <Card className={className}>
+      <CardHeader><div><CardTitle>Needs attention</CardTitle><CardDescription>Operational and financial items, most urgent first.</CardDescription></div></CardHeader>
       <CardContent>
-        <ErrorNote error={pl.error} />
-        {pl.isPending ? <Skeleton className="h-48" /> : (
-          <dl className="grid">
-            {rows.map((r) => {
-              const href = drillHref(businessID, r.drill);
-              const v = <dd className={cn("tabular text-sm", r.strong && "font-semibold", (r.cents ?? 0) < 0 && "text-muted-foreground")}>{money(r.cents)}</dd>;
-              return (
-                <div key={r.label} className={cn("flex items-baseline justify-between gap-4 py-2.5", r.strong ? "border-t border-foreground/15" : "border-t border-border first:border-0")}>
-                  <dt className={cn("text-sm", r.strong ? "font-semibold" : "text-muted-foreground")}>
-                    {href ? <Link href={href} className="hover:underline">{r.label}</Link> : r.label}
-                  </dt>
-                  {v}
+        {actions.length === 0 ? <Empty title="Nothing needs attention" body="Overdue work, waiting approvals and money matters appear here." /> : (
+          <ul className="grid gap-2">
+            {actions.map((a) => {
+              const s = severity[a.severity as keyof typeof severity] ?? severity.info;
+              const href = a.href ? `/b/${businessId}${a.href}` : drillHref(businessId, a.drill);
+              const body = (
+                <div className={cn("flex items-start gap-3 rounded-lg px-3 py-2.5", s.wash, href && "hover:bg-muted")}>
+                  <s.icon className={cn("mt-0.5 size-4 shrink-0", s.ink)} aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">{a.title}</p>
+                    {a.body && <p className="text-sm text-muted-foreground">{a.body}</p>}
+                  </div>
+                  {a.workspace === "finance" && <Badge tone="dark">Finance</Badge>}
+                  {href && <ArrowRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />}
                 </div>
               );
+              return <li key={a.code}>{href ? <Link href={href}>{body}</Link> : body}</li>;
             })}
-            {p?.gross_margin_bp !== null && p?.gross_margin_bp !== undefined && (
-              <p className="mt-2 text-xs text-muted-foreground">Gross margin {(p.gross_margin_bp / 100).toFixed(1)}%</p>
-            )}
-          </dl>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function ForecastCard() {
-  const { businessID, path } = useBiz();
-  const f = $api.useQuery("get", "/api/v1/businesses/{businessID}/forecast", { params: { path, query: { horizon: 90 } } });
-  return (
-    <Card className="xl:col-span-2">
-      <CardHeader>
-        <div><CardTitle>Cash forecast</CardTitle><CardDescription>Next 90 days from confirmed invoices, bills, orders and commitments, plus run rate</CardDescription></div>
-        <Link href={`/b/${businessID}/forecasting`} className="text-sm font-semibold whitespace-nowrap hover:underline">Scenarios</Link>
-      </CardHeader>
-      <CardContent>
-        <ErrorNote error={f.error} />
-        {f.isPending ? <Skeleton className="h-72" /> : f.data && (
-          <>
-            <ForecastLine forecast={f.data} />
-            <dl className="mt-4 grid grid-cols-2 gap-4 border-t pt-4 sm:grid-cols-4">
-              {(f.data.checkpoints ?? []).slice(0, 3).map((c) => (
-                <div key={c.days}><dt className="text-xs text-muted-foreground">In {c.days} days</dt><dd className="tabular mt-0.5 font-semibold">{money(c.closing_cents, { whole: true })}</dd></div>
-              ))}
-              <div>
-                <dt className="text-xs text-muted-foreground">Lowest point</dt>
-                <dd className={cn("tabular mt-0.5 font-semibold", f.data.lowest_cents < 0 && "text-critical")}>{money(f.data.lowest_cents, { whole: true })}<span className="ml-1 text-xs font-normal text-muted-foreground">{date(f.data.lowest_date)}</span></dd>
-              </div>
-            </dl>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function RecentActivity() {
-  const { businessID, path } = useBiz();
-  const q = $api.useQuery("get", "/api/v1/businesses/{businessID}/journal-entries", { params: { path, query: { limit: 7 } } });
-  const entries = q.data?.data ?? [];
-  return (
-    <Card>
-      <CardHeader>
-        <div><CardTitle>Recent activity</CardTitle><CardDescription>Latest postings to the ledger</CardDescription></div>
-        <Link href={`/b/${businessID}/transactions`} className="text-sm font-semibold whitespace-nowrap hover:underline">All</Link>
-      </CardHeader>
-      <CardContent>
-        <ErrorNote error={q.error} />
-        {q.isPending ? <Skeleton className="h-56" /> : entries.length === 0 ? <Empty title="Nothing posted yet" body="Invoices, bills, payments and bank transactions appear here once posted." /> : (
-          <ul className="grid grid-cols-1">
-            {entries.map((e) => (
-              <li key={e.id} className="border-b last:border-0">
-                <Link href={`/b/${businessID}/transactions/${e.id}`} className="-mx-2 flex items-baseline justify-between gap-3 rounded-md px-2 py-2.5 hover:bg-muted/70">
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm">{e.description}</span>
-                    <span className="text-xs text-muted-foreground">{date(e.entry_date)} · {e.source_type.replace(/_/g, " ")}</span>
-                  </span>
-                  <span className="tabular shrink-0 text-sm font-semibold">{money(e.total_cents, { whole: true })}</span>
-                </Link>
-              </li>
-            ))}
           </ul>
         )}
       </CardContent>
@@ -259,11 +129,83 @@ function RecentActivity() {
   );
 }
 
-function DashboardSkeleton() {
+function MyWork({ items, businessId }: { items: Schemas["WorkItem"][]; businessId: string }) {
+  const b = `/b/${businessId}`;
+  const today = new Date().toISOString().slice(0, 10);
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-4 lg:grid-cols-3"><Skeleton className="h-52" /><div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div></div>
-      <Skeleton className="h-80" />
-    </div>
+    <Card>
+      <CardHeader>
+        <div><CardTitle>My work</CardTitle><CardDescription>Tasks and checklist steps assigned to you</CardDescription></div>
+        <Link href={`${b}/work/tasks?view=mine`} className="text-sm font-semibold whitespace-nowrap hover:underline">All</Link>
+      </CardHeader>
+      <CardContent>
+        {items.length === 0 ? <p className="text-sm text-muted-foreground">Nothing assigned to you. Enjoy it.</p> : (
+          <ul className="grid gap-1">
+            {items.map((w) => {
+              const href = w.kind === "task" ? `${b}/work/tasks/${w.id}` : `${b}/checklists/${w.parent_id}`;
+              const late = w.due_date && w.due_date < today;
+              return (
+                <li key={w.id}>
+                  <Link href={href} className="-mx-2 flex items-baseline justify-between gap-3 rounded-md px-2 py-2 hover:bg-muted/70">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{w.title}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{w.kind === "task" ? w.number : "Checklist step"}{w.context ? ` · ${w.context}` : ""}</span>
+                    </span>
+                    <span className={cn("shrink-0 text-xs tabular", late ? "font-semibold text-critical" : "text-muted-foreground")}>{w.due_date ? date(w.due_date) : "No date"}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function PipelineCard({ stages, businessId }: { stages: Schemas["PipelineStage"][]; businessId: string }) {
+  const max = Math.max(1, ...stages.map((s) => s.value_cents));
+  return (
+    <Card>
+      <CardHeader>
+        <div><CardTitle>Open pipeline</CardTitle><CardDescription>Estimated value by stage</CardDescription></div>
+        <Link href={`/b/${businessId}/crm`} className="text-sm font-semibold whitespace-nowrap hover:underline">Board</Link>
+      </CardHeader>
+      <CardContent>
+        <ul className="grid gap-3">
+          {stages.map((s) => (
+            <li key={s.id}>
+              <Link href={`/b/${businessId}/crm/leads?stage_id=${s.id}`} className="block rounded-md hover:bg-muted/60">
+                <div className="flex justify-between text-sm"><span className="font-medium">{s.name}</span><span className="tabular text-muted-foreground">{s.count} · {moneyCompact(s.value_cents)}</span></div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-series-1" style={{ width: `${(s.value_cents / max) * 100}%` }} /></div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
+function AwayCard({ away, businessId }: { away: Schemas["AwayEntry"][]; businessId: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <div><CardTitle>Away this week</CardTitle><CardDescription>Approved leave over the next seven days</CardDescription></div>
+        <Link href={`/b/${businessId}/team/leave?view=calendar`} className="text-sm font-semibold whitespace-nowrap hover:underline">Calendar</Link>
+      </CardHeader>
+      <CardContent>
+        {away.length === 0 ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarOff className="size-4" /> Everyone is in.</p> : (
+          <ul className="grid gap-2">
+            {away.map((a) => (
+              <li key={`${a.employee_id}-${a.start_date}`} className="flex justify-between gap-3 text-sm">
+                <Link href={`/b/${businessId}/team/${a.employee_id}`} className="font-medium hover:underline">{a.name}</Link>
+                <span className="tabular text-muted-foreground">{date(a.start_date)} to {date(a.end_date)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   );
 }

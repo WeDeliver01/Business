@@ -3701,6 +3701,104 @@
         },
         "type": "object"
       },
+      "CustomerRow": {
+        "properties": {
+          "active_projects": {
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "last_interaction_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "open_leads": {
+            "type": "integer"
+          },
+          "open_tasks": {
+            "type": "integer"
+          },
+          "owner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_user_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "primary_contact": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active_projects",
+          "created_at",
+          "email",
+          "id",
+          "is_active",
+          "last_interaction_at",
+          "name",
+          "open_leads",
+          "open_tasks",
+          "owner_name",
+          "owner_user_id",
+          "phone",
+          "primary_contact",
+          "source",
+          "tags"
+        ],
+        "type": "object"
+      },
       "Dashboard": {
         "properties": {
           "alerts": {
@@ -4073,6 +4171,15 @@
               "null"
             ]
           },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "period_end": {
             "format": "date",
             "type": [
@@ -4099,6 +4206,7 @@
           "id",
           "linked_id",
           "linked_type",
+          "links",
           "period_end",
           "sha256",
           "size_bytes",
@@ -6964,6 +7072,34 @@
               "string",
               "null"
             ]
+          }
+        },
+        "type": "object"
+      },
+      "Link": {
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "entity_type"
+        ],
+        "type": "object"
+      },
+      "LinkInput": {
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -16363,6 +16499,99 @@
         ]
       }
     },
+    "/api/v1/businesses/{businessID}/crm/customers": {
+      "get": {
+        "description": "Requires permission: crm.view.",
+        "operationId": "crmListCustomerRelationships",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "owner",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "untouched",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_archived",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/CustomerRow"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "List customer relationships",
+        "tags": [
+          "crm"
+        ],
+        "x-permissions": [
+          "crm.view"
+        ]
+      }
+    },
     "/api/v1/businesses/{businessID}/crm/duplicates": {
       "get": {
         "description": "Requires permission: crm.view.",
@@ -17347,6 +17576,122 @@
         ],
         "x-permissions": [
           "documents.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/documents/{id}/links": {
+      "post": {
+        "description": "Requires permission: documents.manage.",
+        "operationId": "documentsLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Link",
+        "tags": [
+          "documents"
+        ],
+        "x-permissions": [
+          "documents.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/documents/{id}/unlink": {
+      "post": {
+        "description": "Requires permission: documents.manage.",
+        "operationId": "documentsUnlink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Document"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Unlink",
+        "tags": [
+          "documents"
+        ],
+        "x-permissions": [
+          "documents.manage"
         ]
       }
     },
@@ -19296,6 +19641,15 @@
           },
           {
             "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "owner",
             "required": false,
             "schema": {
@@ -20705,6 +21059,15 @@
             "name": "direction",
             "required": false,
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "customer_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }

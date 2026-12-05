@@ -1,5 +1,5 @@
 export function PageHeader({ title, description, actions, eyebrow }: {
-  title: string; description?: React.ReactNode; actions?: React.ReactNode; eyebrow?: string;
+  title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; eyebrow?: string;
 }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

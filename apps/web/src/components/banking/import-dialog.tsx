@@ -71,7 +71,7 @@ export function ImportDialog({ onClose, accountId }: { onClose: () => void; acco
             )}
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={onClose}>Done</Button>
-              {result.rows_imported > 0 && <Button asChild><a href={`/b/${businessId}/banking/reconcile?bank_account_id=${result.bank_account_id}`}>Reconcile now</a></Button>}
+              {result.rows_imported > 0 && <Button asChild><a href={`/b/${businessId}/finance/banking/reconcile?bank_account_id=${result.bank_account_id}`}>Reconcile now</a></Button>}
             </div>
           </div>
         ) : (

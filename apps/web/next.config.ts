@@ -10,6 +10,20 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   reactStrictMode: true,
+  // Finance moved under /finance when the Business workspace became the home screen. Old links
+  // (bookmarks, emailed links, notifications) keep working.
+  async redirects() {
+    const moved: [string, string][] = [
+      ["finances", "finance/accounting"], ["operations", "finance/costing"], ["transactions", "finance/transactions"],
+      ["banking", "finance/banking"], ["invoices", "finance/invoices"], ["expenses", "finance/expenses"],
+      ["forecasting", "finance/forecasting"], ["reports", "finance/reports"], ["readiness", "finance/readiness"],
+      ["settings/documents", "documents"],
+    ];
+    return moved.flatMap(([from, to]) => [
+      { source: `/b/:id/${from}`, destination: `/b/:id/${to}`, permanent: false },
+      { source: `/b/:id/${from}/:rest*`, destination: `/b/:id/${to}/:rest*`, permanent: false },
+    ]);
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];
   },

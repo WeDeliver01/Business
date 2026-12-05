@@ -5,16 +5,16 @@ export function sourceHref(businessId: string, type: string, id?: string | null)
   switch (type) {
     case "invoice":
     case "invoice_void":
-      return `${b}/invoices/${id}`;
+      return `${b}/finance/invoices/${id}`;
     case "bill":
     case "bill_void":
-      return `${b}/expenses/${id}`;
+      return `${b}/finance/expenses/${id}`;
     case "transaction":
-      return `${b}/expenses/spend`;
+      return `${b}/finance/expenses/spend`;
     case "purchase_order":
       return `${b}/procurement/orders/${id}`;
     case "recurring":
-      return `${b}/operations/commitments`;
+      return `${b}/finance/costing/commitments`;
     default:
       return null;
   }

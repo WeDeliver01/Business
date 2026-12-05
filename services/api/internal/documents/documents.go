@@ -12,6 +12,7 @@ import (
 	"mime"
 	"net/http"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -26,7 +27,7 @@ import (
 )
 
 var Categories = []string{"bank_statement", "invoice", "bill", "receipt", "quote", "contract", "tax", "registration",
-	"financial_statement", "management_accounts", "asset_register", "other"}
+	"financial_statement", "management_accounts", "asset_register", "employee", "project", "purchase_order", "warranty", "other"}
 
 var allowedTypes = map[string]string{
 	".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
@@ -35,9 +36,22 @@ var allowedTypes = map[string]string{
 	".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 }
 
+// linkTypes are the records a document can be attached to. "asset" is the fixed-asset accounting
+// record; "asset_register" is the operational register entry.
 var linkTypes = map[string]string{"bill": "bills", "invoice": "invoices", "transaction": "transactions", "payment": "payments",
 	"purchase_order": "purchase_orders", "supplier_quote": "supplier_quotes", "asset": "assets", "bank_import": "bank_imports",
-	"supplier": "suppliers", "customer": "customers"}
+	"supplier": "suppliers", "customer": "customers", "lead": "leads", "task": "tasks", "project": "projects", "employee": "employees",
+	"asset_register": "asset_register", "workflow_run": "workflow_runs", "purchase_request": "purchase_requests"}
+
+// LinkTypes lists the record types a document can be linked to.
+func LinkTypes() []string {
+	out := make([]string, 0, len(linkTypes))
+	for k := range linkTypes {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
 
 type Service struct {
 	store    Storage
@@ -61,10 +75,21 @@ type Document struct {
 	UploadedBy  string     `json:"uploaded_by" db:"uploaded_by"`
 	CreatedAt   time.Time  `json:"created_at" db:"created_at"`
 	StorageKey  string     `json:"-" db:"storage_key"`
+	// Links are every record the document is attached to; LinkedType and LinkedID keep the
+	// record it was first uploaded against.
+	Links []Link `json:"links" db:"links"`
+}
+
+type Link struct {
+	EntityType string    `json:"entity_type"`
+	EntityID   uuid.UUID `json:"entity_id"`
 }
 
 const docSelect = `SELECT d.id, d.category, d.filename, d.content_type, d.size_bytes, d.sha256, d.linked_type, d.linked_id, d.period_end,
-	u.full_name AS uploaded_by, d.created_at, d.storage_key FROM documents d JOIN users u ON u.id = d.uploaded_by`
+	u.full_name AS uploaded_by, d.created_at, d.storage_key,
+	coalesce((SELECT jsonb_agg(jsonb_build_object('entity_type', l.entity_type, 'entity_id', l.entity_id) ORDER BY l.created_at)
+	          FROM document_links l WHERE l.document_id = d.id), '[]'::jsonb) AS links
+	FROM documents d JOIN users u ON u.id = d.uploaded_by`
 
 type StoreInput struct {
 	Filename   string
@@ -95,16 +120,11 @@ func (s *Service) Store(ctx context.Context, tx pgx.Tx, p *authz.Principal, in S
 	}
 	var linkedType *string
 	if in.LinkedType != "" {
-		table, ok := linkTypes[in.LinkedType]
-		if !ok || in.LinkedID == nil {
+		if in.LinkedID == nil {
 			return nil, httpx.Invalid(map[string]string{"linked_type": "unknown link or missing linked_id"})
 		}
-		var exists bool
-		if err := tx.QueryRow(ctx, fmt.Sprintf(`SELECT EXISTS (SELECT 1 FROM %s WHERE id = $1)`, table), *in.LinkedID).Scan(&exists); err != nil {
+		if err := checkLink(ctx, tx, in.LinkedType, *in.LinkedID); err != nil {
 			return nil, err
-		}
-		if !exists {
-			return nil, httpx.Invalid(map[string]string{"linked_id": "the linked record does not exist"})
 		}
 		linkedType = &in.LinkedType
 	}
@@ -119,11 +139,33 @@ func (s *Service) Store(ctx context.Context, tx pgx.Tx, p *authz.Principal, in S
 		id, p.BusinessID, in.Category, name, ct, len(in.Data), hex.EncodeToString(sum[:]), key, linkedType, in.LinkedID, in.PeriodEnd, p.UserID); err != nil {
 		return nil, err
 	}
+	if linkedType != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO document_links (business_id, document_id, entity_type, entity_id, created_by) VALUES ($1,$2,$3,$4,$5)`,
+			p.BusinessID, id, *linkedType, *in.LinkedID, p.UserID); err != nil {
+			return nil, err
+		}
+	}
 	if err := audit.Record(ctx, tx, "document.upload", "document", id.String(), nil, map[string]any{"filename": name, "category": in.Category, "sha256": hex.EncodeToString(sum[:])}); err != nil {
 		return nil, err
 	}
 	d, err := database.One[Document](tx.Query(ctx, docSelect+` WHERE d.id = $1`, id))
 	return &d, err
+}
+
+// checkLink confirms the record exists in this business (row-level security scopes the lookup).
+func checkLink(ctx context.Context, tx pgx.Tx, entityType string, id uuid.UUID) error {
+	table, ok := linkTypes[entityType]
+	if !ok {
+		return httpx.Invalid(map[string]string{"entity_type": "must be one of " + strings.Join(LinkTypes(), ", ")})
+	}
+	var exists bool
+	if err := tx.QueryRow(ctx, fmt.Sprintf(`SELECT EXISTS (SELECT 1 FROM %s WHERE id = $1)`, table), id).Scan(&exists); err != nil {
+		return err
+	}
+	if !exists {
+		return httpx.Invalid(map[string]string{"linked_id": "the linked record does not exist"})
+	}
+	return nil
 }
 
 func validCategory(c string) bool {
@@ -147,6 +189,63 @@ func (h *Handler) Routes(r chi.Router) {
 	r.With(authz.Require(authz.DocumentsManage)).Post("/documents", h.upload)
 	r.With(authz.Require(authz.DocumentsView)).Get("/documents/{id}/download", h.download)
 	r.With(authz.Require(authz.DocumentsManage)).Delete("/documents/{id}", h.remove)
+	r.With(authz.Require(authz.DocumentsManage)).Post("/documents/{id}/links", h.link)
+	r.With(authz.Require(authz.DocumentsManage)).Post("/documents/{id}/unlink", h.unlink)
+}
+
+// LinkInput attaches an existing document to another record, without copying the file.
+type LinkInput struct {
+	EntityType string    `json:"entity_type"`
+	EntityID   uuid.UUID `json:"entity_id"`
+}
+
+func (h *Handler) link(w http.ResponseWriter, r *http.Request) {
+	id, err := web.ID(r, "id")
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	web.Body(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal, in LinkInput) (Document, error) {
+		d, err := database.One[Document](tx.Query(ctx, docSelect+` WHERE d.id = $1 AND d.deleted_at IS NULL`, id))
+		if database.NotFound(err) {
+			return d, httpx.NotFound("document")
+		}
+		if err != nil {
+			return d, err
+		}
+		if err := checkLink(ctx, tx, in.EntityType, in.EntityID); err != nil {
+			return d, err
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO document_links (business_id, document_id, entity_type, entity_id, created_by) VALUES ($1,$2,$3,$4,$5)
+			ON CONFLICT DO NOTHING`, p.BusinessID, id, in.EntityType, in.EntityID, p.UserID); err != nil {
+			return d, err
+		}
+		if err := audit.Record(ctx, tx, "document.link", "document", id.String(), nil, in); err != nil {
+			return d, err
+		}
+		return database.One[Document](tx.Query(ctx, docSelect+` WHERE d.id = $1`, id))
+	})
+}
+
+func (h *Handler) unlink(w http.ResponseWriter, r *http.Request) {
+	id, err := web.ID(r, "id")
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	web.Body(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal, in LinkInput) (Document, error) {
+		tag, err := tx.Exec(ctx, `DELETE FROM document_links WHERE document_id = $1 AND entity_type = $2 AND entity_id = $3`, id, in.EntityType, in.EntityID)
+		if err != nil {
+			return Document{}, err
+		}
+		if tag.RowsAffected() == 0 {
+			return Document{}, httpx.NotFound("link")
+		}
+		if err := audit.Record(ctx, tx, "document.unlink", "document", id.String(), in, nil); err != nil {
+			return Document{}, err
+		}
+		return database.One[Document](tx.Query(ctx, docSelect+` WHERE d.id = $1`, id))
+	})
 }
 
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
@@ -158,7 +257,9 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	}
 	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (httpx.List[Document], error) {
 		rows, err := database.Collect[Document](tx.Query(ctx, docSelect+`
-			WHERE d.deleted_at IS NULL AND ($1 = '' OR d.category = $1) AND ($2 = '' OR d.linked_type = $2) AND ($3::uuid IS NULL OR d.linked_id = $3)
+			WHERE d.deleted_at IS NULL AND ($1 = '' OR d.category = $1)
+			  AND ($2 = '' AND $3::uuid IS NULL OR EXISTS (SELECT 1 FROM document_links l WHERE l.document_id = d.id
+			       AND ($2 = '' OR l.entity_type = $2) AND ($3::uuid IS NULL OR l.entity_id = $3)))
 			ORDER BY d.created_at DESC LIMIT 500`, cat, lt, lid))
 		return httpx.List[Document]{Data: rows}, err
 	})

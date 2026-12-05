@@ -333,7 +333,7 @@ func Approvals(ctx context.Context, tx pgx.Tx, p *authz.Principal, kind string) 
 			a.Href = "/procurement/orders/" + a.ID.String()
 		case "leave_request":
 			group = "leave"
-			a.Href = "/team/leave?request=" + a.ID.String()
+			a.Href = "/team/leave?status=pending"
 		}
 		a.OwnRequest = a.RequestedBy == p.UserID
 		in.Counts[group]++

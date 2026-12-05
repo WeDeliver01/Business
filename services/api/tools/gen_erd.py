@@ -23,6 +23,12 @@ DOMAINS = [
      ["purchase_requests", "purchase_request_lines", "supplier_quotes", "supplier_quote_lines", "purchase_orders", "purchase_order_lines", "goods_receipts", "goods_receipt_lines", "suppliers", "supplier_products", "products", "bills"]),
     ("Forecasting, reports and readiness", "Saved outputs: scenario inputs, forecast snapshots for accuracy tracking, report snapshots and readiness scores.",
      ["forecast_scenarios", "forecast_assumptions", "forecast_snapshots", "financial_reports", "readiness_assessments", "documents", "customers"]),
+    ("Customers and pipeline (Business management)", "Leads move through stages and convert to the same customers row Finance invoices. None of these tables is read by the ledger.",
+     ["pipeline_stages", "leads", "lead_stage_history", "interactions", "customers", "customer_contacts", "tasks"]),
+    ("Work and people (Business management)", "Projects are the same rows Finance tags journal lines with; tasks, milestones and members are operational only.",
+     ["projects", "project_members", "milestones", "tasks", "task_checklist_items", "comments", "teams", "employees", "leave_requests", "workflow_templates", "workflow_runs", "workflow_run_steps"]),
+    ("Assets, stock and shared documents (Business management)", "The asset register optionally links to a fixed asset; stock movements hold quantities, never values. One document can link to many records.",
+     ["asset_register", "maintenance_records", "assets", "stock_movements", "products", "goods_receipts", "documents", "document_links"]),
 ]
 
 def query(url, sql):

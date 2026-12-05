@@ -9,6 +9,7 @@ import { $api } from "@/lib/api/client";
 import { date } from "@/lib/format";
 import { applyApiError } from "@/lib/forms";
 import { useBiz, useCan } from "@/lib/hooks/business";
+import { documentCategories } from "@/lib/documents";
 import { upload } from "@/lib/upload";
 
 /** Source documents attached to a record. Files are stored with their SHA-256 and every download is audited. */
@@ -34,7 +35,7 @@ export function DocumentsCard({ linkedType, linkedId, title = "Documents", icon:
                 if (!f) return;
                 setBusy(true);
                 try {
-                  await upload(`/api/v1/businesses/${businessID}/documents`, { file: f, category: ["bill", "invoice"].includes(category) ? category : "other", linked_type: linkedType, linked_id: linkedId });
+                  await upload(`/api/v1/businesses/${businessID}/documents`, { file: f, category: (documentCategories as readonly string[]).includes(category) ? category : "other", linked_type: linkedType, linked_id: linkedId });
                   toast.success(`${f.name} attached`);
                   qc.invalidateQueries({ queryKey: ["get", "/api/v1/businesses/{businessID}/documents"] });
                 } catch (err) {
@@ -49,7 +50,7 @@ export function DocumentsCard({ linkedType, linkedId, title = "Documents", icon:
         )}
       </CardHeader>
       <CardContent>
-        {docs.length === 0 ? <p className="text-sm text-muted-foreground">Nothing attached. Funders and auditors ask for the source document behind every bill.</p> : (
+        {docs.length === 0 ? <p className="text-sm text-muted-foreground">{linkedType === "bill" || linkedType === "invoice" ? "Nothing attached. Funders and auditors ask for the source document behind every bill." : "Nothing attached yet. Files added here stay in the shared document store, linked to this record."}</p> : (
           <ul className="grid gap-2">
             {docs.map((d) => (
               <li key={d.id} className="flex items-center justify-between gap-3 text-sm">

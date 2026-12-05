@@ -280,3 +280,25 @@ func TestFinancialStatementsAgreeWithLedger(t *testing.T) {
 	}
 	_ = custB
 }
+
+// The finance customer view lists that customer's receipts from the payments filter.
+func TestPaymentsFilterByCustomer(t *testing.T) {
+	env := testkit.New(t)
+	c := env.Signup("Receipts Co", true)
+	custA, custB, _ := march(t, c)
+	var list struct {
+		Data []struct {
+			CustomerID *string `json:"customer_id"`
+			Direction  string  `json:"direction"`
+		} `json:"data"`
+	}
+	c.Must(200, "GET", c.B("/payments?direction=received&customer_id="+custA), nil, &list)
+	if len(list.Data) != 1 || list.Data[0].CustomerID == nil || *list.Data[0].CustomerID != custA || list.Data[0].Direction != "received" {
+		t.Fatalf("customer A receipts: %+v", list.Data)
+	}
+	c.Must(200, "GET", c.B("/payments?direction=received&customer_id="+custB), nil, &list)
+	if len(list.Data) != 0 {
+		t.Fatalf("customer B has no receipts, got %d", len(list.Data))
+	}
+	c.Must(400, "GET", c.B("/payments?customer_id=not-a-uuid"), nil, nil)
+}

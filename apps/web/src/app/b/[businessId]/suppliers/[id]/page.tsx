@@ -57,9 +57,9 @@ export default function SupplierPage() {
         <Card>
           <CardContent className="pt-6">
             <DocHeaderFacts facts={[
-              ["Owed", <Link key="o" className="hover:underline" href={`${b}/expenses?supplier_id=${id}&status=outstanding`}>{money(s.outstanding_cents)}</Link>],
-              ["Overdue", <Link key="d" className={s.overdue_cents ? "font-semibold text-critical hover:underline" : "hover:underline"} href={`${b}/expenses?supplier_id=${id}&status=overdue`}>{money(s.overdue_cents)}</Link>],
-              ["Spend, 12 months", <Link key="s" className="hover:underline" href={`${b}/transactions?supplier_id=${id}&type=expense,asset`}>{money(s.spend_12m_cents)}</Link>],
+              ["Owed", <Link key="o" className="hover:underline" href={`${b}/finance/expenses?supplier_id=${id}&status=outstanding`}>{money(s.outstanding_cents)}</Link>],
+              ["Overdue", <Link key="d" className={s.overdue_cents ? "font-semibold text-critical hover:underline" : "hover:underline"} href={`${b}/finance/expenses?supplier_id=${id}&status=overdue`}>{money(s.overdue_cents)}</Link>],
+              ["Spend, 12 months", <Link key="s" className="hover:underline" href={`${b}/finance/transactions?supplier_id=${id}&type=expense,asset`}>{money(s.spend_12m_cents)}</Link>],
               ["Terms", `${s.payment_terms_days} days${s.lead_time_days !== null ? `, ${s.lead_time_days} days lead time` : ""}`],
             ]} />
             <dl className="mt-5 grid gap-x-8 gap-y-2 border-t pt-4 text-sm sm:grid-cols-2">
@@ -99,7 +99,7 @@ export default function SupplierPage() {
               <TBody>
                 {(bills.data?.data ?? []).slice(0, 25).map((bl) => (
                   <TR key={bl.id} className="relative">
-                    <TD><Link className="font-medium after:absolute after:inset-0 hover:underline" href={`${b}/expenses/${bl.id}`}>{bl.number}</Link></TD>
+                    <TD><Link className="font-medium after:absolute after:inset-0 hover:underline" href={`${b}/finance/expenses/${bl.id}`}>{bl.number}</Link></TD>
                     <TD>{date(bl.bill_date)}</TD><TD>{date(bl.due_date)}</TD><TD><StatusBadge status={bl.status} /></TD>
                     <TD numeric>{money(bl.total_cents)}</TD><TD numeric className="font-medium">{money(bl.balance_cents)}</TD>
                   </TR>

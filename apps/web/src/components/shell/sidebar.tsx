@@ -1,18 +1,47 @@
 "use client";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronsUpDown, LogOut, Plus, ShieldCheck } from "lucide-react";
+import { Briefcase, Check, ChevronsUpDown, Landmark, LogOut, Plus, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { $api, fetchClient } from "@/lib/api/client";
 import { useBusiness, useBusinessId, useCan, useMe } from "@/lib/hooks/business";
 import { cn } from "@/lib/utils";
-import { nav } from "./nav";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { businessNav, financeNav, financePerms, type NavItem, sharedNav, type Workspace, workspaceOf } from "./nav";
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const id = useBusinessId();
   const pathname = usePathname();
   const can = useCan();
   const base = `/b/${id}`;
+  const workspace = useWorkspace();
+  const allowed = (perms: string[]) => perms.some((p) => can(p));
+  const groups = (workspace === "finance" ? financeNav : businessNav)
+    .map((g) => ({ ...g, items: g.items.filter((n) => allowed(n.perms)) }))
+    .filter((g) => g.items.length > 0);
+  const link = (n: NavItem) => {
+    const href = base + n.href;
+    // The most specific matching item is active, so /crm/customers does not also light /crm.
+    const matches = (item: NavItem) => {
+      const h = base + item.href;
+      return item.exact ? pathname === h : pathname === h || pathname.startsWith(`${h}/`);
+    };
+    const all = [...groups.flatMap((g) => g.items), ...sharedNav].filter(matches);
+    const best = all.sort((a, b) => b.href.length - a.href.length)[0];
+    const active = best?.href === n.href;
+    return (
+      <li key={n.href}>
+        <Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+          className={cn(
+            "relative flex items-center gap-3 rounded-md px-3 py-[7px] text-sm font-medium transition-colors hover:bg-primary-container hover:text-white",
+            active && "bg-primary-container text-white before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r before:bg-tertiary-fixed-dim",
+          )}>
+          <n.icon className={cn("size-[18px] shrink-0", active ? "text-tertiary-fixed" : "text-on-primary-container")} aria-hidden />
+          {n.label}
+        </Link>
+      </li>
+    );
+  };
   return (
     <div className="flex h-full flex-col bg-m3-primary text-primary-fixed-dim">
       <div className="flex h-16 items-center gap-2.5 px-5">
@@ -20,27 +49,59 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <span className="text-[15px] font-semibold tracking-tight text-white">Business OS</span>
       </div>
       <BusinessSwitcher />
-      <nav aria-label="Primary" className="mt-3 flex-1 overflow-y-auto px-3 pb-4">
-        <ul className="grid gap-0.5">
-          {nav.filter((n) => can(n.perm)).map((n) => {
-            const href = base + n.href;
-            const active = n.href === "" ? pathname === base : pathname.startsWith(href);
-            return (
-              <li key={n.label}>
-                <Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-primary-container hover:text-white",
-                    active && "bg-primary-container text-white before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r before:bg-tertiary-fixed-dim",
-                  )}>
-                  <n.icon className={cn("size-[18px] shrink-0", active ? "text-tertiary-fixed" : "text-on-primary-container")} aria-hidden />
-                  {n.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+      <WorkspaceSwitcher workspace={workspace} onNavigate={onNavigate} />
+      <nav aria-label={workspace === "finance" ? "Financial Management" : "Business Management"} className="mt-2 flex-1 overflow-y-auto px-3 pb-4">
+        {groups.map((g, i) => (
+          <div key={g.label ?? i} className="mt-3 first:mt-1">
+            {g.label && <p className="label-caps px-3 pb-1 text-[10px] text-on-primary-container">{g.label}</p>}
+            <ul className="grid gap-0.5">{g.items.map(link)}</ul>
+          </div>
+        ))}
+        <ul className="mt-4 grid gap-0.5 border-t border-primary-container pt-3">{sharedNav.filter((n) => allowed(n.perms)).map(link)}</ul>
       </nav>
       <UserMenu />
+    </div>
+  );
+}
+
+/**
+ * Which workspace the person is in. Shared pages (settings, notifications) keep the workspace
+ * they were opened from, so the navigation does not jump.
+ */
+const noSubscribe = () => () => {};
+
+export function useWorkspace(): Workspace {
+  const id = useBusinessId();
+  const pathname = usePathname();
+  const ws = workspaceOf(pathname, `/b/${id}`);
+  useEffect(() => {
+    if (ws) sessionStorage.setItem("bos.workspace", ws);
+  }, [ws]);
+  const stored = useSyncExternalStore(noSubscribe, () => sessionStorage.getItem("bos.workspace"), () => null);
+  return ws ?? (stored === "finance" ? "finance" : "business");
+}
+
+function WorkspaceSwitcher({ workspace, onNavigate }: { workspace: Workspace; onNavigate?: () => void }) {
+  const id = useBusinessId();
+  const can = useCan();
+  const finance = financePerms.some((p) => can(p));
+  if (!finance) return null;
+  const tabs: { ws: Workspace; label: string; href: string; icon: typeof Briefcase }[] = [
+    { ws: "business", label: "Business", href: `/b/${id}`, icon: Briefcase },
+    { ws: "finance", label: "Finance", href: `/b/${id}/finance`, icon: Landmark },
+  ];
+  return (
+    <div role="tablist" aria-label="Workspace" className="mx-3 mt-3 grid grid-cols-2 gap-1 rounded-lg bg-primary-container/70 p-1">
+      {tabs.map((t) => {
+        const active = workspace === t.ws;
+        return (
+          <Link key={t.ws} role="tab" aria-selected={active} href={t.href} onClick={onNavigate}
+            className={cn("flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[13px] font-semibold transition-colors",
+              active ? "bg-tertiary-fixed text-on-tertiary-fixed" : "text-on-primary-container hover:text-white")}>
+            <t.icon className="size-3.5" aria-hidden />{t.label}
+          </Link>
+        );
+      })}
     </div>
   );
 }

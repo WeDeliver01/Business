@@ -5,7 +5,9 @@ import { cents, metric, signIn } from "./helpers";
 // the report or ledger behind it, and that page must show the same amount.
 
 test.beforeEach(async ({ page }) => {
-  await signIn(page);
+  const biz = await signIn(page);
+  // The figures live on the Finance workspace's overview.
+  await page.goto(`/b/${biz}/finance`);
   await page.waitForLoadState("networkidle");
 });
 

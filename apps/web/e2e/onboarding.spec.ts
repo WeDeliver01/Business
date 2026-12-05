@@ -22,7 +22,10 @@ test("a new owner registers, creates a business and cannot open another tenant",
   await page.waitForURL(/\/b\/[0-9a-f-]{36}$/);
   const mine = page.url().match(/\/b\/([0-9a-f-]{36})/)![1];
   expect(mine).not.toBe(demoBusiness);
-  await expect(page.getByRole("heading", { name: "Dube Fresh Produce (Pty) Ltd" })).toBeVisible();
+  // The Business workspace is home; Finance starts at zero, every figure explained.
+  await expect(page.getByRole("heading", { name: /Good to see you, Lindiwe/ })).toBeVisible();
+  await page.goto(`/b/${mine}/finance`);
+  await expect(page.getByRole("heading", { name: "Finance: Dube Fresh Produce (Pty) Ltd" })).toBeVisible();
   await expect(page.locator('a[aria-label^="Owed to you:"]')).toHaveAttribute("aria-label", /R\s?0\.00/);
 
   // Row-level security: the demo business does not exist for this user.
@@ -33,6 +36,6 @@ test("a new owner registers, creates a business and cannot open another tenant",
 });
 
 test("signed-out visitors are sent to sign in", async ({ page }) => {
-  await page.goto("/b/00000000-0000-0000-0000-000000000000/finances");
+  await page.goto("/b/00000000-0000-0000-0000-000000000000/finance");
   await expect(page).toHaveURL(/\/login/);
 });

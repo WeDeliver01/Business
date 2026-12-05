@@ -143,6 +143,16 @@ func TestLeadConversionDoesNotDuplicateCustomers(t *testing.T) {
 	if len(tl.Data) == 0 {
 		t.Fatal("the customer's timeline should carry the lead's interaction")
 	}
+	// The customer's profile lists the converted lead.
+	var linked struct {
+		Data []struct {
+			ID string `json:"id"`
+		}
+	}
+	c.Must(200, "GET", c.B("/leads?status=all&customer_id="+existing.ID), nil, &linked)
+	if len(linked.Data) != 1 || linked.Data[0].ID != l.ID {
+		t.Fatalf("leads filtered by customer: %+v", linked.Data)
+	}
 	// Converting twice is refused.
 	if s := c.Do("POST", c.B("/leads/"+l.ID+"/convert"), map[string]any{"customer_id": existing.ID}, nil); s != 409 {
 		t.Fatalf("second conversion: %d", s)
@@ -523,7 +533,7 @@ func TestBusinessEndpointsSmoke(t *testing.T) {
 
 	gets := []string{"/overview", "/approvals", "/crm/summary", "/crm/duplicates?email=lead@smoke.co.za", "/pipeline-stages", "/leads?status=all",
 		"/leads/" + lead.ID, "/leads/" + lead.ID + "/timeline", "/interactions?customer_id=" + cust, "/customers/" + cust + "/relationship",
-		"/customers/" + cust + "/contacts", "/customers/" + cust + "/timeline", "/tasks?view=all", "/tasks/summary", "/tasks/" + task.ID,
+		"/customers/" + cust + "/contacts", "/customers/" + cust + "/timeline", "/crm/customers", "/crm/customers?untouched=60&owner=me", "/tasks?view=all", "/tasks/summary", "/tasks/" + task.ID,
 		"/work/projects", "/work/projects?health=attention", "/work/projects/" + proj.ID, "/teams", "/employees", "/employees/" + person.ID,
 		"/leave-requests", "/leave-calendar", "/workflow-templates", "/workflow-templates/" + tpl.ID, "/workflow-runs?status=all", "/workflow-runs/" + run.ID,
 		"/asset-register?status=all", "/asset-register/" + asset.ID, "/stock", "/stock-movements", "/activity", "/notifications/feed",
@@ -541,5 +551,47 @@ func TestBusinessEndpointsSmoke(t *testing.T) {
 	}
 	for _, g := range []string{"/leads", "/stock", "/crm/summary"} {
 		emp.Must(403, "GET", emp.B(g), nil, nil)
+	}
+}
+
+// TestDocumentLinkedToManyRecords: one uploaded file is reachable from a project, its customer and
+// a task without copying it, and unlinking removes it from one record only.
+func TestDocumentLinkedToManyRecords(t *testing.T) {
+	env := testkit.New(t)
+	c := env.Signup("Docs Co", true)
+	cust := customer(t, c, "Ndlovu Logistics")
+	var proj, task idOnly
+	c.Must(201, "POST", c.B("/work/projects"), map[string]any{"name": "Depot fit-out", "customer_id": cust}, &proj)
+	c.Must(201, "POST", c.B("/tasks"), map[string]any{"title": "Get the plans signed", "project_id": proj.ID}, &task)
+
+	var doc struct {
+		ID    string `json:"id"`
+		Links []struct {
+			EntityType string `json:"entity_type"`
+		} `json:"links"`
+	}
+	if s := upload(t, c, c.B("/documents"), map[string]string{"category": "contract", "linked_type": "project", "linked_id": proj.ID}, "plans.pdf", []byte("%PDF-1.4 plans"), &doc); s != 201 {
+		t.Fatalf("upload: %d", s)
+	}
+	c.Must(200, "POST", c.B("/documents/"+doc.ID+"/links"), map[string]any{"entity_type": "customer", "entity_id": cust}, &doc)
+	c.Must(200, "POST", c.B("/documents/"+doc.ID+"/links"), map[string]any{"entity_type": "task", "entity_id": task.ID}, &doc)
+	c.Must(200, "POST", c.B("/documents/"+doc.ID+"/links"), map[string]any{"entity_type": "task", "entity_id": task.ID}, &doc)
+	if len(doc.Links) != 3 {
+		t.Fatalf("links: %+v", doc.Links)
+	}
+	c.Must(422, "POST", c.B("/documents/"+doc.ID+"/links"), map[string]any{"entity_type": "task", "entity_id": cust}, nil)
+	c.Must(422, "POST", c.B("/documents/"+doc.ID+"/links"), map[string]any{"entity_type": "spaceship", "entity_id": cust}, nil)
+
+	n := func(kind, id string) int {
+		var res struct{ Data []idOnly }
+		c.Must(200, "GET", c.B("/documents?linked_type="+kind+"&linked_id="+id), nil, &res)
+		return len(res.Data)
+	}
+	if n("project", proj.ID) != 1 || n("customer", cust) != 1 || n("task", task.ID) != 1 {
+		t.Fatal("the document should be listed on each linked record")
+	}
+	c.Must(200, "POST", c.B("/documents/"+doc.ID+"/unlink"), map[string]any{"entity_type": "customer", "entity_id": cust}, nil)
+	if n("customer", cust) != 0 || n("project", proj.ID) != 1 {
+		t.Fatal("unlinking should affect only that record")
 	}
 }

@@ -37,6 +37,7 @@ func (h *Handler) Routes(r chi.Router) {
 	r.With(admin).Patch("/pipeline-stages/{id}", h.updateStage)
 	r.With(view).Get("/crm/summary", h.summary)
 	r.With(view).Get("/crm/duplicates", h.duplicates)
+	r.With(view).Get("/crm/customers", h.listCustomerRelationships)
 	r.With(view).Get("/leads", h.listLeads)
 	r.With(manage).Post("/leads", h.createLead)
 	r.With(view).Get("/leads/{id}", h.getLead)
@@ -221,9 +222,14 @@ func getLead(ctx context.Context, tx pgx.Tx, id uuid.UUID) (Lead, error) {
 }
 
 // listLeads filters by stage, owner ("me" for the caller), status (open, won, lost, archived,
-// all), next action due (overdue, today, week) and free text.
+// all), next action due (overdue, today, week), customer and free text.
 func (h *Handler) listLeads(w http.ResponseWriter, r *http.Request) {
 	stage, err := web.QUUID(r, "stage_id")
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	customer, err := web.QUUID(r, "customer_id")
 	if err != nil {
 		httpx.Fail(w, r, err)
 		return
@@ -260,8 +266,9 @@ func (h *Handler) listLeads(w http.ResponseWriter, r *http.Request) {
 			  AND ($5 = '' OR l.source = $5)
 			  AND CASE $8 WHEN '7d' THEN l.created_at >= $7::date - 7 WHEN '30d' THEN l.created_at >= $7::date - 30 ELSE true END
 			  AND ($6 = '' OR l.contact_name ILIKE '%' || $6 || '%' OR l.company ILIKE '%' || $6 || '%' OR l.email ILIKE '%' || $6 || '%' OR l.number ILIKE '%' || $6 || '%')
+			  AND ($9::uuid IS NULL OR l.customer_id = $9)
 			ORDER BY s.position, l.next_action_date NULLS LAST, l.created_at DESC LIMIT 500`,
-			stage, ownerID, status, due, source, q, web.Today(), created))
+			stage, ownerID, status, due, source, q, web.Today(), created, customer))
 		return httpx.List[Lead]{Data: rows}, err
 	})
 }
@@ -1312,6 +1319,66 @@ func (h *Handler) summary(w http.ResponseWriter, r *http.Request) {
 		}
 		s.Definition = "Conversion rate: leads won divided by leads won or lost in the last 90 days, by the date they closed. Open leads are excluded."
 		return s, nil
+	})
+}
+
+// CustomerRow is a customer as the Business workspace lists them: the relationship, not the
+// balance. Finance lists the same customers with what they owe.
+type CustomerRow struct {
+	ID                uuid.UUID  `json:"id" db:"id"`
+	Name              string     `json:"name" db:"name"`
+	Email             *string    `json:"email" db:"email"`
+	Phone             *string    `json:"phone" db:"phone"`
+	Tags              []string   `json:"tags" db:"tags"`
+	Source            *string    `json:"source" db:"source"`
+	IsActive          bool       `json:"is_active" db:"is_active"`
+	OwnerUserID       *uuid.UUID `json:"owner_user_id" db:"owner_user_id"`
+	OwnerName         *string    `json:"owner_name" db:"owner_name"`
+	PrimaryContact    *string    `json:"primary_contact" db:"primary_contact"`
+	LastInteractionAt *time.Time `json:"last_interaction_at" db:"last_interaction_at"`
+	OpenTasks         int        `json:"open_tasks" db:"open_tasks"`
+	ActiveProjects    int        `json:"active_projects" db:"active_projects"`
+	OpenLeads         int        `json:"open_leads" db:"open_leads"`
+	CreatedAt         time.Time  `json:"created_at" db:"created_at"`
+}
+
+// listCustomerRelationships filters: q, owner (me or a user id), tag, untouched (days without an
+// interaction; 60 matches the summary tile) and include_archived.
+func (h *Handler) listCustomerRelationships(w http.ResponseWriter, r *http.Request) {
+	q, owner, tag := web.QString(r, "q"), web.QString(r, "owner"), web.QString(r, "tag")
+	untouched, err := web.QInt(r, "untouched", 0, 0, 3650)
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+	all := web.QString(r, "include_archived") == "true"
+	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (httpx.List[CustomerRow], error) {
+		var ownerID *uuid.UUID
+		switch owner {
+		case "", "all":
+		case "me":
+			ownerID = &p.UserID
+		default:
+			id, err := uuid.Parse(owner)
+			if err != nil {
+				return httpx.List[CustomerRow]{}, httpx.BadRequest("invalid_query", "owner must be me, all or a user id")
+			}
+			ownerID = &id
+		}
+		rows, err := database.Collect[CustomerRow](tx.Query(ctx, `
+			SELECT c.id, c.name, c.email, c.phone, coalesce(c.tags, '{}') AS tags, c.source, c.is_active, c.owner_user_id, u.full_name AS owner_name, c.created_at,
+			       (SELECT cc.name FROM customer_contacts cc WHERE cc.customer_id = c.id ORDER BY cc.is_primary DESC, cc.created_at LIMIT 1) AS primary_contact,
+			       (SELECT max(i.occurred_at) FROM interactions i WHERE i.customer_id = c.id) AS last_interaction_at,
+			       (SELECT count(*) FROM tasks t WHERE t.customer_id = c.id AND t.status IN ('todo','in_progress','blocked')) AS open_tasks,
+			       (SELECT count(*) FROM projects pr WHERE pr.customer_id = c.id AND pr.status IN ('planned','active','on_hold')) AS active_projects,
+			       (SELECT count(*) FROM leads l JOIN pipeline_stages s ON s.id = l.stage_id WHERE l.customer_id = c.id AND l.archived_at IS NULL AND s.outcome = 'open') AS open_leads
+			FROM customers c LEFT JOIN users u ON u.id = c.owner_user_id
+			WHERE ($1 OR c.is_active)
+			  AND ($2 = '' OR c.name ILIKE '%' || $2 || '%' OR c.email ILIKE '%' || $2 || '%' OR c.phone ILIKE '%' || $2 || '%')
+			  AND ($3::uuid IS NULL OR c.owner_user_id = $3) AND ($4 = '' OR $4 = ANY(c.tags))
+			  AND ($5 = 0 OR (c.is_active AND NOT EXISTS (SELECT 1 FROM interactions i WHERE i.customer_id = c.id AND i.occurred_at > now() - make_interval(days => $5))))
+			ORDER BY c.name LIMIT 1000`, all, q, ownerID, tag, untouched))
+		return httpx.List[CustomerRow]{Data: rows}, err
 	})
 }
 

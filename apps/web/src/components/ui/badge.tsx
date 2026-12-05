@@ -27,6 +27,11 @@ const statusTone: Record<string, VariantProps<typeof badgeVariants>["tone"]> = {
   unreconciled: "warning", reconciled: "good", excluded: "neutral", matched: "good", variance: "critical",
   active: "good", suspended: "critical", invited: "warning", accepted: "good", open: "accent", completed: "good",
   pass: "good", partial: "warning", fail: "critical", ready: "good", nearly_ready: "warning", not_ready: "critical",
+  todo: "neutral", in_progress: "accent", blocked: "critical", done: "good", planned: "neutral", on_hold: "warning",
+  onboarding: "accent", offboarding: "warning", former: "neutral", pending: "warning", skipped: "neutral",
+  in_maintenance: "warning", retired: "neutral", disposed: "neutral", written_off: "neutral", won: "good", lost: "neutral",
+  on_track: "good", at_risk: "warning", off_track: "critical", not_started: "neutral",
+  urgent: "critical", high: "warning", normal: "neutral", low: "neutral",
 };
 
 export function StatusBadge({ status }: { status: string }) {

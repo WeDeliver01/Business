@@ -17,7 +17,7 @@ import { date, titleCase } from "@/lib/format";
 import { applyApiError } from "@/lib/forms";
 import { useBiz, useCan, useMe } from "@/lib/hooks/business";
 
-const roles = ["owner", "administrator", "finance_manager", "accountant", "procurement_manager", "employee", "viewer"];
+const roles = ["owner", "administrator", "manager", "finance_manager", "accountant", "sales", "operations", "procurement_manager", "employee", "viewer"];
 
 export default function MembersPage() {
   const { path } = useBiz();

@@ -34,19 +34,36 @@ See the [runbook](docs/operations/runbook.md#one-server-over-ssh) for what it do
 
 ## What is in the box
 
+The app has two workspaces over one set of data. **Business management** is where the business is run day to day. **Financial management** is the accounting system inside it. A switch at the top of the sidebar moves between them, and shared records such as customers and projects link across.
+
+### Business management
+
 | Area | What it does |
 |---|---|
-| Overview | Cash, runway, revenue, profit, receivables, payables, VAT position and alerts, each opening its detail |
-| Finances | Chart of accounts, balance sheet, accounting periods with close and reopen, tax rates |
+| Overview | What needs doing across customers, work, people and operations; my work; a financial snapshot. Every count opens the records behind it |
+| Approvals | One inbox for purchase orders and leave waiting on you |
+| Customers and pipeline | Leads on a stage board, interactions with follow-up tasks, conversion to a customer without duplicates, a relationship profile per customer |
+| Work | Tasks (list and board, checklists, comments), projects with milestones, members and a read-only budget and profitability panel, checklists from templates |
+| People | Team directory, employee profiles, teams, leave requests with balances and a calendar, onboarding checklists |
+| Operations | Procurement, suppliers, stock quantities with reorder points and stocktakes, an asset register with maintenance, the document library |
+| Performance | Sales, delivery, people and upkeep measures, each opening its records |
+
+### Financial management
+
+| Area | What it does |
+|---|---|
+| Finance overview | Cash, runway, revenue, profit, receivables, payables, VAT position and alerts, each opening its detail |
+| Invoices and receipts | Customers' accounts, invoices, payments and part payments |
+| Bills and expenses | Suppliers' bills, direct transactions |
+| Banking and reconciliation | Bank accounts, CSV statement import with layout detection, reconciliation workbench with suggestions |
 | Transactions | The general ledger with filters by account, dimension, contact and date; manual journals and reversals |
-| Banking | Bank accounts, CSV statement import with layout detection, reconciliation workbench with suggestions |
-| Invoices and Expenses | Customers, suppliers, invoices, bills, payments and part payments, direct transactions |
-| Operations | Projects, jobs, cost centres, recurring commitments, fixed assets and depreciation |
-| Procurement and Suppliers | Requests, quotes and comparison, purchase orders with approval and segregation of duties, goods receipts, catalogue |
+| Accounting and VAT | Chart of accounts, balance sheet, accounting periods with close and reopen, tax rates |
+| Costing and fixed assets | Projects, jobs, cost centres, recurring commitments, fixed assets and depreciation |
+| Financial reports | Income statement, balance sheet, cash flow, trial balance, VAT, ageing, profitability, break-even; print and snapshots |
 | Forecasting | Daily cash forecast from documents and commitments, scenarios, accuracy tracking |
-| Reports | Income statement, balance sheet, cash flow, trial balance, VAT, ageing, profitability, break-even; print and snapshots |
-| Financial Readiness | A 100-point score from verifiable checks, history, and a printable funding pack |
-| Settings | Business profile and controls, team and invitations, role permissions, two-factor sign-in, sessions, documents, audit log |
+| Financial readiness | A 100-point score from verifiable checks, history, and a printable funding pack |
+
+Settings (business profile and controls, team and invitations, role permissions, two-factor sign-in, sessions, audit log) are shared by both.
 
 ## How it is built
 

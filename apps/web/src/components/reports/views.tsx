@@ -228,7 +228,7 @@ export function BreakEvenView({ r, businessId }: { r: Schemas["BreakEven"]; busi
           {row("Fixed costs per month", money(r.monthly_fixed_costs_cents))}
         </dl>
         {r.unclassified_costs_cents > 0 && (
-          <p className="mt-4 rounded-lg bg-warning-wash/60 px-3 py-2 text-sm">{money(r.unclassified_costs_cents)} of costs sit on accounts with no cost behaviour and are treated as fixed. <Link className="font-semibold underline" href={`/b/${businessId}/finances/accounts`}>Classify them</Link> for a sharper answer.</p>
+          <p className="mt-4 rounded-lg bg-warning-wash/60 px-3 py-2 text-sm">{money(r.unclassified_costs_cents)} of costs sit on accounts with no cost behaviour and are treated as fixed. <Link className="font-semibold underline" href={`/b/${businessId}/finance/accounting/accounts`}>Classify them</Link> for a sharper answer.</p>
         )}
       </CardContent></Card>
       <Card><CardContent className="grid content-start gap-5 pt-5">

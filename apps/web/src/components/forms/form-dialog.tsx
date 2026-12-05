@@ -25,10 +25,10 @@ export function FormDialog({ title, description, submitLabel = "Save", success, 
           setBusy(true);
           setFields({});
           try {
-            await onSubmit();
+            const r = await onSubmit();
             toast.success(success);
             qc.invalidateQueries();
-            onClose();
+            if (r !== keepOpen) onClose();
           } catch (err) {
             const f = (err as { fields?: Record<string, string> }).fields;
             if (f && Object.keys(f).length) setFields(f);
@@ -52,6 +52,9 @@ export function FormDialog({ title, description, submitLabel = "Save", success, 
     </Dialog>
   );
 }
+
+/** Return this from onSubmit to keep the dialog open, for example to show a result. */
+export const keepOpen = Symbol("keepOpen");
 
 /** Empty strings become null so optional ids and dates are sent as absent rather than invalid. */
 export const orNull = (s: string) => (s.trim() === "" ? null : s.trim());

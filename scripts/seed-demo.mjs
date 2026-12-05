@@ -189,7 +189,115 @@ async function main() {
   const imp = await fetch(`${API}/api/v1/businesses/${biz}/bank-imports`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
   console.log(`statement import ${imp.status}: ${(await imp.text()).slice(0, 160)}`);
 
+  await seedBusiness({ customers, suppliers, project, prawns, acc });
+
   console.log(`\nDemo ready. Sign in as ${EMAIL} / ${PASSWORD}`);
+}
+
+// Business Management: people, pipeline, delivery, checklists, assets and stock. Operational
+// records only; none of this posts to the ledger.
+async function seedBusiness({ customers, suppliers, project, prawns }) {
+  const me = await call("GET", "/api/v1/me");
+  const day = (n) => iso(addDays(TODAY, n));
+
+  const kitchen = await call("POST", "/teams", { name: "Kitchen", description: "Prep, cooking and plating" });
+  const events = await call("POST", "/teams", { name: "Events", description: "Front of house, set-up and logistics" });
+  const office = await call("POST", "/teams", { name: "Office", description: "Sales, admin and accounts" });
+  const owner = await call("POST", "/employees", { full_name: "Thandi Mokoena", user_id: me.id, job_title: "Managing director", team_id: office.id, status: "active",
+    employment_type: "full_time", start_date: "2019-03-01", annual_leave_days: 21, email: EMAIL });
+  const staff = {};
+  for (const [name, title, team, start, mgr] of [
+    ["Sipho Ndlovu", "Head chef", kitchen, "2019-06-01", owner],
+    ["Aisha Daniels", "Events manager", events, "2020-02-10", owner],
+    ["Johan van Wyk", "Sous chef", kitchen, "2021-08-16", "Sipho Ndlovu"],
+    ["Lerato Khumalo", "Sales coordinator", office, "2022-04-04", owner],
+    ["Pieter Botha", "Logistics lead", events, "2023-01-09", "Aisha Daniels"],
+  ]) {
+    const manager = typeof mgr === "string" ? staff[mgr] : mgr;
+    staff[name] = await call("POST", "/employees", { full_name: name, job_title: title, team_id: team.id, manager_id: manager.id, status: "active",
+      employment_type: "full_time", start_date: start, annual_leave_days: 15, email: `${name.split(" ")[0].toLowerCase()}@harbourandvine.example` });
+  }
+
+  const onboarding = await call("POST", "/workflow-templates", { name: "New starter onboarding", category: "onboarding", description: "From signed contract to first shift.",
+    steps: [
+      { title: "Signed contract and ID copy on file", assign_to: "owner", offset_days: 0, requires_evidence: true },
+      { title: "Banking details captured for payroll", assign_to: "owner", offset_days: 1 },
+      { title: "Food safety and hygiene briefing", assign_to: "owner", offset_days: 2, requires_evidence: true },
+      { title: "Uniform and knife roll issued", assign_to: "owner", offset_days: 3 },
+      { title: "First-week check-in", assign_to: "owner", offset_days: 7 },
+    ] });
+  await call("POST", "/workflow-templates", { name: "Event close-down", category: "operations", description: "After every function.",
+    steps: [
+      { title: "Count and return hired equipment", assign_to: "starter", offset_days: 0 },
+      { title: "Fridge and freezer temperatures logged", assign_to: "starter", offset_days: 0, requires_evidence: true },
+      { title: "Client feedback requested", assign_to: "starter", offset_days: 1 },
+    ] });
+  await call("POST", "/employees", { full_name: "Naledi Mthembu", job_title: "Commis chef", team_id: kitchen.id, manager_id: staff["Sipho Ndlovu"].id, status: "onboarding",
+    employment_type: "full_time", start_date: day(-2), annual_leave_days: 15, onboarding_template_id: onboarding.id });
+
+  await call("POST", "/leave-requests", { employee_id: staff["Aisha Daniels"].id, leave_type: "annual", start_date: day(3), end_date: day(5), reason: "Family wedding in Durban" });
+  await call("POST", "/leave-requests", { employee_id: staff["Johan van Wyk"].id, leave_type: "annual", start_date: day(16), end_date: day(20) });
+
+  // Customer relationships: who looks after whom, and how they are grouped.
+  const tag = async (name, owner, tags, source) => call("PATCH", `/customers/${customers[name]}/relationship`, { owner_user_id: owner, tags, source });
+  await tag("Meridian Hotels Group", me.id, ["hotel", "key account"], "referral");
+  await tag("Coastal Events Co", me.id, ["events agency"], "website");
+  await tag("Fynbos Wine Estate", me.id, ["wine estate"], "event");
+  await call("POST", "/customers/" + customers["Meridian Hotels Group"] + "/contacts", { name: "Ruth Abrahams", role: "Banqueting manager", email: "ruth@meridianhotels.example", phone: "021 555 0190", is_primary: true });
+  await call("POST", "/customers/" + customers["Meridian Hotels Group"] + "/contacts", { name: "Graham Pillay", role: "Accounts payable", email: "ap@meridianhotels.example" });
+  await call("POST", "/interactions", { kind: "meeting", subject: "Year-end functions menu tasting", body: "Ruth approved the canape menu; wants a vegan option for the gala.",
+    customer_id: customers["Meridian Hotels Group"], occurred_at: addDays(TODAY, -6).toISOString(),
+    follow_up: { title: "Send revised gala menu with vegan option", due_date: day(-1) } });
+
+  // The sales pipeline.
+  const stages = (await call("GET", "/pipeline-stages")).data.filter((x) => x.outcome === "open");
+  const lead = async (stage, l) => call("POST", "/leads", { ...l, stage_id: stages[Math.min(stage, stages.length - 1)].id });
+  const leads = [
+    await lead(0, { contact_name: "Megan Fourie", company: "Fourie & Partners", email: "megan@fourie.example", source: "website", interest: "Office year-end lunch for 40", estimated_value_cents: 3600000, next_action: "Call to confirm numbers", next_action_date: day(1) }),
+    await lead(1, { contact_name: "David Okafor", company: "Lagos Link Shipping", phone: "082 555 0101", source: "referral", interest: "Quarterly client cocktail evenings", estimated_value_cents: 14500000, next_action: "Send quote", next_action_date: day(-2) }),
+    await lead(2, { contact_name: "Zanele Dube", company: "Kirstenbosch Weddings", email: "zanele@kbweddings.example", source: "event", interest: "Preferred caterer for 12 weddings", estimated_value_cents: 52000000, next_action: "Tasting for the bride's family", next_action_date: day(4) }),
+    await lead(1, { contact_name: "Hennie Smit", company: "Smit Logistics", email: "hennie@smitlog.example", source: "phone", interest: "Staff canteen contract", estimated_value_cents: 28000000, next_action: "Site visit", next_action_date: day(6) }),
+    await lead(0, { contact_name: "Priya Naidoo", email: "priya@example.org", source: "social", interest: "50th birthday dinner for 25", estimated_value_cents: 1800000 }),
+  ];
+  await call("POST", "/interactions", { kind: "call", subject: "Discovery call", body: "Four events a year, 80 to 120 guests. Halal required.", lead_id: leads[1].id, occurred_at: addDays(TODAY, -9).toISOString() });
+  await call("POST", "/interactions", { kind: "visit", subject: "Venue walk-through", lead_id: leads[2].id, occurred_at: addDays(TODAY, -3).toISOString(),
+    follow_up: { title: "Price the 12-wedding package", due_date: day(2), assignee_user_id: me.id } });
+
+  // Delivery: the Meridian project gets milestones, a team and tasks.
+  await call("PATCH", `/work/projects/${project.id}`, { status: "active", start_date: day(-40), end_date: day(35), owner_user_id: me.id,
+    description: "Five year-end functions across two Meridian hotels, from menu sign-off to the New Year's gala." });
+  const m1 = await call("POST", `/work/projects/${project.id}/milestones`, { name: "Menus signed off", due_date: day(-5) });
+  const m2 = await call("POST", `/work/projects/${project.id}/milestones`, { name: "Staff Christmas lunch delivered", due_date: day(12) });
+  const m3 = await call("POST", `/work/projects/${project.id}/milestones`, { name: "New Year's gala delivered", due_date: day(30) });
+  await call("PATCH", `/milestones/${m1.id}`, { completed: true });
+  const task = (t) => call("POST", "/tasks", { project_id: project.id, customer_id: customers["Meridian Hotels Group"], ...t });
+  const t1 = await task({ title: "Confirm final guest numbers for the Christmas lunch", milestone_id: m2.id, due_date: day(-1), priority: "high", assignee_user_id: me.id });
+  await task({ title: "Book marquee and furniture for the gala", milestone_id: m3.id, due_date: day(5), priority: "urgent", assignee_user_id: me.id,
+    checklist: ["Get two quotes", "Raise purchase order", "Confirm delivery window with the hotel"] });
+  await task({ title: "Roster front-of-house staff", milestone_id: m2.id, due_date: day(7), assignee_user_id: me.id });
+  await task({ title: "Allergen matrix for all five menus", milestone_id: m1.id, due_date: day(-8), assignee_user_id: me.id });
+  await call("POST", `/tasks/${t1.id}/complete`);
+  await call("POST", "/tasks", { title: "Renew liquor licence", due_date: day(20), priority: "high", labels: ["compliance"], assignee_user_id: me.id });
+  await call("POST", "/tasks", { title: "Service the walk-in fridge compressor", due_date: day(-3), labels: ["maintenance"] });
+
+  // The asset register: what the business owns and who holds it.
+  await call("POST", "/asset-register", { name: "Toyota Hiace refrigerated van", category: "vehicle", serial_number: "CA 482-117", status: "active", condition: "good",
+    location: "Bree Street depot", custodian_id: staff["Pieter Botha"].id, purchase_date: "2022-05-12", purchase_value_cents: 54500000, maintenance_interval_days: 180, next_maintenance_date: day(-4) });
+  await call("POST", "/asset-register", { name: "Rational combi oven", category: "equipment", serial_number: "RAT-E6-20931", status: "active", condition: "good",
+    location: "Main kitchen", custodian_id: staff["Sipho Ndlovu"].id, purchase_date: "2021-09-01", purchase_value_cents: 21800000, warranty_expires: day(20), maintenance_interval_days: 365, next_maintenance_date: day(45) });
+  await call("POST", "/asset-register", { name: "Chafing dish set (24)", category: "equipment", status: "active", condition: "fair", location: "Events store", custodian_id: staff["Aisha Daniels"].id });
+  await call("POST", "/asset-register", { name: "MacBook Air", category: "it", serial_number: "C02FX1Y2", status: "active", condition: "good", custodian_id: owner.id, purchase_date: "2023-02-20", warranty_expires: day(80) });
+
+  // Stock: count the prawns and a few dry goods.
+  await call("PATCH", `/stock/${prawns.id}/settings`, { track_stock: true, reorder_point: "6", reorder_quantity: "20", preferred_supplier_id: suppliers["Atlantic Seafood Traders"], category: "Frozen" });
+  await call("POST", "/stock-movements", { product_id: prawns.id, kind: "opening", quantity: "12", reason: "Opening count" });
+  await call("POST", "/stock-movements", { product_id: prawns.id, kind: "issue", quantity: "8", project_id: project.id, reason: "Meridian canapes" });
+  for (const [name, unit, open, point] of [["Basmati rice 10kg", "bag", "9", "4"], ["Olive oil 5L", "tin", "3", "4"], ["Linen napkins", "each", "240", "150"]]) {
+    const p = await call("POST", "/products", { name, kind: "product", unit, expense_account_id: (await call("GET", "/accounts")).data.find((a) => a.code === "5100").id });
+    await call("PATCH", `/stock/${p.id}/settings`, { track_stock: true, reorder_point: point, category: name.includes("napkin") ? "Linen" : "Dry goods" });
+    await call("POST", "/stock-movements", { product_id: p.id, kind: "opening", quantity: open, reason: "Opening count" });
+  }
+  console.log("business management data seeded");
 }
 
 main().catch((e) => {

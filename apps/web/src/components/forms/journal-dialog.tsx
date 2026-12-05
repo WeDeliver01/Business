@@ -51,7 +51,7 @@ export function JournalDialog({ onClose }: { onClose: () => void }) {
       toast.success("Journal posted");
       qc.invalidateQueries();
       onClose();
-      if (data) router.push(`/b/${businessID}/transactions/${data.id}`);
+      if (data) router.push(`/b/${businessID}/finance/transactions/${data.id}`);
     } catch (err) {
       applyApiError(err);
     } finally {
