@@ -248,7 +248,7 @@ func (e *Env) Invite(owner *Client, name, role string) *Client {
 	if !ok || msg.To != email || i < 0 {
 		e.T.Fatalf("no invitation email for %s", email)
 	}
-	token := strings.TrimSpace(msg.Text[i+len("token="):])
+	token := strings.Fields(msg.Text[i+len("token="):])[0]
 	c := e.Client()
 	c.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": email, "password": "correct horse battery staple", "full_name": name}, nil)
 	c.Must(200, "POST", "/api/v1/invitations/accept", map[string]any{"token": token}, nil)

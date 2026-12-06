@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{{.Subject}}</title>
+<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  table { border-collapse: collapse; }
+  img { border: 0; }
+  a { color: #030813; }
+  @media (max-width: 620px) {
+    .outer { padding: 28px 10px 32px !important; }
+    .pad { padding-left: 24px !important; padding-right: 24px !important; }
+    .top { padding-top: 34px !important; }
+    .end { height: 34px !important; }
+    .title { font-size: 26px !important; line-height: 32px !important; }
+    .figure { font-size: 38px !important; line-height: 44px !important; }
+    .hl { font-size: 20px !important; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .bg { background: #0e0f11 !important; }
+    .card { background: #18191c !important; border-color: #2a2c30 !important; }
+    .fg { color: #f5f5f7 !important; }
+    .body { color: #d0d2d6 !important; }
+    .muted { color: #9b9ea3 !important; }
+    .panel { background: #222428 !important; }
+    .hair { border-color: #303237 !important; }
+    .btn { background: #f5f5f7 !important; }
+    .btn a { color: #030813 !important; }
+    .dot { border-color: #f5f5f7 !important; }
+    .link { color: #f5f5f7 !important; }
+  }
+</style>
+</head>
+<body class="bg" style="margin:0; padding:0; background:#f7f6f3;">
+{{if .Preheader}}<div style="display:none; max-height:0; overflow:hidden; mso-hide:all; font-size:1px; line-height:1px; color:#f7f6f3; opacity:0;">{{.Preheader}}{{spacer}}</div>{{end}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" bgcolor="#f7f6f3" style="background:#f7f6f3;">
+<tr><td align="center" class="outer" style="padding:48px 16px 44px;">
+{{msoOpen}}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+
+  <tr><td align="center" style="padding:0 0 26px;">
+    <span role="img" aria-label="Mind your Business" class="fg" style="font-family:@sans; font-size:19px; line-height:24px; font-weight:500; letter-spacing:-0.02em; color:#030813; white-space:nowrap;">mind your <b style="font-weight:800;">business</b></span><span class="dot" style="display:inline-block; width:6px; height:6px; margin-left:4px; border:1.5px solid #030813; border-radius:50%; background:#f5dfc4;"></span>
+  </td></tr>
+
+  <tr><td>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="card" bgcolor="#ffffff" style="border-collapse:separate; background:#ffffff; border:1px solid #ebe8e1; border-radius:20px;">
+
+      <tr><td class="pad top" style="padding:46px 44px 0;">
+        {{if .Eyebrow}}<p class="muted" style="margin:0 0 10px; font-family:@sans; font-size:13px; line-height:18px; font-weight:600; letter-spacing:0.01em; color:#6b6e72;">{{.Eyebrow}}</p>{{end}}
+        <h1 class="fg title" style="margin:0; font-family:@display; font-size:30px; line-height:36px; font-weight:600; letter-spacing:-0.025em; color:#030813;">{{.Title}}</h1>
+        {{range .Lead}}<p class="body" style="margin:16px 0 0; font-family:@sans; font-size:16px; line-height:26px; color:#3c4048;">{{.}}</p>{{end}}
+      </td></tr>
+
+      {{with .Figure}}
+      <tr><td class="pad" style="padding:32px 44px 0;">
+        <p class="muted" style="margin:0; font-family:@sans; font-size:13px; line-height:18px; font-weight:600; color:#6b6e72;">{{.Label}}</p>
+        <p class="fg figure" style="margin:4px 0 0; font-family:@display; font-size:46px; line-height:52px; font-weight:600; letter-spacing:-0.035em; color:#030813; white-space:nowrap;">{{.Value}}</p>
+        {{if .Caption}}<p class="muted" style="margin:4px 0 0; font-family:@sans; font-size:14px; line-height:20px; color:#6b6e72;">{{.Caption}}</p>{{end}}
+      </td></tr>
+      {{end}}
+
+      {{range .Panels}}
+      <tr><td class="pad" style="padding:30px 44px 0;">
+        {{if .Title}}<p class="fg" style="margin:0 0 10px; font-family:@sans; font-size:15px; line-height:20px; font-weight:600; letter-spacing:-0.01em; color:#030813;">{{.Title}}</p>{{end}}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="panel" bgcolor="#f7f6f3" style="border-collapse:separate; background:#f7f6f3; border-radius:14px;">
+          {{range $i, $r := .Rows}}
+          <tr><td style="padding:0 20px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="42%" class="muted{{if $i}} hair{{end}}" style="padding:13px 12px 13px 0; {{if $i}}border-top:1px solid #e6e2da; {{end}}font-family:@sans; font-size:14px; line-height:20px; color:#6b6e72;">{{$r.Label}}</td>
+                <td valign="top" align="right" class="fg{{if $i}} hair{{end}}" style="padding:13px 0; {{if $i}}border-top:1px solid #e6e2da; {{end}}font-family:{{if $r.Mono}}@mono{{else}}@sans{{end}}; font-size:14px; line-height:20px; font-weight:500; color:#030813; text-align:right;">{{$r.Value}}</td>
+              </tr>
+            </table>
+          </td></tr>
+          {{end}}
+          {{with .Highlight}}
+          <tr><td style="padding:0 20px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr><td class="hair" style="padding:16px 0 18px; border-top:1px solid #e6e2da;">
+                <p class="muted" style="margin:0; font-family:@sans; font-size:12px; line-height:16px; font-weight:600; color:#6b6e72;">{{.Label}}</p>
+                <p class="fg hl" style="margin:4px 0 0; font-family:@mono; font-size:22px; line-height:28px; font-weight:600; letter-spacing:0.04em; color:#030813;">{{.Value}}</p>
+              </td></tr>
+            </table>
+          </td></tr>
+          {{end}}
+        </table>
+        {{if .Note}}<p class="muted" style="margin:12px 0 0; font-family:@sans; font-size:13px; line-height:20px; color:#6b6e72;">{{.Note}}</p>{{end}}
+      </td></tr>
+      {{end}}
+
+      {{if .Body}}
+      <tr><td class="pad" style="padding:14px 44px 0;">
+        {{range .Body}}<p class="body" style="margin:16px 0 0; font-family:@sans; font-size:16px; line-height:26px; color:#3c4048;">{{.}}</p>{{end}}
+      </td></tr>
+      {{end}}
+
+      {{with .Button}}
+      <tr><td class="pad" style="padding:34px 44px 0;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+          <tr><td class="btn" bgcolor="#030813" style="background:#030813; border-radius:999px; mso-padding-alt:15px 30px;">
+            <a href="{{.URL}}" target="_blank" style="display:inline-block; padding:15px 30px; font-family:@sans; font-size:16px; line-height:20px; font-weight:600; letter-spacing:-0.01em; color:#ffffff; text-decoration:none; border-radius:999px;">{{.Label}}</a>
+          </td></tr>
+        </table>
+        {{if .Fallback}}<p class="muted" style="margin:20px 0 0; font-family:@sans; font-size:13px; line-height:20px; color:#6b6e72;">If the button does not work, paste this link into your browser:<br><a href="{{.URL}}" target="_blank" class="link" style="color:#030813; text-decoration:underline; word-break:break-all;">{{breakable .URL}}</a></p>{{end}}
+      </td></tr>
+      {{end}}
+
+      {{if .Note}}
+      <tr><td class="pad" style="padding:34px 44px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr><td class="hair muted" style="padding:20px 0 0; border-top:1px solid #ebe8e1; font-family:@sans; font-size:13px; line-height:20px; color:#6b6e72;">{{.Note}}</td></tr>
+        </table>
+      </td></tr>
+      {{end}}
+
+      <tr><td class="end" style="height:46px; line-height:46px; font-size:0;">&nbsp;</td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td align="center" class="pad" style="padding:28px 32px 0;">
+    {{if .Footer}}<p class="muted" style="margin:0; font-family:@sans; font-size:12px; line-height:18px; color:#6b6e72;">{{.Footer}}</p>{{end}}
+    <p class="muted" style="margin:8px 0 0; font-family:@sans; font-size:12px; line-height:18px; color:#6b6e72;">Mind your Business{{if .Host}} &middot; <a href="{{.Site}}" target="_blank" class="muted" style="color:#6b6e72; text-decoration:none;">{{.Host}}</a>{{end}}</p>
+  </td></tr>
+
+</table>
+{{msoClose}}
+</td></tr>
+</table>
+</body>
+</html>

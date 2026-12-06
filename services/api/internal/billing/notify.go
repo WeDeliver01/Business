@@ -2,7 +2,6 @@ package billing
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"strings"
 	"time"
@@ -31,52 +30,116 @@ func (s *Service) send(ctx context.Context, m mailer.Message) {
 
 func (s *Service) billingLink() string { return s.cfg.PublicURL + "/billing" }
 
-// howToPay is the EFT instruction block, or a plain note when bank details are not set up.
-func howToPay(inv *Invoice) string {
-	sel := inv.Seller
-	var b strings.Builder
-	if sel.BankName == "" || sel.AccountNumber == "" {
-		b.WriteString("Bank details for EFT are not set up yet; we will send them to you.\n")
-		return b.String()
-	}
-	fmt.Fprintf(&b, "Pay by EFT to:\n  Bank: %s\n  Account holder: %s\n  Account number: %s\n  Branch code: %s\n", sel.BankName, sel.AccountHolder, sel.AccountNumber, sel.BranchCode)
-	if sel.AccountType != "" {
-		fmt.Fprintf(&b, "  Account type: %s\n", sel.AccountType)
-	}
-	fmt.Fprintf(&b, "  Reference: %s\n", inv.Reference)
-	b.WriteString("\nUse the reference exactly as shown so we can match your payment.\n")
-	if sel.Email != "" {
-		fmt.Fprintf(&b, "Send proof of payment to %s to have it confirmed sooner.\n", sel.Email)
-	}
-	return b.String()
+// email starts an email with the parts every billing email shares.
+func (s *Service) email(to string) mailer.Email {
+	return mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + to + " about your Mind your Business membership."}
 }
 
-func (s *Service) sendIssued(ctx context.Context, inv *Invoice, replaced string) {
-	var b strings.Builder
-	fmt.Fprintf(&b, "Hello %s,\n\nInvoice %s for %s: %s.\n\n", inv.BillToName, inv.Number, money.Format(inv.TotalCents), inv.Description)
-	if replaced != "" {
-		fmt.Fprintf(&b, "It replaces invoice %s, which has been cancelled.\n\n", replaced)
+func kindLabel(kind string) string {
+	if kind == "lifetime" {
+		return "Lifetime access"
 	}
-	b.WriteString(howToPay(inv))
-	fmt.Fprintf(&b, "\nYour membership is extended as soon as the payment is confirmed. Invoices and payments: %s\n", s.billingLink())
-	s.send(ctx, mailer.Message{To: inv.BillToEmail, Subject: "Invoice " + inv.Number + ": Mind your Business membership", Text: b.String()})
-	if e := s.cfg.Billing.Email; e != "" {
-		s.send(ctx, mailer.Message{To: e, Subject: "Membership invoice " + inv.Number + " issued",
-			Text: fmt.Sprintf("%s (%s) was issued invoice %s for %s: %s.\nRecord the EFT when it arrives: %s/admin/billing\n",
-				inv.BillToName, inv.BillToEmail, inv.Number, money.Format(inv.TotalCents), inv.Description, s.cfg.PublicURL)})
+	return "One month"
+}
+
+// eftPanel is how to pay an invoice by EFT, or nil when bank details are not set up.
+func eftPanel(inv *Invoice) *mailer.Panel {
+	sel := inv.Seller
+	if sel.BankName == "" || sel.AccountNumber == "" {
+		return nil
+	}
+	rows := []mailer.Row{
+		{Label: "Bank", Value: sel.BankName},
+		{Label: "Account holder", Value: sel.AccountHolder},
+		{Label: "Account number", Value: sel.AccountNumber, Mono: true},
+		{Label: "Branch code", Value: sel.BranchCode, Mono: true},
+	}
+	if sel.AccountType != "" {
+		rows = append(rows, mailer.Row{Label: "Account type", Value: sel.AccountType})
+	}
+	note := "Use the reference exactly as shown so we can match your payment."
+	if sel.Email != "" {
+		note += " Send proof of payment to " + sel.Email + " to have it confirmed sooner."
+	}
+	return &mailer.Panel{Title: "Pay by EFT", Rows: rows, Highlight: &mailer.Row{Label: "Payment reference", Value: inv.Reference}, Note: note}
+}
+
+const noBank = "Bank details for EFT are not set up yet; we will send them to you."
+
+func (s *Service) sendIssued(ctx context.Context, inv *Invoice, replaced string) {
+	e := s.email(inv.BillToEmail)
+	e.Preheader = money.Format(inv.TotalCents) + " by EFT, with " + inv.Reference + " as the payment reference."
+	e.Eyebrow = "Invoice " + inv.Number
+	e.Title = "Your invoice is ready"
+	e.Lead = []string{"Hello " + inv.BillToName + ", here is your invoice for Mind your Business membership. Your membership is extended as soon as the payment is confirmed."}
+	if replaced != "" {
+		e.Lead = append(e.Lead, "It replaces invoice "+replaced+", which has been cancelled.")
+	}
+	e.Figure = &mailer.Figure{Label: "Amount due", Value: money.Format(inv.TotalCents), Caption: "Due by " + day(inv.DueAt)}
+	rows := []mailer.Row{
+		{Label: "Invoice", Value: inv.Number, Mono: true},
+		{Label: "For", Value: kindLabel(inv.Kind)},
+		{Label: "Issued", Value: day(inv.IssuedAt)},
+	}
+	if inv.VATCents > 0 {
+		rows = append(rows, mailer.Row{Label: "VAT included", Value: money.Format(inv.VATCents)})
+	}
+	e.Panels = []mailer.Panel{{Title: "Invoice", Rows: rows}}
+	if p := eftPanel(inv); p != nil {
+		e.Panels = append(e.Panels, *p)
+	} else {
+		e.Body = []string{noBank}
+	}
+	e.Button = &mailer.Button{Label: "View invoice", URL: s.billingLink()}
+	s.send(ctx, e.Message(inv.BillToEmail, "Invoice "+inv.Number+": Mind your Business membership"))
+
+	if to := s.cfg.Billing.Email; to != "" {
+		n := mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + to + ", the billing address for Mind your Business."}
+		n.Preheader = inv.BillToName + " was invoiced " + money.Format(inv.TotalCents) + ". Record the EFT when it arrives."
+		n.Eyebrow = "Payments desk"
+		n.Title = "New invoice to collect"
+		n.Lead = []string{inv.BillToName + " asked to pay for membership. Record the EFT on the payments desk when it shows on the bank statement."}
+		n.Figure = &mailer.Figure{Label: "Invoiced", Value: money.Format(inv.TotalCents), Caption: kindLabel(inv.Kind)}
+		n.Panels = []mailer.Panel{{Rows: []mailer.Row{
+			{Label: "Member", Value: inv.BillToName},
+			{Label: "Email", Value: inv.BillToEmail},
+			{Label: "Issued", Value: day(inv.IssuedAt)},
+		}, Highlight: &mailer.Row{Label: "Payment reference", Value: inv.Reference}}}
+		if replaced != "" {
+			n.Body = []string{"It replaces invoice " + replaced + ", which was cancelled."}
+		}
+		n.Button = &mailer.Button{Label: "Open payments desk", URL: s.cfg.PublicURL + "/admin/billing"}
+		s.send(ctx, n.Message(to, "Membership invoice "+inv.Number+" issued"))
 	}
 }
 
 func (s *Service) sendReceipt(ctx context.Context, inv *Invoice) {
-	var b strings.Builder
-	fmt.Fprintf(&b, "Hello %s,\n\nThank you. We received %s for invoice %s.\n\n", inv.BillToName, money.Format(inv.TotalCents), inv.Number)
+	e := s.email(inv.BillToEmail)
+	e.Eyebrow = "Receipt for invoice " + inv.Number
+	e.Title = "Payment received"
+	e.Lead = []string{"Thank you, " + inv.BillToName + ". We received your payment for invoice " + inv.Number + "."}
+	rows := []mailer.Row{{Label: "Invoice", Value: inv.Number, Mono: true}, {Label: "For", Value: kindLabel(inv.Kind)}}
 	if inv.Kind == "lifetime" {
-		b.WriteString("You now have lifetime access to Mind your Business. There is nothing more to pay.\n")
+		e.Preheader = "You now have lifetime access. There is nothing more to pay."
+		e.Lead = append(e.Lead, "You now have lifetime access to Mind your Business. There is nothing more to pay.")
+		rows = append(rows, mailer.Row{Label: "Access", Value: "For life"})
 	} else if inv.PeriodEnd != nil {
-		fmt.Fprintf(&b, "Your membership is paid up to %s.\n", day(*inv.PeriodEnd))
+		e.Preheader = "Your membership is paid up to " + day(*inv.PeriodEnd) + "."
+		e.Lead = append(e.Lead, "Your membership is paid up to "+day(*inv.PeriodEnd)+".")
+		if inv.PeriodStart != nil {
+			rows = append(rows, mailer.Row{Label: "Period", Value: day(*inv.PeriodStart) + " to " + day(*inv.PeriodEnd)})
+		}
 	}
-	fmt.Fprintf(&b, "\nInvoices and payments: %s\n", s.billingLink())
-	s.send(ctx, mailer.Message{To: inv.BillToEmail, Subject: "Payment received: invoice " + inv.Number, Text: b.String()})
+	if inv.VATCents > 0 {
+		rows = append(rows, mailer.Row{Label: "VAT included", Value: money.Format(inv.VATCents)})
+	}
+	e.Figure = &mailer.Figure{Label: "Paid", Value: money.Format(inv.TotalCents)}
+	if inv.PaidAt != nil {
+		e.Figure.Caption = "Confirmed on " + day(*inv.PaidAt)
+	}
+	e.Panels = []mailer.Panel{{Title: "Receipt", Rows: rows}}
+	e.Button = &mailer.Button{Label: "View invoices and payments", URL: s.billingLink()}
+	s.send(ctx, e.Message(inv.BillToEmail, "Payment received: invoice "+inv.Number))
 }
 
 // ---- reminders -------------------------------------------------------------------------------
@@ -175,22 +238,45 @@ func (s *Service) reminder(kind string, d due) mailer.Message {
 	if d.Trialing {
 		what = "Your free trial"
 	}
-	var b strings.Builder
-	fmt.Fprintf(&b, "Hello %s,\n\n", d.Name)
-	subject := ""
+	e := s.email(d.Email)
+	var subject string
 	if kind == "reminder" {
 		subject = what + " ends on " + day(d.Ends)
-		fmt.Fprintf(&b, "%s of Mind your Business ends on %s.\n\n", what, day(d.Ends))
+		e.Eyebrow = "Membership"
+		e.Title = subject
+		e.Preheader = "Pay before then to keep recording without a break."
+		e.Lead = []string{
+			"Hello " + d.Name + ", pay for membership before then to keep recording without a break.",
+			"After that your businesses become read-only: everything stays there to view and export, but nothing new can be recorded until you pay.",
+		}
 	} else {
 		subject = what + " has ended"
-		fmt.Fprintf(&b, "%s of Mind your Business ended on %s. Your businesses are now read-only: everything is still there and can be viewed and exported, but nothing new can be recorded.\n\n", what, day(d.Ends))
+		e.Eyebrow = "Membership"
+		e.Title = subject
+		e.Preheader = "Your businesses are read-only until you pay. Nothing has been deleted."
+		e.Lead = []string{
+			"Hello " + d.Name + ", " + strings.ToLower(what[:1]) + what[1:] + " of Mind your Business ended on " + day(d.Ends) + ".",
+			"Your businesses are now read-only: everything is still there and can be viewed and exported, but nothing new can be recorded. Pay for membership to carry on where you left off.",
+		}
 	}
 	if d.Open != nil {
-		fmt.Fprintf(&b, "Invoice %s is waiting for your EFT. Use %s as the payment reference.\n", *d.Open, *d.Open)
+		e.Panels = []mailer.Panel{{
+			Title:     "Waiting for your EFT",
+			Rows:      []mailer.Row{{Label: "Invoice", Value: *d.Open, Mono: true}},
+			Highlight: &mailer.Row{Label: "Payment reference", Value: *d.Open},
+			Note:      "Pay by EFT with this reference. The bank details are on the invoice.",
+		}}
+		e.Button = &mailer.Button{Label: "View invoice", URL: s.billingLink()}
 	} else {
-		fmt.Fprintf(&b, "Membership is %s a month, or %s once for lifetime access. Press Pay for membership to get an invoice to pay by EFT.\n",
-			money.Format(MonthlyPriceCents), money.Format(LifetimePriceCents))
+		e.Panels = []mailer.Panel{{
+			Title: "Membership",
+			Rows: []mailer.Row{
+				{Label: "Monthly", Value: money.Format(MonthlyPriceCents) + " a month"},
+				{Label: "Lifetime", Value: money.Format(LifetimePriceCents) + " once"},
+			},
+			Note: "Press Pay for membership to get an invoice to pay by EFT.",
+		}}
+		e.Button = &mailer.Button{Label: "Pay for membership", URL: s.billingLink()}
 	}
-	fmt.Fprintf(&b, "\n%s\n", s.billingLink())
-	return mailer.Message{To: d.Email, Subject: subject, Text: b.String()}
+	return e.Message(d.Email, subject)
 }

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"mime"
+	"mime/quotedprintable"
 	"net"
 	"net/mail"
 	"net/smtp"
@@ -102,8 +103,10 @@ func (s *SMTP) Send(ctx context.Context, m Message) error {
 	return c.Quit()
 }
 
-// compose builds a plain-text RFC 5322 message. Header values are encoded, so a subject or
-// name cannot inject extra headers.
+// compose builds an RFC 5322 message: plain text alone, or plain text and HTML as
+// multipart/alternative when the message has an HTML part. Header values are encoded, so a
+// subject or name cannot inject extra headers. Parts are quoted-printable, which keeps every
+// line under the SMTP limit whatever the content.
 func compose(from, to *mail.Address, m Message) []byte {
 	id := make([]byte, 12)
 	_, _ = rand.Read(id)
@@ -116,13 +119,40 @@ func compose(from, to *mail.Address, m Message) []byte {
 	h("Date", time.Now().Format(time.RFC1123Z))
 	h("Message-ID", "<"+hex.EncodeToString(id)+"@"+domain+">")
 	h("MIME-Version", "1.0")
-	h("Content-Type", `text/plain; charset="utf-8"`)
-	h("Content-Transfer-Encoding", "8bit")
+	if m.HTML == "" {
+		h("Content-Type", `text/plain; charset="utf-8"`)
+		h("Content-Transfer-Encoding", "8bit")
+		b.WriteString("\r\n")
+		body := crlf(m.Text)
+		b.WriteString(body)
+		if !strings.HasSuffix(body, "\r\n") {
+			b.WriteString("\r\n")
+		}
+		return []byte(b.String())
+	}
+	boundary := make([]byte, 16)
+	_, _ = rand.Read(boundary)
+	sep := "myb-" + hex.EncodeToString(boundary)
+	h("Content-Type", `multipart/alternative; boundary="`+sep+`"`)
 	b.WriteString("\r\n")
-	body := strings.ReplaceAll(strings.ReplaceAll(m.Text, "\r\n", "\n"), "\n", "\r\n")
-	b.WriteString(body)
-	if !strings.HasSuffix(body, "\r\n") {
+	part := func(contentType, body string) {
+		b.WriteString("--" + sep + "\r\n")
+		b.WriteString("Content-Type: " + contentType + "; charset=\"utf-8\"\r\n")
+		b.WriteString("Content-Transfer-Encoding: quoted-printable\r\n\r\n")
+		var q strings.Builder
+		w := quotedprintable.NewWriter(&q)
+		_, _ = w.Write([]byte(crlf(body)))
+		_ = w.Close()
+		b.WriteString(q.String())
 		b.WriteString("\r\n")
 	}
+	// The last part is the one clients prefer, so HTML goes after the text.
+	part("text/plain", m.Text)
+	part("text/html", m.HTML)
+	b.WriteString("--" + sep + "--\r\n")
 	return []byte(b.String())
+}
+
+func crlf(s string) string {
+	return strings.ReplaceAll(strings.ReplaceAll(s, "\r\n", "\n"), "\n", "\r\n")
 }

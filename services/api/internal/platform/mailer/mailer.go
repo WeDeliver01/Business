@@ -8,10 +8,13 @@ import (
 	"sync"
 )
 
+// Message is one email. Text is always sent; HTML, when set, is sent alongside it as the
+// preferred part. Build both with Email.Message rather than by hand.
 type Message struct {
 	To      string
 	Subject string
 	Text    string
+	HTML    string
 }
 
 type Mailer interface {

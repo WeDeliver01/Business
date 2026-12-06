@@ -404,9 +404,20 @@ func (s *Service) ForgotPassword(ctx context.Context, email string) error {
 			return err
 		}
 		s.event(ctx, tx, &uid, "password.reset_requested", nil)
-		msg = &mailer.Message{To: email, Subject: "Reset your password for Mind your Business",
-			Text: "Use this link within an hour to choose a new password:\n\n" + s.cfg.PublicURL + "/reset-password?token=" + tok +
-				"\n\nIf you did not ask for this, ignore this email; your password has not changed."}
+		m := mailer.Email{
+			Site:      s.cfg.PublicURL,
+			Preheader: "Choose a new password. The link works once, within the hour.",
+			Eyebrow:   "Account security",
+			Title:     "Reset your password",
+			Lead: []string{
+				"Someone asked to reset the password for " + email + ". If it was you, choose a new password below. The link works once, within the hour.",
+				"A new password also signs you out on every other device.",
+			},
+			Button: &mailer.Button{Label: "Choose a new password", URL: s.cfg.PublicURL + "/reset-password?token=" + tok, Fallback: true},
+			Note:   "If you did not ask for this, ignore this email. Your password has not changed, and it cannot be changed without this link.",
+			Footer: "Sent to " + email + " because a password reset was requested on Mind your Business.",
+		}.Message(email, "Reset your password for Mind your Business")
+		msg = &m
 		return nil
 	})
 	if err != nil || msg == nil {

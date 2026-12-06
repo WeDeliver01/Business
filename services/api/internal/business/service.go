@@ -350,8 +350,19 @@ func (s *Service) SendInvite(ctx context.Context, email, businessName, inviter, 
 func InviteToken(businessID uuid.UUID) (token string, secret string) { return inviteToken(businessID) }
 
 func (s *Service) sendInvite(ctx context.Context, email, businessName, inviter, token string) error {
-	return s.mail.Send(ctx, mailer.Message{To: email, Subject: inviter + " invited you to " + businessName + " on Mind your Business",
-		Text: inviter + " invited you to work on " + businessName + ".\n\nAccept within 7 days:\n" + s.cfg.PublicURL + "/accept-invite?token=" + url.QueryEscape(token)})
+	return s.mail.Send(ctx, mailer.Email{
+		Site:      s.cfg.PublicURL,
+		Preheader: inviter + " invited you to work on " + businessName + ". The invitation is open for 7 days.",
+		Eyebrow:   "Invitation",
+		Title:     "Join " + businessName,
+		Lead: []string{
+			inviter + " invited you to work on " + businessName + " in Mind your Business.",
+			"Accept the invitation to get started. If you are new to Mind your Business, you can create your account when you accept.",
+		},
+		Button: &mailer.Button{Label: "Accept invitation", URL: s.cfg.PublicURL + "/accept-invite?token=" + url.QueryEscape(token), Fallback: true},
+		Note:   "The invitation expires in 7 days. If you were not expecting it, you can ignore this email.",
+		Footer: "Sent to " + email + " at the request of " + inviter + ".",
+	}.Message(email, inviter+" invited you to "+businessName+" on Mind your Business"))
 }
 
 // inviteToken carries the business id so acceptance can set the tenant scope before looking
