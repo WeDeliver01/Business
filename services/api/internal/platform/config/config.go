@@ -43,6 +43,28 @@ type Config struct {
 	// networks are refused unless this is set (tests and local development only).
 	StoreAllowPrivateHosts bool
 	StoreSyncInterval      time.Duration // how often connected stores are read; 0 turns scheduled syncs off
+	// Membership billing: who invoices are from and the account members pay into by EFT.
+	Billing Billing
+}
+
+// Billing is the seller on membership invoices and the bank account for EFT payments. Bank
+// details left empty are shown to members as not set up yet, never invented.
+type Billing struct {
+	SellerName        string `json:"name"`
+	SellerAddress     string `json:"address"`
+	SellerRegNumber   string `json:"registration_number"`
+	SellerVATNumber   string `json:"vat_number"` // set: invoices are tax invoices with 15% VAT included
+	Email             string `json:"email"`      // where members send proof of payment; also told of new invoices
+	BankName          string `json:"bank_name"`
+	BankAccountHolder string `json:"account_holder"`
+	BankAccountNumber string `json:"account_number"`
+	BankBranchCode    string `json:"branch_code"`
+	BankAccountType   string `json:"account_type"`
+}
+
+// BankReady reports whether members can be told where to pay.
+func (b Billing) BankReady() bool {
+	return b.BankName != "" && b.BankAccountHolder != "" && b.BankAccountNumber != "" && b.BankBranchCode != ""
 }
 
 func (c Config) Production() bool { return c.Env == "production" || c.Env == "staging" }
@@ -74,6 +96,18 @@ func Load() (Config, error) {
 		SMTPPassword:      os.Getenv("SMTP_PASSWORD"),
 		MailFrom:          get("MAIL_FROM", "Mind your Business <no-reply@localhost>"),
 		StoreSyncInterval: dur("STORE_SYNC_INTERVAL", 15*time.Minute),
+	}
+	c.Billing = Billing{
+		SellerName:        get("BILLING_SELLER_NAME", "Mind your Business"),
+		SellerAddress:     os.Getenv("BILLING_SELLER_ADDRESS"),
+		SellerRegNumber:   os.Getenv("BILLING_SELLER_REGISTRATION_NUMBER"),
+		SellerVATNumber:   os.Getenv("BILLING_VAT_NUMBER"),
+		Email:             os.Getenv("BILLING_EMAIL"),
+		BankName:          os.Getenv("BILLING_BANK_NAME"),
+		BankAccountHolder: os.Getenv("BILLING_BANK_ACCOUNT_HOLDER"),
+		BankAccountNumber: os.Getenv("BILLING_BANK_ACCOUNT_NUMBER"),
+		BankBranchCode:    os.Getenv("BILLING_BANK_BRANCH_CODE"),
+		BankAccountType:   os.Getenv("BILLING_BANK_ACCOUNT_TYPE"),
 	}
 	c.StoreAllowPrivateHosts = get("STORE_ALLOW_PRIVATE_HOSTS", "false") == "true"
 	if c.StoreAllowPrivateHosts && c.Production() {

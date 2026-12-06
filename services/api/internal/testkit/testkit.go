@@ -37,7 +37,10 @@ type Env struct {
 }
 
 // New creates a database, migrates it and starts the API. Everything is torn down at cleanup.
-func New(t *testing.T) *Env {
+func New(t *testing.T) *Env { t.Helper(); return NewWith(t, nil) }
+
+// NewWith is New with a chance to change the configuration before the API starts.
+func NewWith(t *testing.T, configure func(*config.Config)) *Env {
 	t.Helper()
 	if os.Getenv("TEST_LOG") == "" {
 		slog.SetDefault(slog.New(slog.NewTextHandler(io.Discard, nil)))
@@ -79,6 +82,9 @@ func New(t *testing.T) *Env {
 		EncryptionKey: []byte("0123456789abcdef0123456789abcdef"), PublicURL: "http://localhost:3000",
 		AccessTokenTTL: 15 * 60 * 1e9, RefreshTokenTTL: 24 * 3600 * 1e9, StorageDriver: "local", StorageDir: t.TempDir(),
 		MaxUploadBytes: 5 << 20, AuthRatePerMin: 6000, AuthBurst: 1000, StoreAllowPrivateHosts: true}
+	if configure != nil {
+		configure(&cfg)
+	}
 	m := &mailer.Log{}
 	h, err := server.New(server.Deps{Config: cfg, DB: db, Mailer: m})
 	if err != nil {

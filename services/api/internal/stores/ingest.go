@@ -3,6 +3,7 @@ package stores
 import (
 	"bytes"
 	"fmt"
+	"github.com/wedeliver01/business-os/services/api/internal/billing"
 	"net/http"
 	"strconv"
 	"strings"
@@ -205,6 +206,11 @@ func (h *Handler) pushStore(w http.ResponseWriter, r *http.Request) (*storeRow, 
 			sid, crypto.Hash(strings.TrimSpace(key))).Scan(&id)
 		if err != nil {
 			return err
+		}
+		if ok, err := billing.BusinessHasAccess(r.Context(), tx); err != nil {
+			return err
+		} else if !ok {
+			return billing.ErrMembershipRequired()
 		}
 		st, err = loadStore(r.Context(), tx, id)
 		return err

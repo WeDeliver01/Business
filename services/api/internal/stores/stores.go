@@ -9,6 +9,7 @@ package stores
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -937,7 +938,9 @@ func (s *Service) RunDue(ctx context.Context) {
 	}
 	for _, d := range list {
 		c, cancel := context.WithTimeout(ctx, 5*time.Minute)
-		if _, err := s.Sync(c, d.biz, d.store, "schedule"); err != nil && ctx.Err() == nil {
+		var paused *httpx.Error
+		if _, err := s.Sync(c, d.biz, d.store, "schedule"); err != nil && ctx.Err() == nil &&
+			!(errors.As(err, &paused) && paused.Code == "membership_required") { // read-only business: paused, not failing
 			slog.Warn("store sync", "store", d.store, "err", err)
 		}
 		cancel()

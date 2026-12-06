@@ -6,6 +6,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/activity"
 	"github.com/wedeliver01/business-os/services/api/internal/assetreg"
 	"github.com/wedeliver01/business-os/services/api/internal/banking"
+	"github.com/wedeliver01/business-os/services/api/internal/billing"
 	"github.com/wedeliver01/business-os/services/api/internal/business"
 	"github.com/wedeliver01/business-os/services/api/internal/cashbook"
 	"github.com/wedeliver01/business-os/services/api/internal/contacts"
@@ -33,6 +34,10 @@ import (
 )
 
 var generated = []Op{
+	{Method: "GET", Path: "/api/v1/admin/billing/invoices", Tag: "billing", Handler: "adminInvoices", Status: 200, Query: []Param{{"status", "string"}}, Out: typeOf[httpx.List[billing.AdminInvoice]]()},
+	{Method: "GET", Path: "/api/v1/admin/billing/invoices/{invoiceID}", Tag: "billing", Handler: "adminInvoice", Status: 200, Out: typeOf[billing.Invoice]()},
+	{Method: "POST", Path: "/api/v1/admin/billing/invoices/{invoiceID}/cancel", Tag: "billing", Handler: "adminCancel", Status: 200, Out: typeOf[billing.Invoice]()},
+	{Method: "POST", Path: "/api/v1/admin/billing/invoices/{invoiceID}/payments", Tag: "billing", Handler: "recordPayment", Status: 201, In: typeOf[billing.RecordPaymentInput](), Out: typeOf[billing.Invoice]()},
 	{Method: "POST", Path: "/api/v1/auth/forgot-password", Tag: "identity", Handler: "forgot", Status: 202, Public: true, In: typeOf[struct {
 		Email string `json:"email"`
 	}]()},
@@ -257,7 +262,6 @@ var generated = []Op{
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/stores/{id}/sync", Tag: "stores", Handler: "sync", Status: 200, Permissions: []authz.Permission{authz.StoresManage}, Out: typeOf[stores.SyncRun]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/stores/{storeID}/ingest/orders", Tag: "stores", Handler: "ingestOrders", Status: 200, Public: true, In: typeOf[stores.PushOrders](), Out: typeOf[stores.PushResult]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/stores/{storeID}/ingest/products", Tag: "stores", Handler: "ingestProducts", Status: 200, Public: true, In: typeOf[stores.PushProducts](), Out: typeOf[stores.PushResult]()},
-	{Method: "GET", Path: "/api/v1/businesses/{businessID}/subscription", Tag: "business", Handler: "subscription", Status: 200, Out: typeOf[business.Subscription]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/supplier-products", Tag: "procurement", Handler: "listSupplierProducts", Status: 200, Permissions: []authz.Permission{authz.ProcurementView}, Query: []Param{{"supplier_id", "uuid"}, {"product_id", "uuid"}, {"q", "string"}}, Out: typeOf[httpx.List[procurement.SupplierProduct]]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/supplier-products", Tag: "procurement", Handler: "createSupplierProduct", Status: 201, Permissions: []authz.Permission{authz.ProcurementManage}, In: typeOf[procurement.SupplierProductInput](), Out: typeOf[procurement.SupplierProduct]()},
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/supplier-products/{id}", Tag: "procurement", Handler: "updateSupplierProduct", Status: 200, Permissions: []authz.Permission{authz.ProcurementManage}, In: typeOf[procurement.SupplierProductInput](), Out: typeOf[procurement.SupplierProduct]()},
@@ -307,6 +311,13 @@ var generated = []Op{
 		Token string `json:"token"`
 	}](), Out: typeOf[business.Business]()},
 	{Method: "GET", Path: "/api/v1/me", Tag: "identity", Handler: "me", Status: 200, Out: typeOf[identity.User]()},
+	{Method: "GET", Path: "/api/v1/me/billing/invoices", Tag: "billing", Handler: "invoices", Status: 200, Out: typeOf[httpx.List[billing.Invoice]]()},
+	{Method: "POST", Path: "/api/v1/me/billing/invoices", Tag: "billing", Handler: "issue", Status: 201, In: typeOf[billing.IssueInput](), Out: typeOf[billing.Invoice]()},
+	{Method: "GET", Path: "/api/v1/me/billing/invoices/{invoiceID}", Tag: "billing", Handler: "invoice", Status: 200, Out: typeOf[billing.Invoice]()},
+	{Method: "POST", Path: "/api/v1/me/billing/invoices/{invoiceID}/cancel", Tag: "billing", Handler: "cancel", Status: 200, Out: typeOf[billing.Invoice]()},
+	{Method: "GET", Path: "/api/v1/me/billing/payments", Tag: "billing", Handler: "payments", Status: 200, Out: typeOf[httpx.List[billing.Payment]]()},
+	{Method: "GET", Path: "/api/v1/me/membership", Tag: "billing", Handler: "membership", Status: 200, Out: typeOf[billing.Membership]()},
+	{Method: "PUT", Path: "/api/v1/me/membership/bill-to", Tag: "billing", Handler: "updateBillTo", Status: 200, In: typeOf[billing.BillTo](), Out: typeOf[billing.Membership]()},
 	{Method: "POST", Path: "/api/v1/me/mfa/disable", Tag: "identity", Handler: "disableMFA", Status: 204, In: typeOf[struct {
 		Password string `json:"password"`
 		Code     string `json:"code"`

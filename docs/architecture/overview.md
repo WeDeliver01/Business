@@ -46,7 +46,8 @@ Errors use one envelope: `{"error": {"code", "message", "fields", "request_id"}}
 | Package | Owns |
 |---|---|
 | `identity` | Users, sign-in, sessions and refresh rotation, two-factor sign-in, password reset |
-| `business` | Businesses, members, invitations, role grants, settings, subscription state |
+| `business` | Businesses, members, invitations, role grants, settings; refuses changes to a business no owner's membership covers |
+| `billing` | Membership: trial, EFT invoices, payments recorded by platform administrators, renewal reminders |
 | `ledger` | Chart of accounts, tax rates, journal posting and reversal, periods, opening balances |
 | `invoicing`, `expenses`, `payments`, `contacts`, `doclines` | Customers, suppliers, invoices, bills, direct transactions, payments and allocations |
 | `banking`, `reconciliation` | Bank accounts, statement import (CSV with layout detection), suggestions, matching, transfers |

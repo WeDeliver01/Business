@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, CreditCard, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -34,9 +34,14 @@ export default function BusinessesPage() {
             <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
         ))}
-        <Button asChild variant="secondary" className="mt-2 justify-self-start">
-          <Link href="/businesses/new"><Plus /> Add a business</Link>
-        </Button>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button asChild variant="secondary">
+            <Link href="/businesses/new"><Plus /> Add a business</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/billing"><CreditCard /> Membership and billing</Link>
+          </Button>
+        </div>
       </div>
     </main>
   );

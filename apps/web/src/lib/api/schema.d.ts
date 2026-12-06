@@ -4,6 +4,74 @@
  */
 
 export interface paths {
+    "/api/v1/admin/billing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin invoices */
+        get: operations["billingAdminInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/billing/invoices/{invoiceID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin invoice */
+        get: operations["billingAdminInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/billing/invoices/{invoiceID}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin cancel */
+        post: operations["billingAdminCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/billing/invoices/{invoiceID}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record payment */
+        post: operations["billingRecordPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/forgot-password": {
         parameters: {
             query?: never;
@@ -3303,23 +3371,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/businesses/{businessID}/subscription": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Subscription */
-        get: operations["businessSubscription"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/businesses/{businessID}/supplier-products": {
         parameters: {
             query?: never;
@@ -4014,6 +4065,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/billing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoices */
+        get: operations["billingInvoices"];
+        put?: never;
+        /** Issue */
+        post: operations["billingIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/billing/invoices/{invoiceID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoice */
+        get: operations["billingInvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/billing/invoices/{invoiceID}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel invoice */
+        post: operations["billingCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/billing/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payments */
+        get: operations["billingPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Membership */
+        get: operations["billingMembership"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/membership/bill-to": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update bill to */
+        put: operations["billingUpdateBillTo"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/mfa/disable": {
         parameters: {
             query?: never;
@@ -4319,6 +4473,49 @@ export interface components {
             /** Format: date-time */
             read_at: string | null;
             title: string;
+        };
+        AdminInvoice: {
+            bill_to_address: string | null;
+            bill_to_email: string;
+            bill_to_name: string;
+            bill_to_vat_number: string | null;
+            /** Format: date-time */
+            cancelled_at: string | null;
+            description: string;
+            /** Format: date-time */
+            due_at: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issued_at: string;
+            kind: string;
+            member_email: string;
+            member_name: string;
+            member_status: string;
+            number: string;
+            /** Format: date-time */
+            paid_at: string | null;
+            payment: components["schemas"]["BillingPayment"] | null;
+            /** Format: date-time */
+            period_end: string | null;
+            /** Format: date-time */
+            period_start: string | null;
+            reference: string;
+            seller: components["schemas"]["Seller"];
+            status: string;
+            tax_invoice: boolean;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            total_cents: number;
+            /** Format: uuid */
+            user_id: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            vat_cents: number;
         };
         Ageing: {
             /** Format: date */
@@ -4905,6 +5102,73 @@ export interface components {
              */
             total_cents: number;
         };
+        BillTo: {
+            address: string | null;
+            name: string | null;
+            vat_number: string | null;
+        };
+        BillToInput: {
+            address?: string | null;
+            name?: string | null;
+            vat_number?: string | null;
+        };
+        BillingInvoice: {
+            bill_to_address: string | null;
+            bill_to_email: string;
+            bill_to_name: string;
+            bill_to_vat_number: string | null;
+            /** Format: date-time */
+            cancelled_at: string | null;
+            description: string;
+            /** Format: date-time */
+            due_at: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            issued_at: string;
+            kind: string;
+            number: string;
+            /** Format: date-time */
+            paid_at: string | null;
+            payment: components["schemas"]["BillingPayment"] | null;
+            /** Format: date-time */
+            period_end: string | null;
+            /** Format: date-time */
+            period_start: string | null;
+            reference: string;
+            seller: components["schemas"]["Seller"];
+            status: string;
+            tax_invoice: boolean;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            total_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            vat_cents: number;
+        };
+        BillingPayment: {
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            amount_cents: number;
+            bank_reference: string | null;
+            /** Format: date-time */
+            created_at: string;
+            description: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            invoice_id: string;
+            invoice_number: string;
+            method: string;
+            /** Format: date */
+            received_on: string;
+        };
         BreakEven: {
             /**
              * Format: int64
@@ -4998,6 +5262,7 @@ export interface components {
             total_cents: number;
         };
         Business: {
+            access: string;
             address: string | null;
             base_currency: string;
             /** Format: date-time */
@@ -5010,8 +5275,6 @@ export interface components {
             legal_name: string;
             permissions: string[] | null;
             phone: string | null;
-            plan: string | null;
-            plan_status: string | null;
             registration_number: string | null;
             role: string;
             settings: components["schemas"]["Settings"];
@@ -6209,7 +6472,20 @@ export interface components {
             email?: string;
             role?: string;
         };
-        Invoice: {
+        InvoicingInput: {
+            /** Format: uuid */
+            customer_id?: string;
+            /** Format: date */
+            due_date?: string;
+            issue?: boolean;
+            /** Format: date */
+            issue_date?: string;
+            lines?: components["schemas"]["DoclinesInput"][] | null;
+            notes?: string | null;
+            prices_include_tax?: boolean;
+            reference?: string | null;
+        };
+        InvoicingInvoice: {
             /**
              * Format: int64
              * @description Amount in cents (ZAR)
@@ -6262,23 +6538,13 @@ export interface components {
             /** Format: uuid */
             void_journal_entry_id: string | null;
         };
-        InvoicingInput: {
-            /** Format: uuid */
-            customer_id?: string;
-            /** Format: date */
-            due_date?: string;
-            issue?: boolean;
-            /** Format: date */
-            issue_date?: string;
-            lines?: components["schemas"]["DoclinesInput"][] | null;
-            notes?: string | null;
-            prices_include_tax?: boolean;
-            reference?: string | null;
-        };
         InvoicingVoidInput: {
             /** Format: date */
             date?: string;
             reason?: string;
+        };
+        IssueInput: {
+            kind?: string;
         };
         Job: {
             code: string;
@@ -6733,6 +6999,35 @@ export interface components {
         MemberUpdate: {
             role?: string | null;
             status?: string | null;
+        };
+        Membership: {
+            /** Format: date-time */
+            access_until: string | null;
+            bill_to: components["schemas"]["BillTo"];
+            days_left: number | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            lifetime_price_cents: number;
+            /** Format: date-time */
+            lifetime_since: string | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            monthly_price_cents: number;
+            open_invoice: components["schemas"]["BillingInvoice"] | null;
+            owned_businesses: number;
+            /** Format: date-time */
+            paid_through: string | null;
+            pay_to: components["schemas"]["PayTo"] | null;
+            platform_admin: boolean;
+            proof_of_payment_email: string | null;
+            status: string;
+            trial_days: number;
+            /** Format: date-time */
+            trial_ends_at: string;
         };
         Metric: {
             drill: components["schemas"]["Drill"] | null;
@@ -7259,35 +7554,12 @@ export interface components {
             /** Format: date-time */
             uploaded_at: string;
         };
-        Payment: {
-            allocations: components["schemas"]["Allocation"][] | null;
-            /**
-             * Format: int64
-             * @description Amount in cents (ZAR)
-             */
-            amount_cents: number;
-            /** Format: uuid */
-            bank_account_id: string;
-            bank_account_name: string;
-            /** Format: uuid */
-            bank_transaction_id: string | null;
-            contact_name: string;
-            /** Format: date-time */
-            created_at: string;
-            /** Format: uuid */
-            customer_id: string | null;
-            direction: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            journal_entry_id: string;
-            method: string;
-            /** Format: date */
-            payment_date: string;
-            reference: string | null;
-            status: string;
-            /** Format: uuid */
-            supplier_id: string | null;
+        PayTo: {
+            account_holder: string;
+            account_number: string;
+            account_type: string;
+            bank_name: string;
+            branch_code: string;
         };
         PaymentRef: {
             /**
@@ -7320,6 +7592,36 @@ export interface components {
             reference?: string | null;
             /** Format: uuid */
             supplier_id?: string | null;
+        };
+        PaymentsPayment: {
+            allocations: components["schemas"]["Allocation"][] | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            amount_cents: number;
+            /** Format: uuid */
+            bank_account_id: string;
+            bank_account_name: string;
+            /** Format: uuid */
+            bank_transaction_id: string | null;
+            contact_name: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            customer_id: string | null;
+            direction: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            journal_entry_id: string;
+            method: string;
+            /** Format: date */
+            payment_date: string;
+            reference: string | null;
+            status: string;
+            /** Format: uuid */
+            supplier_id: string | null;
         };
         PaymentsReverseInput: {
             /** Format: date */
@@ -7989,6 +8291,16 @@ export interface components {
             /** Format: uuid */
             transaction_id?: string | null;
         };
+        RecordPaymentInput: {
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            amount_cents?: number;
+            bank_reference?: string | null;
+            /** Format: date */
+            received_on?: string;
+        };
         Recurring: {
             /** Format: uuid */
             account_id: string | null;
@@ -8233,6 +8545,18 @@ export interface components {
             description?: string | null;
             horizon_days?: number;
             name?: string;
+        };
+        Seller: {
+            account_holder: string;
+            account_number: string;
+            account_type: string;
+            address: string;
+            bank_name: string;
+            branch_code: string;
+            email: string;
+            name: string;
+            registration_number: string;
+            vat_number: string;
         };
         SessionInfo: {
             /** Format: date-time */
@@ -8543,19 +8867,6 @@ export interface components {
             status?: string | null;
             track_stock?: boolean | null;
             url?: string | null;
-        };
-        Subscription: {
-            /** Format: date-time */
-            current_period_end: string | null;
-            /**
-             * Format: int64
-             * @description Amount in cents (ZAR)
-             */
-            monthly_fee_cents: number;
-            plan: string;
-            status: string;
-            /** Format: date-time */
-            trial_ends_at: string | null;
         };
         Suggestions: {
             bank_transaction: components["schemas"]["BankingTransaction"] | null;
@@ -9017,6 +9328,7 @@ export interface components {
             /** Format: date-time */
             last_login_at: string | null;
             mfa_enabled: boolean;
+            platform_admin: boolean;
         };
         VATRate: {
             code: string;
@@ -9147,6 +9459,104 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    billingAdminInvoices: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminInvoice"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingAdminInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingInvoice"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingAdminCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingInvoice"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingRecordPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordPaymentInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingInvoice"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     identityForgot: {
         parameters: {
             query?: never;
@@ -11587,7 +11997,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Invoice"][] | null;
+                        data: components["schemas"]["InvoicingInvoice"][] | null;
                     };
                 };
             };
@@ -11615,7 +12025,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Invoice"];
+                    "application/json": components["schemas"]["InvoicingInvoice"];
                 };
             };
             default: components["responses"]["Error"];
@@ -11639,7 +12049,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Invoice"];
+                    "application/json": components["schemas"]["InvoicingInvoice"];
                 };
             };
             default: components["responses"]["Error"];
@@ -11667,7 +12077,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Invoice"];
+                    "application/json": components["schemas"]["InvoicingInvoice"];
                 };
             };
             default: components["responses"]["Error"];
@@ -11713,7 +12123,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Invoice"];
+                    "application/json": components["schemas"]["InvoicingInvoice"];
                 };
             };
             default: components["responses"]["Error"];
@@ -11741,7 +12151,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Invoice"];
+                    "application/json": components["schemas"]["InvoicingInvoice"];
                 };
             };
             default: components["responses"]["Error"];
@@ -12710,7 +13120,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Payment"][] | null;
+                        data: components["schemas"]["PaymentsPayment"][] | null;
                     };
                 };
             };
@@ -12738,7 +13148,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Payment"];
+                    "application/json": components["schemas"]["PaymentsPayment"];
                 };
             };
             default: components["responses"]["Error"];
@@ -12762,7 +13172,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Payment"];
+                    "application/json": components["schemas"]["PaymentsPayment"];
                 };
             };
             default: components["responses"]["Error"];
@@ -12790,7 +13200,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Payment"];
+                    "application/json": components["schemas"]["PaymentsPayment"];
                 };
             };
             default: components["responses"]["Error"];
@@ -14706,29 +15116,6 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
-    businessSubscription: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                businessID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Subscription"];
-                };
-            };
-            default: components["responses"]["Error"];
-        };
-    };
     procurementListSupplierProducts: {
         parameters: {
             query?: {
@@ -15985,6 +16372,169 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["User"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingInvoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BillingInvoice"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingIssue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingInvoice"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingInvoice"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingInvoice"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BillingPayment"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingMembership: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    billingUpdateBillTo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillToInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
                 };
             };
             default: components["responses"]["Error"];

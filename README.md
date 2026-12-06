@@ -63,7 +63,11 @@ The app has two workspaces over one set of data. **Business management** is wher
 | Forecasting | Daily cash forecast from documents and commitments, scenarios, accuracy tracking |
 | Financial readiness | A 100-point score from verifiable checks, history, and a printable funding pack |
 
-Settings (business profile and controls, team and invitations, role permissions, two-factor sign-in, sessions, audit log) are shared by both.
+Settings (business profile and controls, team and invitations, role permissions, two-factor sign-in, sessions, membership and billing, audit log) are shared by both.
+
+### Membership
+
+A 14-day free trial, then R99 a month or R1999 once for lifetime access. No tiers: members get everything, for every business they own and everyone they invite. **Pay for membership** issues an invoice to pay by EFT with its own reference; a platform administrator records the payment and the membership is extended at once. Each account has a billing section with its invoices, payments and renewal. When no owner of a business is a member, the business becomes read-only: nothing is lost, and everything can still be viewed and exported. See the [runbook](docs/operations/runbook.md#membership-payments) to set up the bank details and confirm payments.
 
 ## How it is built
 

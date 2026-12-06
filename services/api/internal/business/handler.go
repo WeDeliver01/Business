@@ -48,7 +48,6 @@ func (h *Handler) Routes(r chi.Router) {
 	r.With(authz.Require(authz.MembersView)).Get("/roles", h.roles)
 	r.With(authz.Require(authz.MembersManage)).Put("/roles/{role}", h.setRole)
 	r.With(authz.Require(authz.AuditView)).Get("/audit-logs", h.auditLogs)
-	r.Get("/subscription", h.subscription)
 	r.Get("/notifications", h.notifications)
 	r.Post("/notifications/read", h.readNotifications)
 }
@@ -92,6 +91,10 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 		b, err := h.svc.get(ctx, tx, p.BusinessID)
 		if b != nil {
 			b.Permissions = p.PermissionList()
+			if b.Access == "read_only" {
+				// The interface offers only what a read-only business allows.
+				b.Permissions = slices.DeleteFunc(b.Permissions, func(perm string) bool { return !strings.HasSuffix(perm, ".view") })
+			}
 		}
 		return b, err
 	})
@@ -475,7 +478,7 @@ func (h *Handler) setRole(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ---- audit, subscription, notifications ------------------------------------------------------
+// ---- audit, notifications ------------------------------------------------------
 
 type AuditEntry struct {
 	ID         int64           `json:"id" db:"id"`
@@ -505,25 +508,6 @@ func (h *Handler) auditLogs(w http.ResponseWriter, r *http.Request) {
 			WHERE ($1 = '' OR a.entity_type = $1) AND ($2 = '' OR a.entity_id = $2)
 			ORDER BY a.id DESC LIMIT $3`, entity, entityID, limit))
 		return httpx.List[AuditEntry]{Data: rows}, err
-	})
-}
-
-type Subscription struct {
-	Plan             string     `json:"plan" db:"plan"`
-	Status           string     `json:"status" db:"status"`
-	TrialEndsAt      *time.Time `json:"trial_ends_at" db:"trial_ends_at"`
-	CurrentPeriodEnd *time.Time `json:"current_period_end" db:"current_period_end"`
-	MonthlyFeeCents  int64      `json:"monthly_fee_cents" db:"-"`
-}
-
-// Plans are the pricing hypothesis from the MVP brief, to be validated with pilot customers.
-var Plans = map[string]int64{"essential": 49900, "growth": 99900, "professional": 199900, "business_plus": 349900}
-
-func (h *Handler) subscription(w http.ResponseWriter, r *http.Request) {
-	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (Subscription, error) {
-		s, err := database.One[Subscription](tx.Query(ctx, `SELECT plan, status, trial_ends_at, current_period_end FROM subscriptions`))
-		s.MonthlyFeeCents = Plans[s.Plan]
-		return s, err
 	})
 }
 
