@@ -174,10 +174,17 @@ type Principal struct {
 	BusinessID  uuid.UUID
 	Role        string
 	Permissions map[Permission]bool
+	// SecondFactor is true when this session was opened with the TOTP code and two-factor is
+	// still on. PlatformAdmin is true for people who run the service. The console needs both.
+	SecondFactor  bool
+	PlatformAdmin bool
+	// Console is set only by the platform console's gate, on its own copy of the principal, once
+	// it has checked PlatformAdmin and SecondFactor. It opens the console's database policies.
+	Console bool
 }
 
 func (p *Principal) Scope() database.Scope {
-	return database.Scope{BusinessID: p.BusinessID, UserID: p.UserID}
+	return database.Scope{BusinessID: p.BusinessID, UserID: p.UserID, PlatformAdmin: p.Console}
 }
 
 func (p *Principal) Can(perm Permission) bool {

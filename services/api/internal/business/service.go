@@ -341,6 +341,14 @@ func (s *Service) resolve(ctx context.Context, p *authz.Principal, ref string) (
 
 // ---- invitations -----------------------------------------------------------------------------
 
+// SendInvite emails an invitation link. The platform console uses it to invite on a business's behalf.
+func (s *Service) SendInvite(ctx context.Context, email, businessName, inviter, token string) error {
+	return s.sendInvite(ctx, email, businessName, inviter, token)
+}
+
+// InviteToken makes an invitation token for a business: the token to email and the secret to hash.
+func InviteToken(businessID uuid.UUID) (token string, secret string) { return inviteToken(businessID) }
+
 func (s *Service) sendInvite(ctx context.Context, email, businessName, inviter, token string) error {
 	return s.mail.Send(ctx, mailer.Message{To: email, Subject: inviter + " invited you to " + businessName + " on Mind your Business",
 		Text: inviter + " invited you to work on " + businessName + ".\n\nAccept within 7 days:\n" + s.cfg.PublicURL + "/accept-invite?token=" + url.QueryEscape(token)})

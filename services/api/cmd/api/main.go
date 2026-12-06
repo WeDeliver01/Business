@@ -3,8 +3,9 @@
 //	api            serve (runs pending migrations first unless MIGRATE_ON_START=false)
 //	api migrate    run migrations and exit
 //	api healthcheck  exit 0 when the local server answers /readyz (for container health checks)
-//	api grant-admin EMAIL   let a person record membership payments for every member
+//	api grant-admin EMAIL   give a person the platform console (they register in the web app first)
 //	api revoke-admin EMAIL  take that away again
+//	api list-admins         list platform admins
 package main
 
 import (
@@ -15,10 +16,10 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 	"time"
 
+	"github.com/wedeliver01/business-os/services/api/internal/console"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/config"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/database"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/mailer"
@@ -52,7 +53,7 @@ func run() error {
 	if len(os.Args) > 1 {
 		cmd = os.Args[1]
 	}
-	if cmd == "migrate" || os.Getenv("MIGRATE_ON_START") != "false" {
+	if cmd == "migrate" || (cmd == "serve" && os.Getenv("MIGRATE_ON_START") != "false") {
 		if err := database.Migrate(ctx, cfg.MigrateURL, migrations.FS); err != nil {
 			return err
 		}
@@ -66,11 +67,14 @@ func run() error {
 		return err
 	}
 	defer db.Close()
-	if cmd == "grant-admin" || cmd == "revoke-admin" {
+	switch cmd {
+	case "grant-admin", "revoke-admin":
 		if len(os.Args) != 3 {
 			return fmt.Errorf("usage: api %s EMAIL", cmd)
 		}
 		return setPlatformAdmin(ctx, db, os.Args[2], cmd == "grant-admin")
+	case "list-admins":
+		return listAdmins(ctx, db)
 	}
 	var mail mailer.Mailer = &mailer.Log{}
 	if cfg.SMTPHost != "" {
@@ -98,17 +102,38 @@ func run() error {
 	return nil
 }
 
-// setPlatformAdmin marks an existing account as a platform administrator (or not). Administrators
-// confirm EFT payments for memberships; nothing in the web app can grant it.
+// setPlatformAdmin gives an existing account the platform console, or takes it away. Nothing in
+// the web app can grant it. Using the console also needs two-step sign-in.
 func setPlatformAdmin(ctx context.Context, db *database.DB, email string, on bool) error {
-	tag, err := db.Pool.Exec(ctx, `UPDATE users SET platform_admin = $2 WHERE email = $1`, strings.TrimSpace(email), on)
+	if on {
+		if err := console.Grant(ctx, db, email); err != nil {
+			return err
+		}
+		fmt.Printf("%s is a platform admin. They open /admin; the console asks them to turn on two-step sign-in first.\n", email)
+		return nil
+	}
+	if err := console.Revoke(ctx, db, email); err != nil {
+		return err
+	}
+	fmt.Printf("%s is no longer a platform admin.\n", email)
+	return nil
+}
+
+func listAdmins(ctx context.Context, db *database.DB) error {
+	admins, err := console.Admins(ctx, db)
 	if err != nil {
 		return err
 	}
-	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("no account with the email %s: sign up first", email)
+	if len(admins) == 0 {
+		fmt.Println("no platform admins yet")
 	}
-	slog.Info("platform administrator updated", "email", email, "admin", on)
+	for _, a := range admins {
+		mfa := "two-step sign-in off"
+		if a.MFAEnabled {
+			mfa = "two-step sign-in on"
+		}
+		fmt.Printf("%s\t%s\t%s\n", a.Email, a.FullName, mfa)
+	}
 	return nil
 }
 

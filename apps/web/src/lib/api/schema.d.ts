@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/v1/admin/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admins */
+        get: operations["consoleAdmins"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit */
+        get: operations["consoleAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/billing/invoices": {
         parameters: {
             query?: never;
@@ -66,6 +100,193 @@ export interface paths {
         put?: never;
         /** Record payment */
         post: operations["billingRecordPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/businesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Businesses */
+        get: operations["consoleBusinesses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/businesses/{businessID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Business */
+        get: operations["consoleBusiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/businesses/{businessID}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add member */
+        post: operations["consoleAddMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/businesses/{businessID}/members/{userID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update member */
+        patch: operations["consoleUpdateMember"];
+        trace?: never;
+    };
+    "/api/v1/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["consoleOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users */
+        get: operations["consoleUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** User */
+        get: operations["consoleUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userID}/reset-mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset m f a */
+        post: operations["consoleResetMFA"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userID}/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out */
+        post: operations["consoleSignOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userID}/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extend trial */
+        post: operations["consoleExtendTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{userID}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlock */
+        post: operations["consoleUnlock"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4474,6 +4695,15 @@ export interface components {
             read_at: string | null;
             title: string;
         };
+        Admin: {
+            email: string;
+            full_name: string;
+            /** Format: date-time */
+            last_login_at: string | null;
+            mfa_enabled: boolean;
+            /** Format: uuid */
+            user_id: string;
+        };
         AdminInvoice: {
             bill_to_address: string | null;
             bill_to_email: string;
@@ -4811,6 +5041,21 @@ export interface components {
             id: number;
             ip: string | null;
             request_id: string | null;
+        };
+        AuditRow: {
+            action: string;
+            actor: string;
+            /** Format: uuid */
+            business_id: string | null;
+            business_name: string | null;
+            /** Format: date-time */
+            created_at: string;
+            detail: unknown;
+            /** Format: int64 */
+            id: number;
+            ip: string | null;
+            target_id: string | null;
+            target_type: string;
         };
         AuthResult: {
             mfa_required: boolean;
@@ -5295,6 +5540,66 @@ export interface components {
             vat_number?: string | null;
             vat_registered?: boolean;
         };
+        BusinessDetail: {
+            access: string;
+            /** Format: date-time */
+            access_until: string | null;
+            attention: string;
+            /** Format: date-time */
+            created_at: string;
+            email: string | null;
+            history: components["schemas"]["AuditRow"][] | null;
+            /** Format: uuid */
+            id: string;
+            industry: string | null;
+            invitations: components["schemas"]["ConsoleInvitation"][] | null;
+            /** Format: date-time */
+            last_active_at: string | null;
+            legal_name: string;
+            member_list: components["schemas"]["ConsoleMember"][] | null;
+            members: number;
+            membership: string;
+            name: string;
+            owner_email: string | null;
+            /** Format: uuid */
+            owner_id: string | null;
+            owner_name: string | null;
+            phone: string | null;
+            registration_number: string | null;
+            slug: string;
+            trading_name: string | null;
+            vat_number: string | null;
+        };
+        BusinessInvitation: {
+            /** Format: date-time */
+            accepted_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            email: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: uuid */
+            id: string;
+            invited_by: string;
+            role: string;
+        };
+        BusinessMember: {
+            email: string;
+            full_name: string;
+            /** Format: date-time */
+            joined_at: string;
+            /** Format: date-time */
+            last_login_at: string | null;
+            mfa_enabled: boolean;
+            role: string;
+            status: string;
+            /** Format: uuid */
+            user_id: string;
+        };
+        BusinessMemberUpdate: {
+            role?: string | null;
+            status?: string | null;
+        };
         BusinessNotification: {
             body: string | null;
             /** Format: date-time */
@@ -5306,6 +5611,28 @@ export interface components {
             /** Format: date-time */
             read_at: string | null;
             title: string;
+        };
+        BusinessRow: {
+            access: string;
+            /** Format: date-time */
+            access_until: string | null;
+            attention: string;
+            /** Format: date-time */
+            created_at: string;
+            email: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            last_active_at: string | null;
+            legal_name: string;
+            members: number;
+            membership: string;
+            name: string;
+            owner_email: string | null;
+            /** Format: uuid */
+            owner_id: string | null;
+            owner_name: string | null;
+            slug: string;
         };
         BusinessUpdateInput: {
             address?: string | null;
@@ -5636,6 +5963,77 @@ export interface components {
             track_stock: boolean;
             url: string | null;
         };
+        ConsoleInvitation: {
+            /** Format: date-time */
+            created_at: string;
+            email: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: uuid */
+            id: string;
+            role: string;
+        };
+        ConsoleMember: {
+            email: string;
+            full_name: string;
+            /** Format: date-time */
+            joined_at: string;
+            /** Format: date-time */
+            last_login_at: string | null;
+            membership: string;
+            mfa_enabled: boolean;
+            role: string;
+            status: string;
+            /** Format: uuid */
+            user_id: string;
+        };
+        ConsoleMemberInput: {
+            email?: string;
+            role?: string;
+        };
+        ConsoleMemberUpdate: {
+            role?: string | null;
+            status?: string | null;
+        };
+        ConsoleOverview: {
+            attention: components["schemas"]["BusinessRow"][] | null;
+            awaiting_payment: components["schemas"]["AdminInvoice"][] | null;
+            bank_configured: boolean;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            collected_last_month_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            collected_this_month_cents: number;
+            counts: components["schemas"]["Counts"];
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            lifetime_price_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            monthly_price_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            monthly_revenue_cents: number;
+            open_invoices: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            open_invoices_cents: number;
+            recent_businesses: components["schemas"]["BusinessRow"][] | null;
+            recent_payments: components["schemas"]["PaymentRow"][] | null;
+        };
         Contact: {
             /** Format: uuid */
             customer_id: string;
@@ -5775,6 +6173,18 @@ export interface components {
             counted?: string;
             /** Format: uuid */
             product_id?: string;
+        };
+        Counts: {
+            businesses: number;
+            lapsed: number;
+            lifetime: number;
+            monthly: number;
+            new_businesses_30d: number;
+            new_users_30d: number;
+            owners: number;
+            read_only: number;
+            trialing: number;
+            users: number;
         };
         CrmSummary: {
             actions_overdue: number;
@@ -6455,19 +6865,6 @@ export interface components {
             track_stock: boolean;
             unit: string;
         };
-        Invitation: {
-            /** Format: date-time */
-            accepted_at: string | null;
-            /** Format: date-time */
-            created_at: string;
-            email: string;
-            /** Format: date-time */
-            expires_at: string;
-            /** Format: uuid */
-            id: string;
-            invited_by: string;
-            role: string;
-        };
         InviteInput: {
             email?: string;
             role?: string;
@@ -6978,27 +7375,9 @@ export interface components {
             match_status: string;
             posted: boolean;
         };
-        Member: {
-            email: string;
-            full_name: string;
-            /** Format: date-time */
-            joined_at: string;
-            /** Format: date-time */
-            last_login_at: string | null;
-            mfa_enabled: boolean;
-            role: string;
-            status: string;
-            /** Format: uuid */
-            user_id: string;
-        };
-        MemberInput: {
-            role?: string | null;
-            /** Format: uuid */
-            user_id?: string;
-        };
-        MemberUpdate: {
-            role?: string | null;
-            status?: string | null;
+        MemberResult: {
+            business: components["schemas"]["BusinessDetail"] | null;
+            outcome: string;
         };
         Membership: {
             /** Format: date-time */
@@ -7517,7 +7896,7 @@ export interface components {
              */
             total_cents: number;
         };
-        Overview: {
+        OverviewOverview: {
             actions: components["schemas"]["ActionItem"][] | null;
             /** Format: date */
             as_of: string;
@@ -7573,6 +7952,24 @@ export interface components {
             payment_id: string;
             reference: string | null;
             status: string;
+        };
+        PaymentRow: {
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            amount_cents: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            invoice_id: string;
+            invoice_number: string;
+            kind: string;
+            member_name: string;
+            received_on: string;
+            recorded_by: string | null;
+            /** Format: uuid */
+            user_id: string;
         };
         PaymentsInput: {
             allocations?: components["schemas"]["AllocationInput"][] | null;
@@ -8546,6 +8943,12 @@ export interface components {
             horizon_days?: number;
             name?: string;
         };
+        SecurityEvent: {
+            /** Format: date-time */
+            created_at: string;
+            ip: string | null;
+            kind: string;
+        };
         Seller: {
             account_holder: string;
             account_number: string;
@@ -9318,6 +9721,9 @@ export interface components {
              */
             total_debit_cents: number;
         };
+        TrialInput: {
+            trial_ends_at?: string;
+        };
         User: {
             /** Format: date-time */
             created_at: string;
@@ -9329,6 +9735,71 @@ export interface components {
             last_login_at: string | null;
             mfa_enabled: boolean;
             platform_admin: boolean;
+        };
+        UserBusiness: {
+            /** Format: uuid */
+            business_id: string;
+            name: string;
+            role: string;
+            slug: string;
+            status: string;
+        };
+        UserDetail: {
+            /** Format: date-time */
+            access_until: string | null;
+            business_list: components["schemas"]["UserBusiness"][] | null;
+            businesses: number;
+            /** Format: date-time */
+            created_at: string;
+            email: string;
+            events: components["schemas"]["SecurityEvent"][] | null;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            invoices: components["schemas"]["BillingInvoice"][] | null;
+            /** Format: date-time */
+            last_login_at: string | null;
+            /** Format: date-time */
+            lifetime_since: string | null;
+            /** Format: date-time */
+            locked_until: string | null;
+            membership: string;
+            mfa_enabled: boolean;
+            open_invoice: string | null;
+            owns: number;
+            /** Format: date-time */
+            paid_through: string | null;
+            payments: components["schemas"]["BillingPayment"][] | null;
+            platform_admin: boolean;
+            sessions: number;
+            /** Format: date-time */
+            trial_ends_at: string | null;
+        };
+        UserRow: {
+            /** Format: date-time */
+            access_until: string | null;
+            businesses: number;
+            /** Format: date-time */
+            created_at: string;
+            email: string;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            last_login_at: string | null;
+            /** Format: date-time */
+            lifetime_since: string | null;
+            /** Format: date-time */
+            locked_until: string | null;
+            membership: string;
+            mfa_enabled: boolean;
+            open_invoice: string | null;
+            owns: number;
+            /** Format: date-time */
+            paid_through: string | null;
+            platform_admin: boolean;
+            /** Format: date-time */
+            trial_ends_at: string | null;
         };
         VATRate: {
             code: string;
@@ -9415,6 +9886,11 @@ export interface components {
             status: string;
             title: string;
         };
+        WorkMemberInput: {
+            role?: string | null;
+            /** Format: uuid */
+            user_id?: string;
+        };
         WorkProjectInput: {
             /**
              * Format: int64
@@ -9459,6 +9935,55 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    consoleAdmins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Admin"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleAudit: {
+        parameters: {
+            query?: {
+                limit?: number;
+                business_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AuditRow"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     billingAdminInvoices: {
         parameters: {
             query?: {
@@ -9552,6 +10077,278 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BillingInvoice"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleBusinesses: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BusinessRow"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleAddMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsoleMemberInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleUpdateMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                userID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsoleMemberUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsoleOverview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleUsers: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserRow"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleResetMFA: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleSignOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleExtendTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    consoleUnlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserDetail"];
                 };
             };
             default: components["responses"]["Error"];
@@ -11915,7 +12712,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Invitation"][] | null;
+                        data: components["schemas"]["BusinessInvitation"][] | null;
                     };
                 };
             };
@@ -11943,7 +12740,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Invitation"];
+                    "application/json": components["schemas"]["BusinessInvitation"];
                 };
             };
             default: components["responses"]["Error"];
@@ -12762,7 +13559,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Member"][] | null;
+                        data: components["schemas"]["BusinessMember"][] | null;
                     };
                 };
             };
@@ -12803,7 +13600,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MemberUpdate"];
+                "application/json": components["schemas"]["BusinessMemberUpdate"];
             };
         };
         responses: {
@@ -13093,7 +13890,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Overview"];
+                    "application/json": components["schemas"]["OverviewOverview"];
                 };
             };
             default: components["responses"]["Error"];
@@ -16016,7 +16813,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MemberInput"];
+                "application/json": components["schemas"]["WorkMemberInput"];
             };
         };
         responses: {

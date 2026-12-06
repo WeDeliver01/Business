@@ -68,6 +68,7 @@ func makeAdmin(t *testing.T, env *testkit.Env, name string) *testkit.Client {
 	email := strings.ToLower(strings.ReplaceAll(name, " ", ".")) + "@example.co.za"
 	a.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": email, "password": "correct horse battery staple", "full_name": name}, nil)
 	sqlExec(t, env, `UPDATE users SET platform_admin = true WHERE email = $1`, email)
+	enableMFA(t, a) // the payments desk is in the platform console, which needs two-step sign-in
 	return a
 }
 

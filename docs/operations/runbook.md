@@ -50,6 +50,7 @@ The API reads its environment once at start-up (`internal/platform/config`). In 
 | `DATABASE_URL` | required | Run-time connection as `bos_app` (no ownership, no RLS bypass) |
 | `MIGRATE_DATABASE_URL` | `DATABASE_URL` | Owner connection for migrations |
 | `MIGRATE_ON_START` | `true` | Set `false` to run migrations as a separate step (`api migrate`) |
+| `STORE_SYNC_INTERVAL` | `15m` | How often connected WooCommerce and Shopify stores are read; `0` turns scheduled syncs off |
 | `APP_SECRET` | dev value | Signs access and two-factor tokens; at least 32 characters |
 | `APP_ENCRYPTION_KEY` | dev value | 32 bytes, base64; encrypts two-factor seeds at rest |
 | `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL` | `15m`, `720h` | Session lifetimes |
@@ -139,19 +140,22 @@ Migrations are forward-only. To roll back a release, restore the backup taken in
 | S3 keys, SMTP password | Issue new keys at the provider, update, restart, revoke the old ones | None |
 | `APP_ENCRYPTION_KEY` | Not supported yet ([backlog](../product/backlog.md) item 4) | Replacing it makes existing two-factor seeds unreadable; affected users would need two-factor reset |
 
-## Membership payments
+## Run the platform console
 
-Members pay by EFT against an invoice ([ADR 0014](../adr/0014-membership-billing.md)). Prices are R99 a month and R1999 for lifetime access (`internal/billing`), after a 14-day trial.
+The console at `/admin` is where the service is run: memberships and payments, businesses and their access, people, and platform admins ([ADR 0015](../adr/0015-platform-console.md)). It shows account and billing details only, never a business's books. Members pay by EFT against an invoice ([ADR 0014](../adr/0014-membership-billing.md)): R99 a month or R1999 for lifetime access (`internal/billing`), after a 14-day trial.
 
-1. Set the `BILLING_*` variables above, at least the bank account and `BILLING_EMAIL`, and restart. Invoices already issued keep the details they were issued with.
-2. Make yourself a platform administrator. The account must exist first (sign up in the app):
+1. **Bank details.** Set the `BILLING_*` variables above, at least the bank account and `BILLING_EMAIL`, and restart. Invoices already issued keep the details they were issued with. Until the bank account is set, the console overview warns and members are told the details are not set up yet.
+2. **Platform admins.** The account must exist first (sign up in the app). Then, on the server:
 
    ```bash
-   docker compose run --rm api grant-admin you@example.co.za
+   docker compose exec api /api grant-admin you@example.co.za
    ```
 
-   `revoke-admin` takes it away. Nothing in the web app can grant it.
-3. When an EFT reflects, open **Membership payments** in the account menu (`/admin/billing`), find the invoice by the reference on the bank statement and choose **Record payment**. The amount must equal the invoice. The member's access is extended at once and they are emailed a receipt. A short or over-payment is settled outside the system.
+   `revoke-admin` takes it away and `list-admins` lists admins. Nothing in the web app can grant it.
+3. **Two-step sign-in.** Opening `/admin` asks the admin to turn it on if it is off. A session from before it was on is refused until they sign out and in again with the code.
+4. **Recording a payment.** When an EFT reflects, open the **Payments desk** (`/admin/billing`), find the invoice by the reference on the bank statement and choose **Record payment**. The amount must equal the invoice. The member's access is extended at once and they are emailed a receipt. A short or over-payment is settled outside the system.
+5. **Chasing.** The overview lists invoices awaiting payment and businesses that need attention: read-only, without an active owner, or whose owner's trial or paid month ends within 7 days. To give someone more time, open the person and choose **More trial time**.
+6. **Support requests.** From a person's page: unlock a sign-in after too many wrong passwords, sign someone out everywhere (lost phone), or reset two-step sign-in after confirming who is asking on a number you already have. From a business's page: give someone access, or change a person's role or access. Each action is in the console log; actions on a business also appear in that business's audit log, and account actions in the person's security events.
 
 The API emails a reminder 3 days before a membership ends and a notice when it has ended, checked every hour. When no owner of a business is a member, the business is read-only for everyone in it: reads and exports work, changes answer `402 membership_required`, and its store syncs pause until the owner renews.
 
@@ -171,6 +175,9 @@ The API logs one JSON line per request: method, path, status, bytes, duration, r
 | Invitations or resets never arrive | `SMTP_HOST` unset (the API logs a warning at start-up) or the relay rejected the sender. Check the API log line for the send |
 | Image build fails with `x509: certificate signed by unknown authority` | A TLS-inspecting proxy. Build with its CA as a secret: `docker build --secret id=ca,src=proxy-ca.pem` (compose: `build.secrets`) |
 | Image build fails with `429 Too Many Requests` from Docker Hub | Anonymous pull limits. Sign in (`docker login`) or use a mirror: set `GO_IMAGE` and `NODE_IMAGE` in `.env`, for example `mirror.gcr.io/library/golang:1.26-alpine` |
+| The console says "Turn on two-step sign-in" | The platform admin has no authenticator set up. Choose Set up two-step sign-in on that screen |
+| The console says "Sign in again with your code" | The session was opened before two-step sign-in was on, or with the password alone. Sign out and sign in with the code |
+| `no account uses ...` from `grant-admin` | The person has not registered yet. They sign up in the web app first |
 | A figure looks wrong | Click it. Every figure opens the ledger lines that produce it; compare with the [calculation reference](../reference/calculations.md) |
 
 ## Test

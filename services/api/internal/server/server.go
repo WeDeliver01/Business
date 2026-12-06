@@ -10,6 +10,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/wedeliver01/business-os/services/api/internal/billing"
 	"github.com/wedeliver01/business-os/services/api/internal/business"
+	"github.com/wedeliver01/business-os/services/api/internal/console"
 	"github.com/wedeliver01/business-os/services/api/internal/identity"
 	"github.com/wedeliver01/business-os/services/api/internal/ledger"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/authz"
@@ -42,6 +43,7 @@ func New(d Deps) (http.Handler, error) {
 	billH := billing.NewHandler(d.DB, billing.NewService(d.DB, d.Config, d.Mailer))
 	bizH := business.NewHandler(d.DB, bizSvc)
 	led := ledger.NewService()
+	consoleH := console.NewHandler(d.DB, d.Config, bizSvc, d.Mailer)
 
 	modules := []Module{
 		ledger.NewHandler(d.DB, led),
@@ -87,6 +89,12 @@ func New(d Deps) (http.Handler, error) {
 			idH.Routes(r)
 			bizH.UserRoutes(r)
 			billH.UserRoutes(r)
+			// The platform console: platform admins on a second-factor session only.
+			r.Route("/admin", func(r chi.Router) {
+				r.Use(consoleH.Gate)
+				consoleH.AdminRoutes(r)
+				billH.AdminRoutes(r)
+			})
 			r.Route("/businesses/{businessID}", func(r chi.Router) {
 				r.Use(bizSvc.Membership)
 				bizH.Routes(r)

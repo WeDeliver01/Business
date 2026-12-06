@@ -1,21 +1,29 @@
 "use client";
-import { ArrowRight, CreditCard, Plus } from "lucide-react";
+import { ArrowRight, CreditCard, Gauge, Plus } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { $api } from "@/lib/api/client";
+import { useMe } from "@/lib/hooks/business";
 
 export default function BusinessesPage() {
+  return <Suspense><Businesses /></Suspense>;
+}
+
+function Businesses() {
   const router = useRouter();
+  // ?stay=1 is the console's "My businesses" link: show the list rather than jump away from it.
+  const stay = useSearchParams().get("stay") === "1";
   const { data, isPending, error } = $api.useQuery("get", "/api/v1/businesses");
+  const { data: me } = useMe();
   const list = data?.data ?? [];
   useEffect(() => {
-    if (!data) return;
-    if (list.length === 0) router.replace("/businesses/new");
-    else if (list.length === 1) router.replace(`/b/${list[0]!.slug}`);
-  }, [data, list, router]);
+    if (!data || !me || stay) return;
+    if (list.length === 0) router.replace(me.platform_admin ? "/admin" : "/businesses/new");
+    else if (list.length === 1 && !me.platform_admin) router.replace(`/b/${list[0]!.slug}`);
+  }, [data, me, list, router, stay]);
 
   return (
     <main className="mx-auto max-w-xl px-6 py-20">
@@ -41,6 +49,11 @@ export default function BusinessesPage() {
           <Button asChild variant="ghost">
             <Link href="/billing"><CreditCard /> Membership and billing</Link>
           </Button>
+          {me?.platform_admin && (
+            <Button asChild variant="secondary">
+              <Link href="/admin"><Gauge /> Platform console</Link>
+            </Button>
+          )}
         </div>
       </div>
     </main>

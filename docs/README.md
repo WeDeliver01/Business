@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | [Architecture overview](architecture/overview.md) | Components, request lifecycle, domain packages, cross-cutting rules |
-| [Decisions](adr/README.md) | Fourteen architecture decision records |
+| [Decisions](adr/README.md) | Fifteen architecture decision records |
 | [Entity relationships](reference/erd.md) | Generated from the schema, by domain |
 | [Permission matrix](reference/permissions.md) | Generated from the code that enforces it |
 | [Calculation reference](reference/calculations.md) | How every figure is produced |

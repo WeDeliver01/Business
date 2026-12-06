@@ -18,3 +18,4 @@ Each record states one decision, why it was made and what it costs. A superseded
 | [0012](0012-store-integrations.md) | Online store integrations: pull, push, optional posting | Accepted |
 | [0013](0013-business-slugs.md) | Businesses addressed by slug; the API resolves it among the caller's memberships | Accepted |
 | [0014](0014-membership-billing.md) | Membership per account, paid by EFT against invoices; a business is read-only when no owner is a member | Accepted |
+| [0015](0015-platform-console.md) | Platform console: admins granted on the server, two-step sign-in, accounts and billing but never the books | Accepted |

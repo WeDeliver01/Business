@@ -24,6 +24,10 @@ import (
 type Scope struct {
 	BusinessID uuid.UUID
 	UserID     uuid.UUID
+	// PlatformAdmin opens the platform console's narrow policies (businesses, members,
+	// subscriptions, invitations, platform payments). Only the console sets it, after checking
+	// the caller is a platform admin signed in with the second factor.
+	PlatformAdmin bool
 }
 
 type DB struct {
@@ -76,7 +80,12 @@ func ApplyScope(ctx context.Context, tx pgx.Tx, s Scope) error {
 	if s.UserID != uuid.Nil {
 		u = s.UserID.String()
 	}
-	_, err := tx.Exec(ctx, `SELECT set_config('app.business_id', $1, true), set_config('app.user_id', $2, true)`, b, u)
+	admin := ""
+	if s.PlatformAdmin {
+		admin = "on"
+	}
+	_, err := tx.Exec(ctx, `SELECT set_config('app.business_id', $1, true), set_config('app.user_id', $2, true),
+		set_config('app.platform_admin', $3, true)`, b, u, admin)
 	return err
 }
 

@@ -1,6 +1,6 @@
 "use client";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Banknote, Briefcase, Check, ChevronsUpDown, CreditCard, Landmark, LogOut, Plus, ShieldCheck } from "lucide-react";
+import { Briefcase, Check, ChevronsUpDown, CreditCard, Gauge, Landmark, LogOut, Plus, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { $api, fetchClient } from "@/lib/api/client";
@@ -168,9 +168,9 @@ function UserMenu() {
             <CreditCard className="size-4" aria-hidden /> Membership and billing
           </Dropdown.Item>
           {me?.platform_admin && (
-            <Dropdown.Item onSelect={() => router.push("/admin/billing")}
+            <Dropdown.Item onSelect={() => router.push("/admin")}
               className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-[highlighted]:bg-muted">
-              <Banknote className="size-4" aria-hidden /> Membership payments
+              <Gauge className="size-4" aria-hidden /> Platform console
             </Dropdown.Item>
           )}
           <Dropdown.Item

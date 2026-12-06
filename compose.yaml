@@ -93,6 +93,7 @@ services:
       BILLING_BANK_ACCOUNT_NUMBER: ${BILLING_BANK_ACCOUNT_NUMBER:-}
       BILLING_BANK_BRANCH_CODE: ${BILLING_BANK_BRANCH_CODE:-}
       BILLING_BANK_ACCOUNT_TYPE: ${BILLING_BANK_ACCOUNT_TYPE:-}
+      STORE_SYNC_INTERVAL: ${STORE_SYNC_INTERVAL:-15m}
     # Not published: browsers reach the API through the web server's /api proxy, which keeps
     # session cookies first-party. Uncomment to call it directly while developing.
     # ports: ["127.0.0.1:8080:8080"]

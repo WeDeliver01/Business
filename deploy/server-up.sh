@@ -83,6 +83,19 @@ APP_ENV=production
 # SMTP_USERNAME=
 # SMTP_PASSWORD=
 # MAIL_FROM=Mind your Business <no-reply@$DOMAIN>
+
+# Membership billing: who invoices are from and the account members pay into by EFT. A platform
+# admin records each payment on the console's payments desk (/admin/billing).
+# BILLING_SELLER_NAME=Mind your Business
+# BILLING_SELLER_ADDRESS=
+# BILLING_SELLER_REGISTRATION_NUMBER=
+# BILLING_VAT_NUMBER=
+# BILLING_EMAIL=
+# BILLING_BANK_NAME=
+# BILLING_BANK_ACCOUNT_HOLDER=
+# BILLING_BANK_ACCOUNT_NUMBER=
+# BILLING_BANK_BRANCH_CODE=
+# BILLING_BANK_ACCOUNT_TYPE=
 EOF
   chmod 600 .env
   first_run=true

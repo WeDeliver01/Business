@@ -33,6 +33,8 @@ DOMAINS = [
      ["stores", "store_orders", "store_order_lines", "store_products", "store_sync_runs", "store_sync_queue", "bank_accounts", "accounts", "customers", "products", "journal_entries"]),
     ("Membership billing", "A membership belongs to a person and covers every business they own. Invoices are paid by EFT; each payment recorded against one extends the membership. Global tables, read by user id.",
      ["users", "memberships", "membership_invoices", "membership_payments"]),
+    ("Platform console", "Every console and command-line action by a platform admin, append-only; actions on a business are also written to its audit_logs.",
+     ["platform_audit", "users", "businesses"]),
 ]
 
 def query(url, sql):

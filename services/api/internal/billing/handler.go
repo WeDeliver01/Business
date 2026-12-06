@@ -21,8 +21,7 @@ func NewHandler(db *database.DB, svc *Service) *Handler { return &Handler{db: db
 
 func (h *Handler) Service() *Service { return h.svc }
 
-// UserRoutes need a session but no business: a membership belongs to the person. The admin
-// routes check the platform administrator flag in the handler.
+// UserRoutes need a session but no business: a membership belongs to the person.
 func (h *Handler) UserRoutes(r chi.Router) {
 	r.Get("/me/membership", h.membership)
 	r.Put("/me/membership/bill-to", h.updateBillTo)
@@ -31,10 +30,15 @@ func (h *Handler) UserRoutes(r chi.Router) {
 	r.Get("/me/billing/invoices/{invoiceID}", h.invoice)
 	r.Post("/me/billing/invoices/{invoiceID}/cancel", h.cancel)
 	r.Get("/me/billing/payments", h.payments)
-	r.Get("/admin/billing/invoices", h.adminInvoices)
-	r.Get("/admin/billing/invoices/{invoiceID}", h.adminInvoice)
-	r.Post("/admin/billing/invoices/{invoiceID}/payments", h.recordPayment)
-	r.Post("/admin/billing/invoices/{invoiceID}/cancel", h.adminCancel)
+}
+
+// AdminRoutes are the payments desk, mounted in the platform console under /admin, behind its
+// gate (platform admin on a two-step sign-in).
+func (h *Handler) AdminRoutes(r chi.Router) {
+	r.Get("/billing/invoices", h.adminInvoices)
+	r.Get("/billing/invoices/{invoiceID}", h.adminInvoice)
+	r.Post("/billing/invoices/{invoiceID}/payments", h.recordPayment)
+	r.Post("/billing/invoices/{invoiceID}/cancel", h.adminCancel)
 }
 
 func (h *Handler) membership(w http.ResponseWriter, r *http.Request) {
@@ -163,6 +167,10 @@ func (h *Handler) adminCancel(w http.ResponseWriter, r *http.Request) {
 		if err := requireAdmin(ctx, tx, p); err != nil {
 			return nil, err
 		}
-		return h.svc.Cancel(ctx, tx, id, nil)
+		inv, err := h.svc.Cancel(ctx, tx, id, nil)
+		if err != nil {
+			return nil, err
+		}
+		return inv, ConsoleLog(ctx, tx, p.UserID, "invoice.cancel", inv.ID.String(), map[string]any{"number": inv.Number})
 	})
 }

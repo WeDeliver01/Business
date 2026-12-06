@@ -8,6 +8,7 @@ package billing
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
@@ -569,7 +570,11 @@ func (s *Service) RecordPayment(ctx context.Context, adminID, invoiceID uuid.UUI
 			}
 		}
 		out, err = GetInvoice(ctx, tx, invoiceID, nil)
-		return err
+		if err != nil {
+			return err
+		}
+		return ConsoleLog(ctx, tx, adminID, "payment.record", invoiceID.String(), map[string]any{
+			"number": out.Number, "member": out.BillToEmail, "amount_cents": in.AmountCents, "received_on": in.ReceivedOn, "bank_reference": in.BankReference})
 	})
 	if err != nil {
 		return nil, err
@@ -611,3 +616,22 @@ func AdminInvoices(ctx context.Context, q database.Querier, status string) ([]Ad
 	}
 	return rows, nil
 }
+
+// ConsoleLog writes an action on billing to the platform console's log (platform_audit).
+func ConsoleLog(ctx context.Context, q database.Querier, actor uuid.UUID, action, invoiceID string, detail map[string]any) error {
+	d, err := json.Marshal(detail)
+	if err != nil {
+		return err
+	}
+	_, err = q.Exec(ctx, `INSERT INTO platform_audit (actor_user_id, actor_label, action, target_type, target_id, detail, ip)
+		SELECT $1, email::text, $2, 'invoice', $3, $4, $5 FROM users WHERE id = $1`, actor, action, invoiceID, d, httpx.ClientIP(ctx))
+	return err
+}
+
+// MembershipStatusSQL and AccessUntilSQL derive a membership's status and the end of its access
+// in SQL, from a memberships row aliased ms, the same way Status does. A missing row is lapsed.
+const (
+	MembershipStatusSQL = `CASE WHEN ms.lifetime_since IS NOT NULL THEN 'lifetime' WHEN ms.paid_through > now() THEN 'active'
+		WHEN ms.trial_ends_at > now() THEN 'trialing' ELSE 'lapsed' END`
+	AccessUntilSQL = `CASE WHEN ms.lifetime_since IS NULL THEN greatest(ms.trial_ends_at, coalesce(ms.paid_through, ms.trial_ends_at)) END`
+)
