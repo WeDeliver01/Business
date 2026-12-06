@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/audit"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/authz"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/config"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/crypto"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/database"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/httpx"
@@ -514,15 +515,49 @@ type Subscription struct {
 	TrialEndsAt      *time.Time `json:"trial_ends_at" db:"trial_ends_at"`
 	CurrentPeriodEnd *time.Time `json:"current_period_end" db:"current_period_end"`
 	MonthlyFeeCents  int64      `json:"monthly_fee_cents" db:"-"`
+	// PaymentReference is what the business puts on its EFT so the payment can be matched.
+	PaymentReference string        `json:"payment_reference" db:"payment_reference"`
+	SuspendedAt      *time.Time    `json:"suspended_at" db:"suspended_at"`
+	SuspendedReason  *string       `json:"suspended_reason" db:"suspended_reason"`
+	EFT              *config.EFT   `json:"eft" db:"-"`
+	Payments         []PlanPayment `json:"payments" db:"-"`
+}
+
+// PlanPayment is a subscription payment the platform recorded for this business.
+type PlanPayment struct {
+	ID          uuid.UUID `json:"id" db:"id"`
+	AmountCents int64     `json:"amount_cents" db:"amount_cents"`
+	PaidOn      string    `json:"paid_on" db:"paid_on"`
+	Method      string    `json:"method" db:"method"`
+	Reference   *string   `json:"reference" db:"reference"`
+	Months      int       `json:"months" db:"months"`
+	PeriodStart string    `json:"period_start" db:"period_start"`
+	PeriodEnd   string    `json:"period_end" db:"period_end"`
+	CreatedAt   time.Time `json:"created_at" db:"created_at"`
 }
 
 // Plans are the pricing hypothesis from the MVP brief, to be validated with pilot customers.
 var Plans = map[string]int64{"essential": 49900, "growth": 99900, "professional": 199900, "business_plus": 349900}
 
+// PlanOrder lists the plans from smallest to largest.
+var PlanOrder = []string{"essential", "growth", "professional", "business_plus"}
+
 func (h *Handler) subscription(w http.ResponseWriter, r *http.Request) {
 	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (Subscription, error) {
-		s, err := database.One[Subscription](tx.Query(ctx, `SELECT plan, status, trial_ends_at, current_period_end FROM subscriptions`))
+		s, err := database.One[Subscription](tx.Query(ctx, `
+			SELECT s.plan, s.status, s.trial_ends_at, s.current_period_end, b.payment_reference, b.suspended_at, b.suspended_reason
+			FROM subscriptions s JOIN businesses b ON b.id = s.business_id WHERE s.business_id = app_business_id()`))
+		if err != nil {
+			return s, err
+		}
 		s.MonthlyFeeCents = Plans[s.Plan]
+		if h.svc.cfg.EFT.Configured() {
+			eft := h.svc.cfg.EFT
+			s.EFT = &eft
+		}
+		s.Payments, err = database.Collect[PlanPayment](tx.Query(ctx, `
+			SELECT id, amount_cents, paid_on::text, method, reference, months, period_start::text, period_end::text, created_at
+			FROM platform_payments ORDER BY paid_on DESC, created_at DESC LIMIT 24`))
 		return s, err
 	})
 }

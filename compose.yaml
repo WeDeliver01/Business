@@ -82,6 +82,16 @@ services:
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-Mind your Business <no-reply@localhost>}
+      STORE_SYNC_INTERVAL: ${STORE_SYNC_INTERVAL:-15m}
+      # The bank account subscriptions are paid into by EFT, shown on each business's Plan and
+      # billing page. Leave unset to hide the bank details.
+      EFT_BANK_NAME: ${EFT_BANK_NAME:-}
+      EFT_ACCOUNT_NAME: ${EFT_ACCOUNT_NAME:-}
+      EFT_ACCOUNT_NUMBER: ${EFT_ACCOUNT_NUMBER:-}
+      EFT_BRANCH_CODE: ${EFT_BRANCH_CODE:-}
+      EFT_ACCOUNT_TYPE: ${EFT_ACCOUNT_TYPE:-}
+      EFT_SWIFT_CODE: ${EFT_SWIFT_CODE:-}
+      BILLING_EMAIL: ${BILLING_EMAIL:-}
     # Not published: browsers reach the API through the web server's /api proxy, which keeps
     # session cookies first-party. Uncomment to call it directly while developing.
     # ports: ["127.0.0.1:8080:8080"]

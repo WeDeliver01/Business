@@ -43,7 +43,24 @@ type Config struct {
 	// networks are refused unless this is set (tests and local development only).
 	StoreAllowPrivateHosts bool
 	StoreSyncInterval      time.Duration // how often connected stores are read; 0 turns scheduled syncs off
+	// Billing. Subscriptions are paid by EFT into this account, each business with its own
+	// reference; a platform admin records the payment in the console. Empty: no bank details shown.
+	EFT EFT
 }
+
+// EFT is the bank account customers pay their subscription into.
+type EFT struct {
+	BankName      string `json:"bank_name"`
+	AccountName   string `json:"account_name"`
+	AccountNumber string `json:"account_number"`
+	BranchCode    string `json:"branch_code"`
+	AccountType   string `json:"account_type"`
+	SwiftCode     string `json:"swift_code,omitempty"`
+	BillingEmail  string `json:"billing_email"`
+}
+
+// Configured reports whether there is an account to pay into.
+func (e EFT) Configured() bool { return e.BankName != "" && e.AccountNumber != "" }
 
 func (c Config) Production() bool { return c.Env == "production" || c.Env == "staging" }
 
@@ -74,6 +91,15 @@ func Load() (Config, error) {
 		SMTPPassword:      os.Getenv("SMTP_PASSWORD"),
 		MailFrom:          get("MAIL_FROM", "Mind your Business <no-reply@localhost>"),
 		StoreSyncInterval: dur("STORE_SYNC_INTERVAL", 15*time.Minute),
+	}
+	c.EFT = EFT{
+		BankName:      strings.TrimSpace(os.Getenv("EFT_BANK_NAME")),
+		AccountName:   strings.TrimSpace(os.Getenv("EFT_ACCOUNT_NAME")),
+		AccountNumber: strings.TrimSpace(os.Getenv("EFT_ACCOUNT_NUMBER")),
+		BranchCode:    strings.TrimSpace(os.Getenv("EFT_BRANCH_CODE")),
+		AccountType:   strings.TrimSpace(os.Getenv("EFT_ACCOUNT_TYPE")),
+		SwiftCode:     strings.TrimSpace(os.Getenv("EFT_SWIFT_CODE")),
+		BillingEmail:  strings.TrimSpace(os.Getenv("BILLING_EMAIL")),
 	}
 	c.StoreAllowPrivateHosts = get("STORE_ALLOW_PRIVATE_HOSTS", "false") == "true"
 	if c.StoreAllowPrivateHosts && c.Production() {

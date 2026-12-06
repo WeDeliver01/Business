@@ -83,6 +83,16 @@ APP_ENV=production
 # SMTP_USERNAME=
 # SMTP_PASSWORD=
 # MAIL_FROM=Mind your Business <no-reply@$DOMAIN>
+
+# Subscription billing by EFT. Shown to every business on Settings, Plan and billing with its
+# own payment reference. A platform admin records each payment in the console (/admin).
+# EFT_BANK_NAME=REPLACE
+# EFT_ACCOUNT_NAME=REPLACE
+# EFT_ACCOUNT_NUMBER=REPLACE
+# EFT_BRANCH_CODE=REPLACE
+# EFT_ACCOUNT_TYPE=REPLACE
+# EFT_SWIFT_CODE=
+# BILLING_EMAIL=REPLACE
 EOF
   chmod 600 .env
   first_run=true

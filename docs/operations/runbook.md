@@ -60,6 +60,8 @@ The API reads its environment once at start-up (`internal/platform/config`). In 
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_USE_SSL` | | Object storage; the bucket is created on first start |
 | `MAX_UPLOAD_BYTES` | 20 MiB | Largest accepted upload |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | unset, `587` | Email relay. Unset: emails are logged (recipient and subject only) and not delivered |
+| `STORE_SYNC_INTERVAL` | `15m` | How often connected WooCommerce and Shopify stores are read; `0` turns scheduled syncs off |
+| `EFT_BANK_NAME`, `EFT_ACCOUNT_NAME`, `EFT_ACCOUNT_NUMBER`, `EFT_BRANCH_CODE`, `EFT_ACCOUNT_TYPE`, `EFT_SWIFT_CODE`, `BILLING_EMAIL` | unset | The account subscriptions are paid into, shown on every business's Plan and billing page with its own reference. Unset: no bank details are shown |
 
 The web image takes one build argument, `API_URL` (default `http://api:8080`): Next.js resolves its `/api` rewrite at build time.
 
@@ -116,6 +118,18 @@ docker compose exec -T storage tar -C /data -xf - < documents.tar
 
 Restore into a scratch database at least once a quarter and open the app against it: a backup that has not been restored is not a backup. Ledger tables are append-only (corrections are reversals), so a point-in-time restore loses only what was posted after that point.
 
+## Run the platform console
+
+The console at `/admin` is where the service is run: businesses and their subscriptions, EFT payments, suspensions, people and platform admins ([ADR 0014](../adr/0014-platform-console.md)). It shows account and billing details only, never a business's books.
+
+1. **First admin.** Register the account in the web app, then on the server:
+   `docker compose exec api /api platform-admin grant someone@example.co.za`
+   (`revoke` takes access away; `list` shows who has it.) Further admins can be added in the console under Platform admins.
+2. **Two-step sign-in.** Opening `/admin` asks the admin to turn it on if it is off. A session from before it was on is refused until they sign out and in again with the code.
+3. **Recording a payment.** Find the business by the reference on the bank statement (Businesses, search `MYB1004`), open it and choose Record payment. The months start where the paid period ends, or when a running trial ends. The plan becomes active and the owner is emailed a receipt. Payments cannot be edited; record a correction under Plan and status and note it.
+4. **Chasing.** The overview lists trials that end within 7 days, renewals due, overdue accounts and suspensions. Nothing changes status by itself: mark a business overdue under Plan and status, and suspend it if it still does not pay. Suspended members can sign in and see only the suspension and how to pay. Reactivate restores access at once.
+5. **Support requests.** People: unlock a sign-in after too many wrong passwords, sign someone out everywhere (lost phone), or reset two-step sign-in after confirming who is asking on a number you already have. Each action is in the console log and in the person's security events; actions on a business also appear in that business's audit log.
+
 ## Upgrade
 
 1. Read the release notes for migrations.
@@ -150,6 +164,9 @@ The API logs one JSON line per request: method, path, status, bytes, duration, r
 | Invitations or resets never arrive | `SMTP_HOST` unset (the API logs a warning at start-up) or the relay rejected the sender. Check the API log line for the send |
 | Image build fails with `x509: certificate signed by unknown authority` | A TLS-inspecting proxy. Build with its CA as a secret: `docker build --secret id=ca,src=proxy-ca.pem` (compose: `build.secrets`) |
 | Image build fails with `429 Too Many Requests` from Docker Hub | Anonymous pull limits. Sign in (`docker login`) or use a mirror: set `GO_IMAGE` and `NODE_IMAGE` in `.env`, for example `mirror.gcr.io/library/golang:1.26-alpine` |
+| The console says "Sign in again with your code" | The session was opened before two-step sign-in was on, or with the password alone. Sign out and sign in with the code |
+| `platform-admin grant` says no account uses the email | Register that email in the web app first, then grant |
+| A business says it is suspended | A platform admin suspended it (the reason is shown). Record the payment and choose Reactivate in the console |
 | A figure looks wrong | Click it. Every figure opens the ledger lines that produce it; compare with the [calculation reference](../reference/calculations.md) |
 
 ## Test

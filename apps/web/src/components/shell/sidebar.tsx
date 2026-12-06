@@ -1,6 +1,6 @@
 "use client";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Briefcase, Check, ChevronsUpDown, Landmark, LogOut, Plus, ShieldCheck } from "lucide-react";
+import { Briefcase, Check, ChevronsUpDown, Gauge, Landmark, LogOut, Plus, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { $api, fetchClient } from "@/lib/api/client";
@@ -163,6 +163,12 @@ function UserMenu() {
             className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-[highlighted]:bg-muted">
             <ShieldCheck className="size-4" aria-hidden /> Security and MFA
           </Dropdown.Item>
+          {me?.platform_admin && (
+            <Dropdown.Item onSelect={() => router.push("/admin")}
+              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-[highlighted]:bg-muted">
+              <Gauge className="size-4" aria-hidden /> Platform console
+            </Dropdown.Item>
+          )}
           <Dropdown.Item
             onSelect={async () => {
               await fetchClient.POST("/api/v1/auth/logout").catch(() => undefined);

@@ -403,6 +403,58 @@
         ],
         "type": "object"
       },
+      "Admin": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "granted_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_login_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mfa_enabled": {
+            "type": "boolean"
+          },
+          "user_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "email",
+          "full_name",
+          "granted_by",
+          "last_login_at",
+          "mfa_enabled",
+          "user_id"
+        ],
+        "type": "object"
+      },
+      "AdminInput": {
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Ageing": {
         "properties": {
           "as_of": {
@@ -1448,6 +1500,66 @@
         ],
         "type": "object"
       },
+      "AuditRow": {
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "business_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "business_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "detail": {},
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "actor",
+          "business_id",
+          "business_name",
+          "created_at",
+          "detail",
+          "id",
+          "ip",
+          "target_id",
+          "target_type"
+        ],
+        "type": "object"
+      },
       "AuthResult": {
         "properties": {
           "mfa_required": {
@@ -2442,6 +2554,19 @@
           "slug": {
             "type": "string"
           },
+          "suspended_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suspended_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "trading_name": {
             "type": [
               "string",
@@ -2475,6 +2600,8 @@
           "role",
           "settings",
           "slug",
+          "suspended_at",
+          "suspended_reason",
           "trading_name",
           "vat_number",
           "vat_registered"
@@ -2537,6 +2664,300 @@
         },
         "type": "object"
       },
+      "BusinessDetail": {
+        "properties": {
+          "attention": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current_period_end": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/AuditRow"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "industry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "invitations": {
+            "items": {
+              "$ref": "#/components/schemas/ConsoleInvitation"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "last_active_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "legal_name": {
+            "type": "string"
+          },
+          "member_list": {
+            "items": {
+              "$ref": "#/components/schemas/ConsoleMember"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "members": {
+            "type": "integer"
+          },
+          "monthly_fee_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment_reference": {
+            "type": "string"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/ConsolePayment"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plan": {
+            "type": "string"
+          },
+          "registration_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "suspended_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suspended_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trading_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trial_ends_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vat_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "attention",
+          "created_at",
+          "current_period_end",
+          "email",
+          "history",
+          "id",
+          "industry",
+          "invitations",
+          "last_active_at",
+          "legal_name",
+          "member_list",
+          "members",
+          "monthly_fee_cents",
+          "name",
+          "owner_email",
+          "owner_name",
+          "payment_reference",
+          "payments",
+          "phone",
+          "plan",
+          "registration_number",
+          "slug",
+          "status",
+          "suspended_at",
+          "suspended_reason",
+          "trading_name",
+          "trial_ends_at",
+          "vat_number"
+        ],
+        "type": "object"
+      },
+      "BusinessInvitation": {
+        "properties": {
+          "accepted_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invited_by": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accepted_at",
+          "created_at",
+          "email",
+          "expires_at",
+          "id",
+          "invited_by",
+          "role"
+        ],
+        "type": "object"
+      },
+      "BusinessMember": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "joined_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_login_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mfa_enabled": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "full_name",
+          "joined_at",
+          "last_login_at",
+          "mfa_enabled",
+          "role",
+          "status",
+          "user_id"
+        ],
+        "type": "object"
+      },
+      "BusinessMemberUpdate": {
+        "properties": {
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "BusinessNotification": {
         "properties": {
           "body": {
@@ -2581,6 +3002,121 @@
           "link",
           "read_at",
           "title"
+        ],
+        "type": "object"
+      },
+      "BusinessRow": {
+        "properties": {
+          "attention": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current_period_end": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "last_active_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "legal_name": {
+            "type": "string"
+          },
+          "members": {
+            "type": "integer"
+          },
+          "monthly_fee_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "owner_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment_reference": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "suspended_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suspended_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trial_ends_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "attention",
+          "created_at",
+          "current_period_end",
+          "email",
+          "id",
+          "last_active_at",
+          "legal_name",
+          "members",
+          "monthly_fee_cents",
+          "name",
+          "owner_email",
+          "owner_name",
+          "payment_reference",
+          "plan",
+          "slug",
+          "status",
+          "suspended_at",
+          "suspended_reason",
+          "trial_ends_at"
         ],
         "type": "object"
       },
@@ -3557,6 +4093,259 @@
         ],
         "type": "object"
       },
+      "ConsoleInvitation": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "email",
+          "expires_at",
+          "id",
+          "role"
+        ],
+        "type": "object"
+      },
+      "ConsoleMember": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "joined_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_login_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mfa_enabled": {
+            "type": "boolean"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "full_name",
+          "joined_at",
+          "last_login_at",
+          "mfa_enabled",
+          "role",
+          "status",
+          "user_id"
+        ],
+        "type": "object"
+      },
+      "ConsoleMemberInput": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ConsoleMemberUpdate": {
+        "properties": {
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ConsoleOverview": {
+        "properties": {
+          "attention": {
+            "items": {
+              "$ref": "#/components/schemas/BusinessRow"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "collected_last_month_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "collected_this_month_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "eft_configured": {
+            "type": "boolean"
+          },
+          "mrr_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanCount"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "recent_businesses": {
+            "items": {
+              "$ref": "#/components/schemas/BusinessRow"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "recent_payments": {
+            "items": {
+              "$ref": "#/components/schemas/ConsolePayment"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "attention",
+          "collected_last_month_cents",
+          "collected_this_month_cents",
+          "counts",
+          "eft_configured",
+          "mrr_cents",
+          "plans",
+          "recent_businesses",
+          "recent_payments"
+        ],
+        "type": "object"
+      },
+      "ConsolePayment": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "business_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "business_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "months": {
+            "type": "integer"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paid_on": {
+            "type": "string"
+          },
+          "payment_reference": {
+            "type": "string"
+          },
+          "period_end": {
+            "type": "string"
+          },
+          "period_start": {
+            "type": "string"
+          },
+          "recorded_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "amount_cents",
+          "business_id",
+          "business_name",
+          "created_at",
+          "id",
+          "method",
+          "months",
+          "note",
+          "paid_on",
+          "payment_reference",
+          "period_end",
+          "period_start",
+          "recorded_by",
+          "reference"
+        ],
+        "type": "object"
+      },
       "Contact": {
         "properties": {
           "customer_id": {
@@ -3942,6 +4731,49 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "Counts": {
+        "properties": {
+          "active": {
+            "type": "integer"
+          },
+          "businesses": {
+            "type": "integer"
+          },
+          "cancelled": {
+            "type": "integer"
+          },
+          "new_businesses_30d": {
+            "type": "integer"
+          },
+          "new_users_30d": {
+            "type": "integer"
+          },
+          "past_due": {
+            "type": "integer"
+          },
+          "suspended": {
+            "type": "integer"
+          },
+          "trialing": {
+            "type": "integer"
+          },
+          "users": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "businesses",
+          "cancelled",
+          "new_businesses_30d",
+          "new_users_30d",
+          "past_due",
+          "suspended",
+          "trialing",
+          "users"
+        ],
         "type": "object"
       },
       "CrmSummary": {
@@ -4788,6 +5620,40 @@
         "required": [
           "customers",
           "leads"
+        ],
+        "type": "object"
+      },
+      "EFT": {
+        "properties": {
+          "account_name": {
+            "type": "string"
+          },
+          "account_number": {
+            "type": "string"
+          },
+          "account_type": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "billing_email": {
+            "type": "string"
+          },
+          "branch_code": {
+            "type": "string"
+          },
+          "swift_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_name",
+          "account_number",
+          "account_type",
+          "bank_name",
+          "billing_email",
+          "branch_code"
         ],
         "type": "object"
       },
@@ -6235,48 +7101,6 @@
           "sku",
           "track_stock",
           "unit"
-        ],
-        "type": "object"
-      },
-      "Invitation": {
-        "properties": {
-          "accepted_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "expires_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "invited_by": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "accepted_at",
-          "created_at",
-          "email",
-          "expires_at",
-          "id",
-          "invited_by",
-          "role"
         ],
         "type": "object"
       },
@@ -7889,81 +8713,70 @@
         ],
         "type": "object"
       },
-      "Member": {
+      "MemberResult": {
         "properties": {
-          "email": {
-            "type": "string"
-          },
-          "full_name": {
-            "type": "string"
-          },
-          "joined_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "last_login_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
+          "business": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BusinessDetail"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
-          "mfa_enabled": {
-            "type": "boolean"
-          },
-          "role": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "user_id": {
-            "format": "uuid",
+          "outcome": {
             "type": "string"
           }
         },
         "required": [
-          "email",
-          "full_name",
-          "joined_at",
-          "last_login_at",
-          "mfa_enabled",
-          "role",
-          "status",
-          "user_id"
+          "business",
+          "outcome"
         ],
         "type": "object"
       },
-      "MemberInput": {
+      "Membership": {
         "properties": {
-          "role": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "user_id": {
+          "business_id": {
             "format": "uuid",
             "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "MemberUpdate": {
-        "properties": {
+          },
+          "name": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "plan_status": {
+            "type": "string"
+          },
           "role": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
           },
           "status": {
+            "type": "string"
+          },
+          "suspended_at": {
+            "format": "date-time",
             "type": [
               "string",
               "null"
             ]
           }
         },
+        "required": [
+          "business_id",
+          "name",
+          "plan",
+          "plan_status",
+          "role",
+          "slug",
+          "status",
+          "suspended_at"
+        ],
         "type": "object"
       },
       "Metric": {
@@ -9261,7 +10074,7 @@
         ],
         "type": "object"
       },
-      "Overview": {
+      "OverviewOverview": {
         "properties": {
           "actions": {
             "items": {
@@ -9475,7 +10288,147 @@
         ],
         "type": "object"
       },
-      "Payment": {
+      "PaymentInput": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "method": {
+            "type": "string"
+          },
+          "months": {
+            "type": "integer"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paid_on": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "PaymentRef": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "payment_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "payment_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_cents",
+          "payment_date",
+          "payment_id",
+          "reference",
+          "status"
+        ],
+        "type": "object"
+      },
+      "PaymentResult": {
+        "properties": {
+          "business": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BusinessDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment": {
+            "$ref": "#/components/schemas/ConsolePayment"
+          }
+        },
+        "required": [
+          "business",
+          "payment"
+        ],
+        "type": "object"
+      },
+      "PaymentsInput": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "bank_account_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customer_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "direction": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "payment_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "supplier_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "PaymentsPayment": {
         "properties": {
           "allocations": {
             "items": {
@@ -9574,93 +10527,6 @@
         ],
         "type": "object"
       },
-      "PaymentRef": {
-        "properties": {
-          "amount_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "payment_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "payment_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "reference": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "status": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "amount_cents",
-          "payment_date",
-          "payment_id",
-          "reference",
-          "status"
-        ],
-        "type": "object"
-      },
-      "PaymentsInput": {
-        "properties": {
-          "allocations": {
-            "items": {
-              "$ref": "#/components/schemas/AllocationInput"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "amount_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "bank_account_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "customer_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "direction": {
-            "type": "string"
-          },
-          "method": {
-            "type": "string"
-          },
-          "payment_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "reference": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "supplier_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
       "PaymentsReverseInput": {
         "properties": {
           "date": {
@@ -9735,6 +10601,81 @@
           "name",
           "outcome",
           "value_cents"
+        ],
+        "type": "object"
+      },
+      "PlanCount": {
+        "properties": {
+          "active": {
+            "type": "integer"
+          },
+          "monthly_fee_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "trialing": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "monthly_fee_cents",
+          "plan",
+          "trialing"
+        ],
+        "type": "object"
+      },
+      "PlanPayment": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "months": {
+            "type": "integer"
+          },
+          "paid_on": {
+            "type": "string"
+          },
+          "period_end": {
+            "type": "string"
+          },
+          "period_start": {
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "amount_cents",
+          "created_at",
+          "id",
+          "method",
+          "months",
+          "paid_on",
+          "period_end",
+          "period_start",
+          "reference"
         ],
         "type": "object"
       },
@@ -12592,6 +13533,29 @@
         },
         "type": "object"
       },
+      "SecurityEvent": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "ip",
+          "kind"
+        ],
+        "type": "object"
+      },
       "SessionInfo": {
         "properties": {
           "created_at": {
@@ -13652,16 +14616,51 @@
               "null"
             ]
           },
+          "eft": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EFT"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "monthly_fee_cents": {
             "description": "Amount in cents (ZAR)",
             "format": "int64",
             "type": "integer"
+          },
+          "payment_reference": {
+            "type": "string"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/PlanPayment"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "plan": {
             "type": "string"
           },
           "status": {
             "type": "string"
+          },
+          "suspended_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suspended_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "trial_ends_at": {
             "format": "date-time",
@@ -13673,11 +14672,45 @@
         },
         "required": [
           "current_period_end",
+          "eft",
           "monthly_fee_cents",
+          "payment_reference",
+          "payments",
           "plan",
           "status",
+          "suspended_at",
+          "suspended_reason",
           "trial_ends_at"
         ],
+        "type": "object"
+      },
+      "SubscriptionUpdate": {
+        "properties": {
+          "current_period_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trial_ends_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "Suggestions": {
@@ -14129,6 +15162,14 @@
               "string",
               "null"
             ]
+          }
+        },
+        "type": "object"
+      },
+      "SuspendInput": {
+        "properties": {
+          "reason": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -15278,6 +16319,9 @@
           },
           "mfa_enabled": {
             "type": "boolean"
+          },
+          "platform_admin": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -15286,7 +16330,138 @@
           "full_name",
           "id",
           "last_login_at",
-          "mfa_enabled"
+          "mfa_enabled",
+          "platform_admin"
+        ],
+        "type": "object"
+      },
+      "UserDetail": {
+        "properties": {
+          "businesses": {
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/SecurityEvent"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "last_login_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locked_until": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "memberships": {
+            "items": {
+              "$ref": "#/components/schemas/Membership"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "mfa_enabled": {
+            "type": "boolean"
+          },
+          "platform_admin": {
+            "type": "boolean"
+          },
+          "sessions": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "businesses",
+          "created_at",
+          "email",
+          "events",
+          "full_name",
+          "id",
+          "last_login_at",
+          "locked_until",
+          "memberships",
+          "mfa_enabled",
+          "platform_admin",
+          "sessions"
+        ],
+        "type": "object"
+      },
+      "UserRow": {
+        "properties": {
+          "businesses": {
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "last_login_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "locked_until": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mfa_enabled": {
+            "type": "boolean"
+          },
+          "platform_admin": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "businesses",
+          "created_at",
+          "email",
+          "full_name",
+          "id",
+          "last_login_at",
+          "locked_until",
+          "mfa_enabled",
+          "platform_admin"
         ],
         "type": "object"
       },
@@ -15491,6 +16666,21 @@
         ],
         "type": "object"
       },
+      "WorkMemberInput": {
+        "properties": {
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "WorkProjectInput": {
         "properties": {
           "budget_cost_cents": {
@@ -15596,6 +16786,811 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/admins": {
+      "get": {
+        "operationId": "consoleAdmins",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Admin"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admins",
+        "tags": [
+          "console"
+        ]
+      },
+      "post": {
+        "operationId": "consoleAddAdmin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Admin"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Add admin",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/admins/{userID}": {
+      "delete": {
+        "operationId": "consoleRemoveAdmin",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Remove admin",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/audit": {
+      "get": {
+        "operationId": "consoleAudit",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "business_id",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/AuditRow"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Audit",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/businesses": {
+      "get": {
+        "operationId": "consoleBusinesses",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/BusinessRow"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Businesses",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/businesses/{businessID}": {
+      "get": {
+        "operationId": "consoleBusiness",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Business",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/businesses/{businessID}/members": {
+      "post": {
+        "operationId": "consoleAddMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleMemberInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberResult"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Add member",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/businesses/{businessID}/members/{userID}": {
+      "patch": {
+        "operationId": "consoleUpdateMember",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "userID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleMemberUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update member",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/businesses/{businessID}/payments": {
+      "post": {
+        "operationId": "consoleRecordPayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResult"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Record payment",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/businesses/{businessID}/reactivate": {
+      "post": {
+        "operationId": "consoleReactivate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Reactivate",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/businesses/{businessID}/subscription": {
+      "patch": {
+        "operationId": "consoleUpdateSubscription",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update subscription",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/businesses/{businessID}/suspend": {
+      "post": {
+        "operationId": "consoleSuspend",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Suspend",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/overview": {
+      "get": {
+        "operationId": "consoleOverview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOverview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/payments": {
+      "get": {
+        "operationId": "consolePayments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/ConsolePayment"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Payments",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "operationId": "consoleUsers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/UserRow"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Users",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userID}": {
+      "get": {
+        "operationId": "consoleUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "User",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userID}/reset-mfa": {
+      "post": {
+        "operationId": "consoleResetMFA",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Reset m f a",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userID}/sign-out": {
+      "post": {
+        "operationId": "consoleSignOut",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Sign out",
+        "tags": [
+          "console"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{userID}/unlock": {
+      "post": {
+        "operationId": "consoleUnlock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDetail"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Unlock",
+        "tags": [
+          "console"
+        ]
+      }
+    },
     "/api/v1/auth/forgot-password": {
       "post": {
         "operationId": "identityForgot",
@@ -20415,7 +22410,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/Invitation"
+                        "$ref": "#/components/schemas/BusinessInvitation"
                       },
                       "type": [
                         "array",
@@ -20473,7 +22468,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Invitation"
+                  "$ref": "#/components/schemas/BusinessInvitation"
                 }
               }
             },
@@ -22329,7 +24324,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/Member"
+                        "$ref": "#/components/schemas/BusinessMember"
                       },
                       "type": [
                         "array",
@@ -22426,7 +24421,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MemberUpdate"
+                "$ref": "#/components/schemas/BusinessMemberUpdate"
               }
             }
           },
@@ -22953,7 +24948,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Overview"
+                  "$ref": "#/components/schemas/OverviewOverview"
                 }
               }
             },
@@ -23012,7 +25007,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/Payment"
+                        "$ref": "#/components/schemas/PaymentsPayment"
                       },
                       "type": [
                         "array",
@@ -23070,7 +25065,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Payment"
+                  "$ref": "#/components/schemas/PaymentsPayment"
                 }
               }
             },
@@ -23118,7 +25113,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Payment"
+                  "$ref": "#/components/schemas/PaymentsPayment"
                 }
               }
             },
@@ -23176,7 +25171,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Payment"
+                  "$ref": "#/components/schemas/PaymentsPayment"
                 }
               }
             },
@@ -29102,7 +31097,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MemberInput"
+                "$ref": "#/components/schemas/WorkMemberInput"
               }
             }
           },

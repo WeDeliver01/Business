@@ -2,6 +2,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SuspendedPanel } from "@/components/billing/suspended";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
 import { ErrorNote, Skeleton } from "@/components/ui/feedback";
@@ -46,6 +47,8 @@ export default function BusinessLayout({ children }: { children: React.ReactNode
             <div className="grid gap-4"><Skeleton className="h-9 w-64" /><Skeleton className="h-40" /><Skeleton className="h-72" /></div>
           ) : business.error ? (
             <ErrorNote error={business.error} />
+          ) : business.data.suspended_at ? (
+            <SuspendedPanel name={business.data.trading_name || business.data.legal_name} since={business.data.suspended_at} reason={business.data.suspended_reason} />
           ) : (
             children
           )}

@@ -1,21 +1,29 @@
 "use client";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Gauge, Plus } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorNote, Skeleton } from "@/components/ui/feedback";
 import { $api } from "@/lib/api/client";
+import { useMe } from "@/lib/hooks/business";
 
 export default function BusinessesPage() {
+  return <Suspense><Businesses /></Suspense>;
+}
+
+function Businesses() {
   const router = useRouter();
+  // ?stay=1 is the console's "My businesses" link: show the list rather than jump away from it.
+  const stay = useSearchParams().get("stay") === "1";
   const { data, isPending, error } = $api.useQuery("get", "/api/v1/businesses");
+  const { data: me } = useMe();
   const list = data?.data ?? [];
   useEffect(() => {
-    if (!data) return;
-    if (list.length === 0) router.replace("/businesses/new");
-    else if (list.length === 1) router.replace(`/b/${list[0]!.slug}`);
-  }, [data, list, router]);
+    if (!data || !me || stay) return;
+    if (list.length === 0) router.replace(me.platform_admin ? "/admin" : "/businesses/new");
+    else if (list.length === 1 && !me.platform_admin) router.replace(`/b/${list[0]!.slug}`);
+  }, [data, me, list, router, stay]);
 
   return (
     <main className="mx-auto max-w-xl px-6 py-20">
@@ -34,9 +42,16 @@ export default function BusinessesPage() {
             <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
         ))}
-        <Button asChild variant="secondary" className="mt-2 justify-self-start">
-          <Link href="/businesses/new"><Plus /> Add a business</Link>
-        </Button>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button asChild variant="secondary">
+            <Link href="/businesses/new"><Plus /> Add a business</Link>
+          </Button>
+          {me?.platform_admin && (
+            <Button asChild variant="secondary">
+              <Link href="/admin"><Gauge /> Platform console</Link>
+            </Button>
+          )}
+        </div>
       </div>
     </main>
   );

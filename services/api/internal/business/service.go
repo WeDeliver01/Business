@@ -82,6 +82,10 @@ type Business struct {
 	Permissions           []string  `json:"permissions" db:"-"`
 	Plan                  *string   `json:"plan" db:"plan"`
 	PlanStatus            *string   `json:"plan_status" db:"plan_status"`
+	// A suspended business is closed to its members until the platform reactivates it, usually
+	// for non-payment. Its members still see the business and how to pay.
+	SuspendedAt     *time.Time `json:"suspended_at" db:"suspended_at"`
+	SuspendedReason *string    `json:"suspended_reason" db:"suspended_reason"`
 }
 
 func (b *Business) fill() {
@@ -94,7 +98,7 @@ func (b *Business) fill() {
 const businessSelect = `
 	SELECT b.id, b.slug, b.legal_name, b.trading_name, b.registration_number, b.vat_number, b.vat_registered, b.base_currency,
 	       b.financial_year_end_month, b.industry, b.email, b.phone, b.address, b.settings, b.created_at,
-	       coalesce(m.role, '') AS role, s.plan, s.status AS plan_status
+	       b.suspended_at, b.suspended_reason, coalesce(m.role, '') AS role, s.plan, s.status AS plan_status
 	FROM businesses b
 	LEFT JOIN business_members m ON m.business_id = b.id AND m.user_id = app_user_id()
 	LEFT JOIN subscriptions s ON s.business_id = b.id`
@@ -262,6 +266,13 @@ func (s *Service) Membership(next http.Handler) http.Handler {
 			if status != "active" {
 				return httpx.Forbidden("your access to this business is suspended")
 			}
+			var reason *string
+			if err := tx.QueryRow(r.Context(), `SELECT suspended_reason FROM businesses WHERE id = $1 AND suspended_at IS NOT NULL`, bid).
+				Scan(&reason); err == nil && !openWhileSuspended(r) {
+				return ErrSuspended(reason)
+			} else if err != nil && !database.NotFound(err) {
+				return err
+			}
 			rows, err := tx.Query(r.Context(), `SELECT permission FROM role_permissions WHERE role = $1`, scoped.Role)
 			if err != nil {
 				return err
@@ -284,6 +295,25 @@ func (s *Service) Membership(next http.Handler) http.Handler {
 	})
 }
 
+// openWhileSuspended are the reads a member of a suspended business still needs: the business
+// itself, its subscription with the payment details, and notifications.
+func openWhileSuspended(r *http.Request) bool {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		return false
+	}
+	rest := strings.TrimPrefix(r.URL.Path, "/api/v1/businesses/"+chi.URLParam(r, "businessID"))
+	return rest == "" || rest == "/" || rest == "/subscription" || rest == "/notifications"
+}
+
+// ErrSuspended is what members of a suspended business get for everything else.
+func ErrSuspended(reason *string) error {
+	msg := "this business is suspended"
+	if reason != nil && *reason != "" {
+		msg += ": " + *reason
+	}
+	return httpx.E(http.StatusForbidden, "business_suspended", "%s; pay the outstanding subscription or contact support to restore access", msg)
+}
+
 func (s *Service) resolve(ctx context.Context, p *authz.Principal, ref string) (uuid.UUID, error) {
 	if id, err := uuid.Parse(ref); err == nil {
 		return id, nil
@@ -304,6 +334,14 @@ func (s *Service) resolve(ctx context.Context, p *authz.Principal, ref string) (
 }
 
 // ---- invitations -----------------------------------------------------------------------------
+
+// SendInvite emails an invitation link. The platform console uses it to invite on a business's behalf.
+func (s *Service) SendInvite(ctx context.Context, email, businessName, inviter, token string) error {
+	return s.sendInvite(ctx, email, businessName, inviter, token)
+}
+
+// InviteToken makes an invitation token for a business: the token to email and the secret to hash.
+func InviteToken(businessID uuid.UUID) (token string, secret string) { return inviteToken(businessID) }
 
 func (s *Service) sendInvite(ctx context.Context, email, businessName, inviter, token string) error {
 	return s.mail.Send(ctx, mailer.Message{To: email, Subject: inviter + " invited you to " + businessName + " on Mind your Business",

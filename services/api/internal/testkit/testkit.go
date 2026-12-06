@@ -78,7 +78,9 @@ func New(t *testing.T) *Env {
 	cfg := config.Config{Env: "test", DatabaseURL: appURL, AppSecret: []byte("test-secret-test-secret-test-secret"),
 		EncryptionKey: []byte("0123456789abcdef0123456789abcdef"), PublicURL: "http://localhost:3000",
 		AccessTokenTTL: 15 * 60 * 1e9, RefreshTokenTTL: 24 * 3600 * 1e9, StorageDriver: "local", StorageDir: t.TempDir(),
-		MaxUploadBytes: 5 << 20, AuthRatePerMin: 6000, AuthBurst: 1000, StoreAllowPrivateHosts: true}
+		MaxUploadBytes: 5 << 20, AuthRatePerMin: 6000, AuthBurst: 1000, StoreAllowPrivateHosts: true,
+		EFT: config.EFT{BankName: "Test Bank", AccountName: "Mind your Business", AccountNumber: "62000000001", BranchCode: "250655",
+			AccountType: "Business cheque", BillingEmail: "billing@example.co.za"}}
 	m := &mailer.Log{}
 	h, err := server.New(server.Deps{Config: cfg, DB: db, Mailer: m})
 	if err != nil {

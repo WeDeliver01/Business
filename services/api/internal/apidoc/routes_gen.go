@@ -8,6 +8,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/banking"
 	"github.com/wedeliver01/business-os/services/api/internal/business"
 	"github.com/wedeliver01/business-os/services/api/internal/cashbook"
+	"github.com/wedeliver01/business-os/services/api/internal/console"
 	"github.com/wedeliver01/business-os/services/api/internal/contacts"
 	"github.com/wedeliver01/business-os/services/api/internal/costing"
 	"github.com/wedeliver01/business-os/services/api/internal/crm"
@@ -33,6 +34,25 @@ import (
 )
 
 var generated = []Op{
+	{Method: "GET", Path: "/api/v1/admin/admins", Tag: "console", Handler: "admins", Status: 200, Out: typeOf[httpx.List[console.Admin]]()},
+	{Method: "POST", Path: "/api/v1/admin/admins", Tag: "console", Handler: "addAdmin", Status: 201, In: typeOf[console.AdminInput](), Out: typeOf[httpx.List[console.Admin]]()},
+	{Method: "DELETE", Path: "/api/v1/admin/admins/{userID}", Tag: "console", Handler: "removeAdmin", Status: 204},
+	{Method: "GET", Path: "/api/v1/admin/audit", Tag: "console", Handler: "audit", Status: 200, Query: []Param{{"limit", "int"}, {"business_id", "uuid"}}, Out: typeOf[httpx.List[console.AuditRow]]()},
+	{Method: "GET", Path: "/api/v1/admin/businesses", Tag: "console", Handler: "businesses", Status: 200, Query: []Param{{"q", "string"}, {"status", "string"}, {"limit", "int"}}, Out: typeOf[httpx.List[console.BusinessRow]]()},
+	{Method: "GET", Path: "/api/v1/admin/businesses/{businessID}", Tag: "console", Handler: "business", Status: 200, Out: typeOf[console.BusinessDetail]()},
+	{Method: "POST", Path: "/api/v1/admin/businesses/{businessID}/members", Tag: "console", Handler: "addMember", Status: 201, In: typeOf[console.MemberInput](), Out: typeOf[console.MemberResult]()},
+	{Method: "PATCH", Path: "/api/v1/admin/businesses/{businessID}/members/{userID}", Tag: "console", Handler: "updateMember", Status: 200, In: typeOf[console.MemberUpdate](), Out: typeOf[console.BusinessDetail]()},
+	{Method: "POST", Path: "/api/v1/admin/businesses/{businessID}/payments", Tag: "console", Handler: "recordPayment", Status: 201, In: typeOf[console.PaymentInput](), Out: typeOf[console.PaymentResult]()},
+	{Method: "POST", Path: "/api/v1/admin/businesses/{businessID}/reactivate", Tag: "console", Handler: "reactivate", Status: 200, Out: typeOf[console.BusinessDetail]()},
+	{Method: "PATCH", Path: "/api/v1/admin/businesses/{businessID}/subscription", Tag: "console", Handler: "updateSubscription", Status: 200, In: typeOf[console.SubscriptionUpdate](), Out: typeOf[console.BusinessDetail]()},
+	{Method: "POST", Path: "/api/v1/admin/businesses/{businessID}/suspend", Tag: "console", Handler: "suspend", Status: 200, In: typeOf[console.SuspendInput](), Out: typeOf[console.BusinessDetail]()},
+	{Method: "GET", Path: "/api/v1/admin/overview", Tag: "console", Handler: "overview", Status: 200, Out: typeOf[console.Overview]()},
+	{Method: "GET", Path: "/api/v1/admin/payments", Tag: "console", Handler: "payments", Status: 200, Query: []Param{{"limit", "int"}}, Out: typeOf[httpx.List[console.Payment]]()},
+	{Method: "GET", Path: "/api/v1/admin/users", Tag: "console", Handler: "users", Status: 200, Query: []Param{{"q", "string"}, {"limit", "int"}}, Out: typeOf[httpx.List[console.UserRow]]()},
+	{Method: "GET", Path: "/api/v1/admin/users/{userID}", Tag: "console", Handler: "user", Status: 200, Out: typeOf[console.UserDetail]()},
+	{Method: "POST", Path: "/api/v1/admin/users/{userID}/reset-mfa", Tag: "console", Handler: "resetMFA", Status: 200, Out: typeOf[console.UserDetail]()},
+	{Method: "POST", Path: "/api/v1/admin/users/{userID}/sign-out", Tag: "console", Handler: "signOut", Status: 200, Out: typeOf[console.UserDetail]()},
+	{Method: "POST", Path: "/api/v1/admin/users/{userID}/unlock", Tag: "console", Handler: "unlock", Status: 200, Out: typeOf[console.UserDetail]()},
 	{Method: "POST", Path: "/api/v1/auth/forgot-password", Tag: "identity", Handler: "forgot", Status: 202, Public: true, In: typeOf[struct {
 		Email string `json:"email"`
 	}]()},

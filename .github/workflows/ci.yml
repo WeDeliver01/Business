@@ -116,6 +116,8 @@ jobs:
         working-directory: apps/web
         env:
           E2E_BASE_URL: http://localhost:3000
+          # The platform console test registers an account and makes it a platform admin with this.
+          E2E_GRANT_CMD: docker compose -f ../../compose.yaml exec -T api /api platform-admin grant
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium

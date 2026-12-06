@@ -17,3 +17,4 @@ Each record states one decision, why it was made and what it costs. A superseded
 | [0011](0011-two-workspaces-one-data-layer.md) | Two workspaces (Business, Finance) over one data layer | Accepted |
 | [0012](0012-store-integrations.md) | Online store integrations: pull, push, optional posting | Accepted |
 | [0013](0013-business-slugs.md) | Businesses addressed by slug; the API resolves it among the caller's memberships | Accepted |
+| [0014](0014-platform-console.md) | A platform console for running the service: platform admins, EFT billing, suspension | Accepted |

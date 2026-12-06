@@ -31,6 +31,8 @@ DOMAINS = [
      ["asset_register", "maintenance_records", "assets", "stock_movements", "products", "goods_receipts", "documents", "document_links"]),
     ("Online stores", "Orders and products read from WooCommerce or Shopify, or pushed by a custom store. An order posts to the ledger only when its store records sales in the books.",
      ["stores", "store_orders", "store_order_lines", "store_products", "store_sync_runs", "store_sync_queue", "bank_accounts", "accounts", "customers", "products", "journal_entries"]),
+    ("Platform console", "Who runs the service and what they did. Console transactions see accounts and billing only, never a business's books.",
+     ["platform_admins", "platform_audit", "platform_payments", "businesses", "subscriptions", "users"]),
 ]
 
 def query(url, sql):

@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
+import { EftDetails, PaymentHistory } from "@/components/billing/eft";
 import { SettingsNav } from "@/components/docs/navs";
 import { orNull } from "@/components/forms/form-dialog";
 import { PageHeader } from "@/components/shell/page-header";
@@ -126,14 +127,18 @@ function BusinessSettings({ biz }: { biz: Schemas["Business"] }) {
           {edit && <div className="flex justify-end"><Button type="submit" loading={busy}>Save settings</Button></div>}
         </div>
         <div className="grid content-start gap-6">
-          <Card>
-            <CardHeader><CardTitle>Plan</CardTitle>{s && <Badge tone={s.status === "active" ? "good" : s.status === "trialing" ? "accent" : "warning"}>{s.status}</Badge>}</CardHeader>
-            <CardContent className="grid gap-2 text-sm">
+          <Card id="billing">
+            <CardHeader><CardTitle>Plan and billing</CardTitle>{s && <Badge tone={s.suspended_at ? "critical" : s.status === "active" ? "good" : s.status === "trialing" ? "accent" : "warning"}>{s.suspended_at ? "suspended" : s.status.replace(/_/g, " ")}</Badge>}</CardHeader>
+            <CardContent className="grid gap-4 text-sm">
               {!s ? <Skeleton className="h-16" /> : <>
-                <p className="text-lg font-semibold">{titleCase(s.plan)}</p>
-                <p className="text-muted-foreground">{money(s.monthly_fee_cents)} a month</p>
-                {s.trial_ends_at && <p>Trial ends {date(s.trial_ends_at)}</p>}
-                {s.current_period_end && <p>Renews {date(s.current_period_end)}</p>}
+                <div>
+                  <p className="text-lg font-semibold">{titleCase(s.plan)}</p>
+                  <p className="text-muted-foreground">{money(s.monthly_fee_cents)} a month</p>
+                  {s.status === "trialing" && s.trial_ends_at && <p className="mt-1">Free trial until {date(s.trial_ends_at)}</p>}
+                  {s.status !== "trialing" && s.current_period_end && <p className="mt-1">{s.status === "past_due" ? "Overdue since" : "Paid up to"} {date(s.current_period_end)}</p>}
+                </div>
+                <EftDetails sub={s} />
+                {(s.payments ?? []).length > 0 && <div><p className="mb-1 font-semibold">Payments received</p><PaymentHistory sub={s} /></div>}
               </>}
             </CardContent>
           </Card>

@@ -47,12 +47,14 @@ func NewService(db *database.DB, cfg config.Config, mail mailer.Mailer) (*Servic
 }
 
 type User struct {
-	ID          uuid.UUID  `json:"id" db:"id"`
-	Email       string     `json:"email" db:"email"`
-	FullName    string     `json:"full_name" db:"full_name"`
-	MFAEnabled  bool       `json:"mfa_enabled" db:"mfa_enabled"`
-	LastLoginAt *time.Time `json:"last_login_at" db:"last_login_at"`
-	CreatedAt   time.Time  `json:"created_at" db:"created_at"`
+	ID         uuid.UUID `json:"id" db:"id"`
+	Email      string    `json:"email" db:"email"`
+	FullName   string    `json:"full_name" db:"full_name"`
+	MFAEnabled bool      `json:"mfa_enabled" db:"mfa_enabled"`
+	// PlatformAdmin marks people who run the service; the web app shows them the console.
+	PlatformAdmin bool       `json:"platform_admin" db:"platform_admin"`
+	LastLoginAt   *time.Time `json:"last_login_at" db:"last_login_at"`
+	CreatedAt     time.Time  `json:"created_at" db:"created_at"`
 }
 
 type Tokens struct {
@@ -117,7 +119,7 @@ func (s *Service) Register(ctx context.Context, in RegisterInput, ua string) (*A
 			return err
 		}
 		s.event(ctx, tx, &u.ID, "user.registered", nil)
-		t, err := s.newSession(ctx, tx, u.ID, true, ua)
+		t, err := s.newSession(ctx, tx, u.ID, false, ua)
 		if err != nil {
 			return err
 		}
@@ -188,7 +190,7 @@ func (s *Service) Login(ctx context.Context, in LoginInput, ua string) (*AuthRes
 			res = &AuthResult{MFARequired: true, MFAToken: signToken(s.cfg.AppSecret, claims{Purpose: "mfa", UserID: id, Expires: time.Now().Add(5 * time.Minute)})}
 			return nil
 		}
-		return s.completeLogin(ctx, tx, id, ua, &res)
+		return s.completeLogin(ctx, tx, id, ua, false, &res)
 	})
 	if err != nil {
 		return nil, err
@@ -196,14 +198,15 @@ func (s *Service) Login(ctx context.Context, in LoginInput, ua string) (*AuthRes
 	return res, loginErr
 }
 
-func (s *Service) completeLogin(ctx context.Context, tx pgx.Tx, userID uuid.UUID, ua string, res **AuthResult) error {
+// completeLogin opens the session. secondFactor records that the user typed a TOTP code.
+func (s *Service) completeLogin(ctx context.Context, tx pgx.Tx, userID uuid.UUID, ua string, secondFactor bool, res **AuthResult) error {
 	u, err := database.One[User](tx.Query(ctx, `
 		UPDATE users SET last_login_at = now() WHERE id = $1
 		RETURNING id, email, full_name, mfa_enabled, last_login_at, created_at`, userID))
 	if err != nil {
 		return err
 	}
-	t, err := s.newSession(ctx, tx, userID, true, ua)
+	t, err := s.newSession(ctx, tx, userID, secondFactor, ua)
 	if err != nil {
 		return err
 	}
@@ -238,7 +241,7 @@ func (s *Service) VerifyMFA(ctx context.Context, in MFAVerifyInput, ua string) (
 			verr = httpx.E(http.StatusUnauthorized, "invalid_code", "that code is not valid; check your authenticator app")
 			return nil
 		}
-		return s.completeLogin(ctx, tx, c.UserID, ua, &res)
+		return s.completeLogin(ctx, tx, c.UserID, ua, true, &res)
 	})
 	if err != nil {
 		return nil, err
@@ -260,7 +263,9 @@ func domain(email string) string {
 
 // ---- sessions --------------------------------------------------------------------------------
 
-func (s *Service) newSession(ctx context.Context, tx pgx.Tx, userID uuid.UUID, mfaVerified bool, ua string) (*Tokens, error) {
+// newSession opens a session. Every session is complete (mfa_verified); secondFactor says whether
+// it was opened with the TOTP code, which the platform console requires.
+func (s *Service) newSession(ctx context.Context, tx pgx.Tx, userID uuid.UUID, secondFactor bool, ua string) (*Tokens, error) {
 	refresh := crypto.Token(32)
 	exp := time.Now().Add(s.cfg.RefreshTokenTTL)
 	var sid uuid.UUID
@@ -268,9 +273,9 @@ func (s *Service) newSession(ctx context.Context, tx pgx.Tx, userID uuid.UUID, m
 		ua = ua[:300]
 	}
 	err := tx.QueryRow(ctx, `
-		INSERT INTO sessions (user_id, refresh_token_hash, mfa_verified, ip, user_agent, expires_at)
-		VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-		userID, crypto.Hash(refresh), mfaVerified, httpx.ClientIP(ctx), ua, exp).Scan(&sid)
+		INSERT INTO sessions (user_id, refresh_token_hash, mfa_verified, second_factor, ip, user_agent, expires_at)
+		VALUES ($1,$2,true,$3,$4,$5,$6) RETURNING id`,
+		userID, crypto.Hash(refresh), secondFactor, httpx.ClientIP(ctx), ua, exp).Scan(&sid)
 	if err != nil {
 		return nil, err
 	}
@@ -357,10 +362,13 @@ func (s *Service) Authenticate(ctx context.Context, token string) (*authz.Princi
 	}
 	var email string
 	var lastSeen time.Time
+	var second, admin bool
 	err := s.db.Pool.QueryRow(ctx, `
-		SELECT u.email, s.last_seen_at FROM sessions s JOIN users u ON u.id = s.user_id
+		SELECT u.email, s.last_seen_at, u.mfa_enabled AND s.second_factor,
+		       EXISTS (SELECT 1 FROM platform_admins a WHERE a.user_id = u.id)
+		FROM sessions s JOIN users u ON u.id = s.user_id
 		WHERE s.id = $1 AND s.user_id = $2 AND s.revoked_at IS NULL AND s.expires_at > now() AND s.mfa_verified`,
-		c.SessionID, c.UserID).Scan(&email, &lastSeen)
+		c.SessionID, c.UserID).Scan(&email, &lastSeen, &second, &admin)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, httpx.Unauthorized
@@ -370,7 +378,7 @@ func (s *Service) Authenticate(ctx context.Context, token string) (*authz.Princi
 	if time.Since(lastSeen) > 5*time.Minute {
 		_, _ = s.db.Pool.Exec(ctx, `UPDATE sessions SET last_seen_at = now() WHERE id = $1`, c.SessionID)
 	}
-	return &authz.Principal{UserID: c.UserID, SessionID: c.SessionID, Email: email}, nil
+	return &authz.Principal{UserID: c.UserID, SessionID: c.SessionID, Email: email, SecondFactor: second, PlatformAdmin: admin}, nil
 }
 
 // ---- password recovery -----------------------------------------------------------------------
@@ -449,7 +457,8 @@ func (s *Service) ResetPassword(ctx context.Context, in ResetInput) error {
 // ---- profile, MFA, sessions ------------------------------------------------------------------
 
 func (s *Service) Me(ctx context.Context, uid uuid.UUID) (*User, error) {
-	u, err := database.One[User](s.db.Pool.Query(ctx, `SELECT id, email, full_name, mfa_enabled, last_login_at, created_at FROM users WHERE id = $1`, uid))
+	u, err := database.One[User](s.db.Pool.Query(ctx, `SELECT id, email, full_name, mfa_enabled, last_login_at, created_at,
+		EXISTS (SELECT 1 FROM platform_admins a WHERE a.user_id = users.id) AS platform_admin FROM users WHERE id = $1`, uid))
 	if err != nil {
 		return nil, err
 	}
@@ -498,8 +507,11 @@ func (s *Service) EnableMFA(ctx context.Context, p *authz.Principal, code string
 		if _, err := tx.Exec(ctx, `UPDATE users SET mfa_enabled = true WHERE id = $1`, p.UserID); err != nil {
 			return err
 		}
-		// Other sessions were not verified with the second factor.
+		// Other sessions were not verified with the second factor. This one has just proved it.
 		if _, err := tx.Exec(ctx, `UPDATE sessions SET revoked_at = now(), revoked_reason = 'mfa_enabled' WHERE user_id = $1 AND id <> $2 AND revoked_at IS NULL`, p.UserID, p.SessionID); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE sessions SET second_factor = true WHERE id = $1`, p.SessionID); err != nil {
 			return err
 		}
 		s.event(ctx, tx, &p.UserID, "mfa.enabled", nil)

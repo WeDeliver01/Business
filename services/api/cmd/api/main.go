@@ -3,11 +3,14 @@
 //	api            serve (runs pending migrations first unless MIGRATE_ON_START=false)
 //	api migrate    run migrations and exit
 //	api healthcheck  exit 0 when the local server answers /readyz (for container health checks)
+//	api platform-admin grant|revoke <email>   give or take platform console access
+//	api platform-admin list                   list platform admins
 package main
 
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -15,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/wedeliver01/business-os/services/api/internal/console"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/config"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/database"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/mailer"
@@ -48,7 +52,7 @@ func run() error {
 	if len(os.Args) > 1 {
 		cmd = os.Args[1]
 	}
-	if cmd == "migrate" || os.Getenv("MIGRATE_ON_START") != "false" {
+	if cmd == "migrate" || (cmd == "serve" && os.Getenv("MIGRATE_ON_START") != "false") {
 		if err := database.Migrate(ctx, cfg.MigrateURL, migrations.FS); err != nil {
 			return err
 		}
@@ -62,6 +66,9 @@ func run() error {
 		return err
 	}
 	defer db.Close()
+	if cmd == "platform-admin" {
+		return platformAdmin(ctx, db, os.Args[2:])
+	}
 	var mail mailer.Mailer = &mailer.Log{}
 	if cfg.SMTPHost != "" {
 		mail = &mailer.SMTP{Host: cfg.SMTPHost, Port: cfg.SMTPPort, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, From: cfg.MailFrom}
@@ -86,6 +93,46 @@ func run() error {
 		return err
 	}
 	return nil
+}
+
+// platformAdmin grants, revokes or lists platform console access. The account must exist: the
+// person registers in the web app first. Console use also needs two-factor authentication.
+func platformAdmin(ctx context.Context, db *database.DB, args []string) error {
+	usage := errors.New("usage: api platform-admin grant <email> | revoke <email> | list")
+	if len(args) == 0 {
+		return usage
+	}
+	switch {
+	case args[0] == "list" && len(args) == 1:
+		admins, err := console.Admins(ctx, db)
+		if err != nil {
+			return err
+		}
+		if len(admins) == 0 {
+			fmt.Println("no platform admins yet")
+		}
+		for _, a := range admins {
+			mfa := "two-factor off"
+			if a.MFAEnabled {
+				mfa = "two-factor on"
+			}
+			fmt.Printf("%s\t%s\t%s\tsince %s\n", a.Email, a.FullName, mfa, a.CreatedAt.Format("2006-01-02"))
+		}
+		return nil
+	case args[0] == "grant" && len(args) == 2:
+		if err := console.Grant(ctx, db, args[1]); err != nil {
+			return err
+		}
+		fmt.Printf("%s is a platform admin. They sign in at /admin; the console asks them to turn on two-factor authentication first.\n", args[1])
+		return nil
+	case args[0] == "revoke" && len(args) == 2:
+		if err := console.Revoke(ctx, db, args[1]); err != nil {
+			return err
+		}
+		fmt.Printf("%s is no longer a platform admin.\n", args[1])
+		return nil
+	}
+	return usage
 }
 
 // healthcheck lets a distroless image, which has no shell or curl, report readiness.

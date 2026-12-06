@@ -28,7 +28,7 @@ export function ErrorNote({ error, className }: { error: unknown; className?: st
     <div role="alert" className={cn("flex gap-3 rounded-lg border border-critical-wash bg-critical-wash/50 px-4 py-3 text-sm", className)}>
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-critical" aria-hidden />
       <div>
-        <p className="font-semibold text-critical">{forbidden ? "Not available to your role" : "Something went wrong"}</p>
+        <p className="font-semibold text-critical">{e?.code === "business_suspended" ? "Business suspended" : forbidden ? "Not available to your role" : "Something went wrong"}</p>
         <p className="text-on-error-container">{e?.message ?? (error instanceof Error ? error.message : "Please try again.")}</p>
         {e?.fields && Object.keys(e.fields).length > 0 && (
           <ul className="mt-1 list-disc pl-4 text-on-error-container">

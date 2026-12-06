@@ -130,11 +130,13 @@ def main():
         for m in re.finditer(r'^func \(h \*Handler\) (\w+)\(([^)]*)\)[^{]*\{\n(.*?)^\}', src, re.M | re.S):
             funcs[m.group(1)] = m.group(3)
         helpers = {m.group(1): m.group(2) for m in re.finditer(r'^func (\w+)\(r \*http\.Request[^)]*\)[^{]*\{\n(.*?)^\}', src, re.M | re.S)}
-        for kind in ("PublicRoutes", "UserRoutes", "Routes"):
+        for kind in ("PublicRoutes", "UserRoutes", "Routes", "AdminRoutes"):
             body = funcs.get(kind)
             if body is None:
                 continue
-            if pkg == "identity" or (pkg == "business" and kind == "UserRoutes") or kind == "PublicRoutes":
+            if kind == "AdminRoutes":
+                prefix = "/api/v1/admin"
+            elif pkg == "identity" or (pkg == "business" and kind == "UserRoutes") or kind == "PublicRoutes":
                 prefix = "/api/v1"
             else:
                 prefix = B
