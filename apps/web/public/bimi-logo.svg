@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg version="1.2" baseProfile="tiny-ps" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Mind your Business</title>
+  <rect width="32" height="32" fill="#030813"/>
+  <g transform="translate(3.6 3.6) scale(0.775)">
+    <path d="M7 23V14M7 17.5Q7 13 10.5 13Q14 13 14 17.5V23M14 17.5Q14 13 17.5 13Q21 13 21 17.5V23" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="25.5" cy="22" r="2.6" fill="#f5dfc4"/>
+  </g>
+</svg>
