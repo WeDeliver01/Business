@@ -40,6 +40,7 @@ This compares the Cycle 1 specification (Business management layer and workspace
 | Documents | Central library, links to many records, categories | Built. Versions and folders are not | `TestDocumentLinkedToManyRecords` |
 | Activity | Notifications page, recent activity feed, record timelines | Built | `TestBusinessEndpointsSmoke` |
 | Insights | Operational performance page (sales, delivery, people, upkeep) | Built. Financial performance stays in Finance reports | None (reads the same lists the overview tests cover) |
+| Finance (added) | Manual money entry: accounts including savings and investments, income with sources, transfers, balance updates | Built, Money page at `/finance/money` | `TestManualMoneyEntry`, `money.spec.ts` |
 
 ## Acceptance scenarios (specification section 12.1)
 

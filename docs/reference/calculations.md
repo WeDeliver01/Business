@@ -5,7 +5,7 @@ How every figure in Mind your Business is produced. All figures are computed whe
 Conventions used below:
 
 - *Natural balance*: debit minus credit for assets and expenses; credit minus debit for liabilities, equity and revenue.
-- *Bank accounts*: ledger accounts with subtype `bank`. Transfers between two bank accounts net to zero in every cash figure.
+- *Bank accounts*: ledger accounts with subtype `bank` (current, savings and cash on hand). Transfers between two bank accounts net to zero in every cash figure. Investment accounts are assets with subtype `current_asset` and cash-flow category `investing`, so they are never cash in bank; money moved into one is an investing outflow.
 - *Financial year*: starts the month after the business's year-end month (February by default, so 1 March).
 
 ## Ledger rules
@@ -110,6 +110,33 @@ Break-even revenue       = fixed costs / contribution margin      (not reachable
 Monthly figures          = period figure x 30.4375 / days in period
 Margin of safety         = (revenue - break-even revenue) / revenue
 ```
+
+## Money page
+
+`internal/cashbook`. The page where balances, income and movements are entered by hand, for a business with no statements to import.
+
+| Figure | Definition |
+|---|---|
+| Account balance | Natural balance of the account's ledger account to today. Credit cards are shown as the amount owed (credit − debit) |
+| Available cash | Sum of current and cash-on-hand accounts |
+| Savings | Sum of savings accounts. Savings are also part of cash in bank on the dashboard |
+| Investments | Sum of investment accounts. Not part of cash in bank, runway or the cash flow statement's cash line |
+| Owed on cards | Sum of credit card balances owed |
+| Net position | Available cash + savings + investments − owed on cards |
+| Received this month / financial year | Posted income transactions plus customer payments received, by the date the money came in, VAT included |
+| Earned this month / financial year | Natural balance of revenue and other income accounts for the period, VAT excluded. Includes interest and investment gains recorded by balance updates |
+| Income by source | Earned, per revenue or other income account. An income source is a revenue account (4100 to 4499) or, for other income, 4700 to 4999 |
+
+**Entries.** Recording income posts a normal income transaction (bank debit, income source credit, VAT output where the amount includes VAT). Moving money debits the receiving account and credits the paying one, source `transfer`. A balance update posts only the difference between the entered balance and the books on that date, source `balance_update`, against:
+
+| Reason | Counter account | Allowed on |
+|---|---|---|
+| Interest earned | Interest received (46xx), created if missing | Current, savings and cash; increases only |
+| Growth or loss in value | Investment gains and losses (465x to 469x), created if missing | Investments |
+| Fees charged | Bank charges | All; must lower the balance (raise it for cards) |
+| Correcting the balance | Opening balance equity | All |
+
+An update that matches the books is refused, so no empty entry is posted.
 
 ## Bank reconciliation
 

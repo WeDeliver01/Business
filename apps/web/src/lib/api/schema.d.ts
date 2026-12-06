@@ -1844,6 +1844,86 @@ export interface paths {
         patch: operations["workUpdateMilestone"];
         trace?: never;
     };
+    "/api/v1/businesses/{businessID}/money": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Summary
+         * @description Requires permission: banking.view.
+         */
+        get: operations["cashbookSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/money/balance-updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Balance update
+         * @description Requires permission: banking.manage.
+         */
+        post: operations["cashbookBalanceUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/money/income-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add income source
+         * @description Requires permission: transactions.manage.
+         */
+        post: operations["cashbookAddIncomeSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/money/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transfer
+         * @description Requires permission: banking.manage.
+         */
+        post: operations["cashbookTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{businessID}/notifications": {
         parameters: {
             query?: never;
@@ -4382,6 +4462,42 @@ export interface components {
              */
             total_liabilities_cents: number;
         };
+        BalanceUpdate: {
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            amount_cents: number;
+            counter_account_name: string;
+            description: string;
+            /** Format: int64 */
+            entry_number: number;
+            /** Format: uuid */
+            journal_entry_id: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            new_balance_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            previous_balance_cents: number;
+        };
+        BalanceUpdateInput: {
+            /** Format: uuid */
+            account_id?: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            balance_cents?: number;
+            /** Format: date */
+            date?: string;
+            note?: string | null;
+            reason?: string;
+        };
         BankingAccount: {
             account_number_last4: string | null;
             account_type: string;
@@ -4783,6 +4899,78 @@ export interface components {
             reconciles: boolean;
             /** Format: date */
             to: string;
+        };
+        CashbookReceipt: {
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            amount_cents: number;
+            bank_account_name: string;
+            /** Format: date */
+            date: string;
+            description: string;
+            from: string | null;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            source: string | null;
+        };
+        CashbookSummary: {
+            accounts: components["schemas"]["MoneyAccount"][] | null;
+            /** Format: date */
+            as_of: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            available_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            cards_owed_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            earned_month_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            earned_year_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            investments_cents: number;
+            /** Format: date */
+            month_from: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            net_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            received_month_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            received_year_cents: number;
+            recent_receipts: components["schemas"]["CashbookReceipt"][] | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            savings_cents: number;
+            sources: components["schemas"]["IncomeSource"][] | null;
+            /** Format: date */
+            year_from: string;
         };
         Category: {
             key: string;
@@ -5640,6 +5828,27 @@ export interface components {
             data: components["schemas"]["Approval"][] | null;
             note: string;
         };
+        IncomeSource: {
+            /** Format: uuid */
+            account_id: string;
+            code: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            month_cents: number;
+            name: string;
+            subtype: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            year_cents: number;
+        };
+        IncomeSourceInput: {
+            name?: string;
+            other?: boolean;
+        };
         Interaction: {
             body: string | null;
             /** Format: date-time */
@@ -6277,6 +6486,22 @@ export interface components {
             name?: string | null;
             position?: number | null;
         };
+        MoneyAccount: {
+            account_type: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            balance_cents: number;
+            bank_name: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            last_entry_date: string | null;
+            /** Format: uuid */
+            ledger_account_id: string;
+            name: string;
+        };
         MonthPoint: {
             /**
              * Format: int64
@@ -6725,6 +6950,35 @@ export interface components {
              * @description Amount in cents (ZAR)
              */
             value_cents: number;
+        };
+        Posted: {
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            amount_cents: number;
+            description: string;
+            /** Format: int64 */
+            entry_number: number;
+            /** Format: uuid */
+            journal_entry_id: string;
+        };
+        ProcurementReceipt: {
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            notes: string | null;
+            number: string;
+            /** Format: uuid */
+            purchase_order_id: string;
+            purchase_order_number: string;
+            /** @description Decimal quantity, up to 4 places */
+            quantity_rejected: string;
+            received_by_name: string;
+            /** Format: date */
+            received_date: string;
+            supplier_name: string;
         };
         ProcurementRequest: {
             /** Format: uuid */
@@ -7217,23 +7471,6 @@ export interface components {
         };
         ReasonInput: {
             reason?: string;
-        };
-        Receipt: {
-            /** Format: date-time */
-            created_at: string;
-            /** Format: uuid */
-            id: string;
-            notes: string | null;
-            number: string;
-            /** Format: uuid */
-            purchase_order_id: string;
-            purchase_order_number: string;
-            /** @description Decimal quantity, up to 4 places */
-            quantity_rejected: string;
-            received_by_name: string;
-            /** Format: date */
-            received_date: string;
-            supplier_name: string;
         };
         ReceiptInput: {
             lines?: components["schemas"]["ReceiptLineInput"][] | null;
@@ -8113,6 +8350,20 @@ export interface components {
             total_cents?: number;
             /** Format: date */
             txn_date?: string;
+        };
+        TransferInput: {
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            amount_cents?: number;
+            /** Format: date */
+            date?: string;
+            description?: string | null;
+            /** Format: uuid */
+            from_account_id?: string;
+            /** Format: uuid */
+            to_account_id?: string;
         };
         TrialBalance: {
             /** Format: date */
@@ -10548,7 +10799,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Receipt"][] | null;
+                        data: components["schemas"]["ProcurementReceipt"][] | null;
                     };
                 };
             };
@@ -11579,6 +11830,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Milestone"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cashbookSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashbookSummary"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cashbookBalanceUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BalanceUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceUpdate"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cashbookAddIncomeSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncomeSourceInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeSource"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cashbookTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Posted"];
                 };
             };
             default: components["responses"]["Error"];

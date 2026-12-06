@@ -13,6 +13,9 @@ export function sourceHref(businessId: string, type: string, id?: string | null)
       return `${b}/finance/expenses/spend`;
     case "purchase_order":
       return `${b}/procurement/orders/${id}`;
+    case "transfer":
+    case "balance_update":
+      return `${b}/finance/money`;
     case "recurring":
       return `${b}/finance/costing/commitments`;
     default:

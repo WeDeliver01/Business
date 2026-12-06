@@ -1595,6 +1595,76 @@
         ],
         "type": "object"
       },
+      "BalanceUpdate": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "counter_account_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "entry_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "journal_entry_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "new_balance_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "previous_balance_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amount_cents",
+          "counter_account_name",
+          "description",
+          "entry_number",
+          "journal_entry_id",
+          "new_balance_cents",
+          "previous_balance_cents"
+        ],
+        "type": "object"
+      },
+      "BalanceUpdateInput": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "balance_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "BankingAccount": {
         "properties": {
           "account_number_last4": {
@@ -2697,6 +2767,161 @@
           "operating",
           "reconciles",
           "to"
+        ],
+        "type": "object"
+      },
+      "CashbookReceipt": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "bank_account_name": {
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "amount_cents",
+          "bank_account_name",
+          "date",
+          "description",
+          "from",
+          "id",
+          "kind",
+          "source"
+        ],
+        "type": "object"
+      },
+      "CashbookSummary": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/MoneyAccount"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "as_of": {
+            "format": "date",
+            "type": "string"
+          },
+          "available_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "cards_owed_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "earned_month_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "earned_year_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "investments_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "month_from": {
+            "format": "date",
+            "type": "string"
+          },
+          "net_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "received_month_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "received_year_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "recent_receipts": {
+            "items": {
+              "$ref": "#/components/schemas/CashbookReceipt"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "savings_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/IncomeSource"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "year_from": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accounts",
+          "as_of",
+          "available_cents",
+          "cards_owed_cents",
+          "earned_month_cents",
+          "earned_year_cents",
+          "investments_cents",
+          "month_from",
+          "net_cents",
+          "received_month_cents",
+          "received_year_cents",
+          "recent_receipts",
+          "savings_cents",
+          "sources",
+          "year_from"
         ],
         "type": "object"
       },
@@ -5461,6 +5686,53 @@
         ],
         "type": "object"
       },
+      "IncomeSource": {
+        "properties": {
+          "account_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "month_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "subtype": {
+            "type": "string"
+          },
+          "year_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "account_id",
+          "code",
+          "month_cents",
+          "name",
+          "subtype",
+          "year_cents"
+        ],
+        "type": "object"
+      },
+      "IncomeSourceInput": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "other": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "Interaction": {
         "properties": {
           "body": {
@@ -7566,6 +7838,52 @@
         },
         "type": "object"
       },
+      "MoneyAccount": {
+        "properties": {
+          "account_type": {
+            "type": "string"
+          },
+          "balance_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "bank_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "last_entry_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ledger_account_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_type",
+          "balance_cents",
+          "bank_name",
+          "id",
+          "last_entry_date",
+          "ledger_account_id",
+          "name"
+        ],
+        "type": "object"
+      },
       "MonthPoint": {
         "properties": {
           "cash_in_cents": {
@@ -8836,6 +9154,89 @@
           "name",
           "outcome",
           "value_cents"
+        ],
+        "type": "object"
+      },
+      "Posted": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "entry_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "journal_entry_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_cents",
+          "description",
+          "entry_number",
+          "journal_entry_id"
+        ],
+        "type": "object"
+      },
+      "ProcurementReceipt": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": "string"
+          },
+          "purchase_order_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "purchase_order_number": {
+            "type": "string"
+          },
+          "quantity_rejected": {
+            "description": "Decimal quantity, up to 4 places",
+            "pattern": "^-?\\d+(\\.\\d{1,4})?$",
+            "type": "string"
+          },
+          "received_by_name": {
+            "type": "string"
+          },
+          "received_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "supplier_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "notes",
+          "number",
+          "purchase_order_id",
+          "purchase_order_number",
+          "quantity_rejected",
+          "received_by_name",
+          "received_date",
+          "supplier_name"
         ],
         "type": "object"
       },
@@ -10258,62 +10659,6 @@
             "type": "string"
           }
         },
-        "type": "object"
-      },
-      "Receipt": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "notes": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "number": {
-            "type": "string"
-          },
-          "purchase_order_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "purchase_order_number": {
-            "type": "string"
-          },
-          "quantity_rejected": {
-            "description": "Decimal quantity, up to 4 places",
-            "pattern": "^-?\\d+(\\.\\d{1,4})?$",
-            "type": "string"
-          },
-          "received_by_name": {
-            "type": "string"
-          },
-          "received_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "supplier_name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "created_at",
-          "id",
-          "notes",
-          "number",
-          "purchase_order_id",
-          "purchase_order_number",
-          "quantity_rejected",
-          "received_by_name",
-          "received_date",
-          "supplier_name"
-        ],
         "type": "object"
       },
       "ReceiptInput": {
@@ -13464,6 +13809,34 @@
           },
           "txn_date": {
             "format": "date",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "TransferInput": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "from_account_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "to_account_id": {
+            "format": "uuid",
             "type": "string"
           }
         },
@@ -18498,7 +18871,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/Receipt"
+                        "$ref": "#/components/schemas/ProcurementReceipt"
                       },
                       "type": [
                         "array",
@@ -20807,6 +21180,192 @@
         ],
         "x-permissions": [
           "dashboard.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/money": {
+      "get": {
+        "description": "Requires permission: banking.view.",
+        "operationId": "cashbookSummary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashbookSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Summary",
+        "tags": [
+          "cashbook"
+        ],
+        "x-permissions": [
+          "banking.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/money/balance-updates": {
+      "post": {
+        "description": "Requires permission: banking.manage.",
+        "operationId": "cashbookBalanceUpdate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BalanceUpdateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceUpdate"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Balance update",
+        "tags": [
+          "cashbook"
+        ],
+        "x-permissions": [
+          "banking.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/money/income-sources": {
+      "post": {
+        "description": "Requires permission: transactions.manage.",
+        "operationId": "cashbookAddIncomeSource",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncomeSourceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncomeSource"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Add income source",
+        "tags": [
+          "cashbook"
+        ],
+        "x-permissions": [
+          "transactions.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/money/transfers": {
+      "post": {
+        "description": "Requires permission: banking.manage.",
+        "operationId": "cashbookTransfer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Posted"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Transfer",
+        "tags": [
+          "cashbook"
+        ],
+        "x-permissions": [
+          "banking.manage"
         ]
       }
     },

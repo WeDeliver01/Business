@@ -1,8 +1,4 @@
-import {
-  Banknote, BarChart3, Boxes, Briefcase, Calculator, CheckSquare, ClipboardCheck, ClipboardList, FileStack, FileText, Gauge,
-  Handshake, History, Inbox, Landmark, LineChart, ListChecks, Receipt, Settings, ShoppingCart, Truck, Users, Workflow,
-  Wrench, type LucideIcon,
-} from "lucide-react";
+import { Banknote, BarChart3, Boxes, Briefcase, Calculator, CheckSquare, ClipboardCheck, ClipboardList, FileStack, FileText, Gauge, Handshake, History, Inbox, Landmark, LineChart, ListChecks, Receipt, Settings, ShoppingCart, Truck, type LucideIcon, Users, Wallet, Workflow, Wrench } from "lucide-react";
 
 export type Workspace = "business" | "finance";
 export type NavItem = { href: string; label: string; icon: LucideIcon; perms: string[]; exact?: boolean };
@@ -50,6 +46,7 @@ export const financeNav: NavGroup[] = [
     { href: "/finance", label: "Finance overview", icon: Gauge, perms: ["dashboard.view"], exact: true },
   ] },
   { label: "Money in and out", items: [
+    { href: "/finance/money", label: "Money and accounts", icon: Wallet, perms: ["banking.view"] },
     { href: "/finance/invoices", label: "Invoices and receipts", icon: FileText, perms: ["sales.view"] },
     { href: "/finance/expenses", label: "Bills and expenses", icon: Receipt, perms: ["purchases.view"] },
     { href: "/finance/banking", label: "Banking and reconciliation", icon: Banknote, perms: ["banking.view"] },

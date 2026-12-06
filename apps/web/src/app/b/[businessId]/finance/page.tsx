@@ -12,6 +12,7 @@ import { $api, type Schemas } from "@/lib/api/client";
 import { drillHref } from "@/lib/drill";
 import { date, money, startOfMonth, today } from "@/lib/format";
 import { useBiz, useBusiness, useCan } from "@/lib/hooks/business";
+import { useBankAccounts } from "@/lib/hooks/lookups";
 import { cn } from "@/lib/utils";
 
 export default function FinanceOverviewPage() {
@@ -32,11 +33,13 @@ export default function FinanceOverviewPage() {
         actions={
           <>
             {can("banking.manage") && <Button asChild variant="secondary"><Link href={`/b/${businessID}/finance/banking?import=1`}><Upload /> Import statement</Link></Button>}
-            {can("sales.manage") && <Button asChild><Link href={`/b/${businessID}/finance/invoices/new`}><Plus /> New invoice</Link></Button>}
+            {can("sales.manage") && <Button asChild variant="secondary"><Link href={`/b/${businessID}/finance/invoices/new`}><Plus /> New invoice</Link></Button>}
+            {can("transactions.manage") && <Button asChild><Link href={`/b/${businessID}/finance/money?new=income`}><Plus /> Record income</Link></Button>}
           </>
         }
       />
       <ErrorNote error={dash.error} className="mb-6" />
+      {can("banking.view") && <StartHere businessId={businessID} />}
       {dash.isPending ? <DashboardSkeleton /> : d && (
         <div className="grid gap-6">
           <div className="grid gap-4 lg:grid-cols-3">
@@ -265,5 +268,29 @@ function DashboardSkeleton() {
       <div className="grid gap-4 lg:grid-cols-3"><Skeleton className="h-52" /><div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-32" />)}</div></div>
       <Skeleton className="h-80" />
     </div>
+  );
+}
+
+/** Shown until the business has an account: where to enter balances and income by hand. */
+function StartHere({ businessId }: { businessId: string }) {
+  const can = useCan();
+  const accounts = useBankAccounts();
+  if (accounts.isPending || (accounts.data?.data ?? []).length > 0) return null;
+  const b = `/b/${businessId}/finance`;
+  return (
+    <Card className="mb-6 border-on-tertiary-fixed-variant/30">
+      <CardContent className="flex flex-wrap items-center justify-between gap-4 pt-6">
+        <div className="max-w-2xl">
+          <p className="font-semibold">Start with where your money is</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Add your bank, savings, investment and cash accounts with today&apos;s balances, then record income as it comes in. Every figure on this page fills from what you enter.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {can("banking.manage") && <Button asChild><Link href={`${b}/money?new=account`}><Plus /> Add an account</Link></Button>}
+          {can("banking.manage") && <Button asChild variant="secondary"><Link href={`${b}/banking?import=1`}><Upload /> Import a statement</Link></Button>}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

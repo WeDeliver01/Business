@@ -7,6 +7,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/assetreg"
 	"github.com/wedeliver01/business-os/services/api/internal/banking"
 	"github.com/wedeliver01/business-os/services/api/internal/business"
+	"github.com/wedeliver01/business-os/services/api/internal/cashbook"
 	"github.com/wedeliver01/business-os/services/api/internal/contacts"
 	"github.com/wedeliver01/business-os/services/api/internal/costing"
 	"github.com/wedeliver01/business-os/services/api/internal/crm"
@@ -167,6 +168,10 @@ var generated = []Op{
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/members/{userID}", Tag: "business", Handler: "updateMember", Status: 200, Permissions: []authz.Permission{authz.MembersManage}, In: typeOf[business.MemberUpdate](), Out: typeOf[map[string]string]()},
 	{Method: "DELETE", Path: "/api/v1/businesses/{businessID}/milestones/{id}", Tag: "work", Handler: "deleteMilestone", Status: 204, Permissions: []authz.Permission{authz.WorkManage}},
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/milestones/{id}", Tag: "work", Handler: "updateMilestone", Status: 200, Permissions: []authz.Permission{authz.DashboardView}, In: typeOf[work.MilestoneInput](), Out: typeOf[work.Milestone]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/money", Tag: "cashbook", Handler: "summary", Status: 200, Permissions: []authz.Permission{authz.BankingView}, Out: typeOf[cashbook.Summary]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/money/balance-updates", Tag: "cashbook", Handler: "balanceUpdate", Status: 201, Permissions: []authz.Permission{authz.BankingManage}, In: typeOf[cashbook.BalanceUpdateInput](), Out: typeOf[cashbook.BalanceUpdate]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/money/income-sources", Tag: "cashbook", Handler: "addIncomeSource", Status: 201, Permissions: []authz.Permission{authz.TransactionsManage}, In: typeOf[cashbook.IncomeSourceInput](), Out: typeOf[cashbook.IncomeSource]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/money/transfers", Tag: "cashbook", Handler: "transfer", Status: 201, Permissions: []authz.Permission{authz.BankingManage}, In: typeOf[cashbook.TransferInput](), Out: typeOf[cashbook.Posted]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/notifications", Tag: "business", Handler: "notifications", Status: 200, Out: typeOf[httpx.List[business.Notification]]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/notifications/feed", Tag: "activity", Handler: "notifications", Status: 200, Query: []Param{{"unread", "string"}, {"limit", "int"}}, Out: typeOf[httpx.List[activity.Notification]]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/notifications/read", Tag: "business", Handler: "readNotifications", Status: 204},

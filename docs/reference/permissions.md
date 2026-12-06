@@ -62,8 +62,8 @@ Routes under `/api/v1/businesses/{businessID}` also require membership of that b
 | `accounts.manage` | `PATCH /accounts/{accountID}`<br>`POST /accounts`<br>`POST /opening-balances`<br>`POST /tax-rates` |
 | `assets.manage` | `PATCH /asset-register/{id}`<br>`POST /asset-register/{id}/maintenance`<br>`POST /asset-register` |
 | `audit.view` | `GET /audit-logs` |
-| `banking.manage` | `PATCH /bank-accounts/{id}`<br>`POST /bank-accounts`<br>`POST /bank-imports` |
-| `banking.view` | `GET /bank-accounts`<br>`GET /bank-imports`<br>`GET /bank-transactions`<br>`GET /reconciliation/status`<br>`GET /transactions` |
+| `banking.manage` | `PATCH /bank-accounts/{id}`<br>`POST /bank-accounts`<br>`POST /bank-imports`<br>`POST /money/balance-updates`<br>`POST /money/transfers` |
+| `banking.view` | `GET /bank-accounts`<br>`GET /bank-imports`<br>`GET /bank-transactions`<br>`GET /money`<br>`GET /reconciliation/status`<br>`GET /transactions` |
 | `business.manage` | `PATCH /pipeline-stages/{id}`<br>`PATCH `<br>`POST /pipeline-stages` |
 | `crm.manage` | `DELETE /customer-contacts/{id}`<br>`PATCH /customer-contacts/{id}`<br>`PATCH /customers/{id}/relationship`<br>`PATCH /customers/{id}`<br>`PATCH /leads/{id}`<br>`POST /customers/{id}/contacts`<br>`POST /customers`<br>`POST /interactions`<br>`POST /leads/{id}/archive`<br>`POST /leads/{id}/convert`<br>`POST /leads/{id}/stage`<br>`POST /leads` |
 | `crm.view` | `GET /crm/customers`<br>`GET /crm/duplicates`<br>`GET /crm/summary`<br>`GET /customers/{id}/contacts`<br>`GET /customers/{id}/relationship`<br>`GET /customers/{id}/timeline`<br>`GET /customers/{id}`<br>`GET /customers`<br>`GET /interactions`<br>`GET /leads/{id}/timeline`<br>`GET /leads/{id}`<br>`GET /leads`<br>`GET /pipeline-stages` |
@@ -98,6 +98,6 @@ Routes under `/api/v1/businesses/{businessID}` also require membership of that b
 | `sales.view` | `GET /invoices/{id}`<br>`GET /invoices` |
 | `team.manage` | `PATCH /employees/{id}`<br>`PATCH /teams/{id}`<br>`POST /employees`<br>`POST /teams` |
 | `team.view` | `GET /employees`<br>`GET /teams` |
-| `transactions.manage` | `POST /transactions/{id}/reverse`<br>`POST /transactions` |
+| `transactions.manage` | `POST /money/income-sources`<br>`POST /transactions/{id}/reverse`<br>`POST /transactions` |
 | `work.manage` | `DELETE /milestones/{id}`<br>`DELETE /work/projects/{id}/members/{userID}`<br>`POST /work/projects/{id}/members`<br>`POST /work/projects` |
 | `workflows.manage` | `PATCH /workflow-templates/{id}`<br>`POST /workflow-templates` |

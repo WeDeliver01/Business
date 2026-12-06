@@ -97,7 +97,7 @@ func (in *AccountInput) Validate() map[string]string {
 	if in.AccountType == "" {
 		in.AccountType = "current"
 	}
-	v.OneOf("account_type", in.AccountType, "current", "savings", "credit_card", "cash")
+	v.OneOf("account_type", in.AccountType, "current", "savings", "credit_card", "cash", "investment")
 	if in.AccountNumberLast4 != nil && *in.AccountNumberLast4 != "" {
 		s := *in.AccountNumberLast4
 		if len(s) > 4 {
@@ -116,21 +116,28 @@ func (in *AccountInput) Validate() map[string]string {
 	return v.Result()
 }
 
-// createAccount adds a bank account with its own ledger account (10xx for banks, 24xx for
-// credit cards) and posts its opening balance against opening balance equity.
+// createAccount adds a bank account with its own ledger account (10xx for bank, savings and cash,
+// 13xx for investments, 24xx for credit cards) and posts its opening balance against opening
+// balance equity.
 func (h *Handler) createAccount(w http.ResponseWriter, r *http.Request) {
 	web.Body(h.db, w, r, 201, func(ctx context.Context, tx pgx.Tx, p *authz.Principal, in AccountInput) (*Account, error) {
-		base, typ, subtype := 1000, "asset", "bank"
-		if in.AccountType == "credit_card" {
+		base, typ, subtype, flow := 1000, "asset", "bank", ""
+		switch in.AccountType {
+		case "credit_card":
 			base, typ, subtype = 2410, "liability", "current_liability"
+		case "investment":
+			// Investments are assets but not cash: they stay out of cash in bank, runway and the
+			// cash flow statement's cash line until the money is moved back to a bank account.
+			// Money moved into one shows as an investing outflow in the cash flow statement.
+			base, typ, subtype, flow = 1300, "asset", "current_asset", "investing"
 		}
 		var code int
 		if err := tx.QueryRow(ctx, `SELECT coalesce(max(code::int), $1 - 1) + 1 FROM accounts WHERE code ~ '^[0-9]+$' AND code::int BETWEEN $1 AND $1 + 49`, base).Scan(&code); err != nil {
 			return nil, err
 		}
 		var ledgerID uuid.UUID
-		if err := tx.QueryRow(ctx, `INSERT INTO accounts (business_id, code, name, type, subtype) VALUES ($1,$2,$3,$4,$5) RETURNING id`,
-			p.BusinessID, fmt.Sprint(code), strings.TrimSpace(in.Name), typ, subtype).Scan(&ledgerID); err != nil {
+		if err := tx.QueryRow(ctx, `INSERT INTO accounts (business_id, code, name, type, subtype, cash_flow_category) VALUES ($1,$2,$3,$4,$5,nullif($6,'')) RETURNING id`,
+			p.BusinessID, fmt.Sprint(code), strings.TrimSpace(in.Name), typ, subtype, flow).Scan(&ledgerID); err != nil {
 			return nil, err
 		}
 		var id uuid.UUID

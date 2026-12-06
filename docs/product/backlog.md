@@ -36,6 +36,8 @@ See the [Cycle 1 gap matrix](cycle1-gap-matrix.md) for what is built.
 | 20 | Recurring checklists | Templates run when started; opening and closing routines should start themselves on a schedule |
 | 21 | Time capture on tasks | Needed before labour cost can reach project profitability |
 | 22 | Stock valuation | Stock is quantities only by decision; valuing it needs a costing method and postings, which is a ledger change |
+| 23 | Recurring income | Income entered by hand on the Money page is one entry at a time; retainers and rent received should repeat on a schedule |
+| 24 | Investment holdings | An investment account holds one value; units, prices and separate dividend income are not tracked |
 
 ## Later
 
