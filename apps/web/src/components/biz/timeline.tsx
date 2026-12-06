@@ -1,5 +1,5 @@
 "use client";
-import { CalendarClock, CheckCircle2, FileText, MessageSquare, Phone, Receipt, Wallet } from "lucide-react";
+import { CalendarClock, CheckCircle2, FileText, MessageSquare, Phone, Receipt, ShoppingBag, Wallet } from "lucide-react";
 import { useState } from "react";
 import type { Schemas } from "@/lib/api/client";
 import { money } from "@/lib/format";
@@ -9,7 +9,7 @@ type Item = Schemas["ActivityItem"];
 
 const icons: Record<string, typeof Phone> = {
   interaction: Phone, call: Phone, meeting: CalendarClock, email: MessageSquare, visit: CalendarClock, message: MessageSquare, note: FileText,
-  comment: MessageSquare, task: CheckCircle2, invoice: Receipt, payment: Wallet,
+  comment: MessageSquare, task: CheckCircle2, invoice: Receipt, payment: Wallet, "store:order": ShoppingBag,
 };
 
 const when = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });

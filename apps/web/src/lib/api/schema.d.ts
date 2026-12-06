@@ -3097,6 +3097,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{businessID}/store-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Order
+         * @description Requires permission: stores.view.
+         */
+        get: operations["storesOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List stores
+         * @description Requires permission: stores.view.
+         */
+        get: operations["storesList"];
+        put?: never;
+        /**
+         * Connect
+         * @description Requires permission: stores.manage.
+         */
+        post: operations["storesConnect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/stores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get store
+         * @description Requires permission: stores.view.
+         */
+        get: operations["storesGet"];
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect
+         * @description Requires permission: stores.manage.
+         */
+        delete: operations["storesDisconnect"];
+        options?: never;
+        head?: never;
+        /**
+         * Update store
+         * @description Requires permission: stores.manage.
+         */
+        patch: operations["storesUpdate"];
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/stores/{id}/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rotate key
+         * @description Requires permission: stores.manage.
+         */
+        post: operations["storesRotateKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/stores/{id}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Orders
+         * @description Requires permission: stores.view.
+         */
+        get: operations["storesOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/stores/{id}/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Products
+         * @description Requires permission: stores.view.
+         */
+        get: operations["storesProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/stores/{id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Runs
+         * @description Requires permission: stores.view.
+         */
+        get: operations["storesRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/stores/{id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync
+         * @description Requires permission: stores.manage.
+         */
+        post: operations["storesSync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/stores/{storeID}/ingest/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ingest orders */
+        post: operations["storesIngestOrders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/stores/{storeID}/ingest/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ingest products */
+        post: operations["storesIngestProducts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{businessID}/subscription": {
         parameters: {
             query?: never;
@@ -5103,6 +5309,68 @@ export interface components {
             quantity: string;
             vat_recoverable: boolean;
         };
+        ConnectInput: {
+            access_token?: string | null;
+            client_id?: string | null;
+            client_secret?: string | null;
+            consumer_key?: string | null;
+            consumer_secret?: string | null;
+            /** Format: uuid */
+            deposit_account_id?: string | null;
+            /** Format: uuid */
+            income_account_id?: string | null;
+            link_customers?: boolean | null;
+            name?: string;
+            platform?: string;
+            post_to_books?: boolean;
+            /** Format: date */
+            sync_from?: string | null;
+            track_stock?: boolean;
+            url?: string | null;
+        };
+        Connected: {
+            /** Format: int64 */
+            awaiting_payment: number;
+            /** Format: date-time */
+            created_at: string;
+            credential_hint: string | null;
+            /** Format: uuid */
+            deposit_account_id: string | null;
+            deposit_account_name: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            income_account_id: string | null;
+            income_account_name: string | null;
+            ingest_key: string | null;
+            ingest_url: string | null;
+            last_error: string | null;
+            /** Format: date-time */
+            last_synced_at: string | null;
+            link_customers: boolean;
+            name: string;
+            /** Format: int64 */
+            orders_month: number;
+            /** Format: int64 */
+            orders_total: number;
+            platform: string;
+            post_to_books: boolean;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            sales_month_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            sales_year_cents: number;
+            status: string;
+            /** Format: date */
+            sync_from: string;
+            track_stock: boolean;
+            url: string | null;
+        };
         Contact: {
             /** Format: uuid */
             customer_id: string;
@@ -5358,6 +5626,17 @@ export interface components {
              * @description Amount in cents (ZAR)
              */
             out_cents: number;
+        };
+        DayPoint: {
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            orders: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            sales_cents: number;
         };
         DecideInput: {
             decision?: string;
@@ -6739,6 +7018,72 @@ export interface components {
              */
             total_cents: number;
         };
+        OrderDetail: {
+            currency: string;
+            customer_email: string | null;
+            /** Format: uuid */
+            customer_id: string | null;
+            customer_name: string | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            discount_cents: number;
+            entries: components["schemas"]["OrderEntry"][] | null;
+            /** Format: uuid */
+            id: string;
+            /** @description Decimal quantity, up to 4 places */
+            item_count: string;
+            lines: components["schemas"]["OrderLineRow"][] | null;
+            number: string;
+            /** Format: date */
+            order_date: string;
+            /** Format: date-time */
+            placed_at: string;
+            platform_status: string;
+            post_note: string | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            refunded_cents: number;
+            /** Format: uuid */
+            sale_entry_id: string | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            shipping_cents: number;
+            state: string;
+            /** Format: uuid */
+            store_id: string;
+            store_name: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            subtotal_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            tax_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            total_cents: number;
+        };
+        OrderEntry: {
+            description: string;
+            /** Format: date */
+            entry_date: string;
+            /** Format: int64 */
+            entry_number: number;
+            /** Format: uuid */
+            id: string;
+            source_type: string;
+        };
         OrderInput: {
             /** Format: uuid */
             cost_centre_id?: string | null;
@@ -6822,6 +7167,58 @@ export interface components {
              * @description Amount in cents (ZAR)
              */
             unit_price_cents?: number | null;
+        };
+        OrderLineRow: {
+            line_no: number;
+            name: string;
+            /** Format: uuid */
+            product_id: string | null;
+            /** @description Decimal quantity, up to 4 places */
+            quantity: string;
+            sku: string | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            total_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            unit_price_cents: number;
+        };
+        OrderRow: {
+            currency: string;
+            customer_email: string | null;
+            /** Format: uuid */
+            customer_id: string | null;
+            customer_name: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description Decimal quantity, up to 4 places */
+            item_count: string;
+            number: string;
+            /** Format: date */
+            order_date: string;
+            /** Format: date-time */
+            placed_at: string;
+            platform_status: string;
+            post_note: string | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            refunded_cents: number;
+            /** Format: uuid */
+            sale_entry_id: string | null;
+            state: string;
+            /** Format: uuid */
+            store_id: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            total_cents: number;
         };
         Overview: {
             actions: components["schemas"]["ActionItem"][] | null;
@@ -7339,6 +7736,73 @@ export interface components {
             role: string;
             /** Format: uuid */
             user_id: string;
+        };
+        PushCustomer: {
+            email?: string;
+            name?: string;
+        };
+        PushItem: {
+            name?: string;
+            /** Format: int64 */
+            quantity?: number;
+            sku?: string;
+            /** Format: int64 */
+            total?: number;
+            /** Format: int64 */
+            unit_price?: number;
+        };
+        PushOrder: {
+            /** Format: date-time */
+            created_at?: string;
+            currency?: string;
+            customer?: components["schemas"]["PushCustomer"] | null;
+            /** Format: int64 */
+            discount?: number;
+            id?: string;
+            items?: components["schemas"]["PushItem"][] | null;
+            number?: string;
+            /** Format: int64 */
+            refunded?: number;
+            /** Format: int64 */
+            shipping?: number;
+            status?: string;
+            /** Format: int64 */
+            subtotal?: number;
+            /** Format: int64 */
+            tax?: number;
+            /** Format: int64 */
+            total?: number;
+            /** Format: date-time */
+            updated_at?: string | null;
+        };
+        PushOrders: {
+            orders?: components["schemas"]["PushOrder"][] | null;
+        };
+        PushProblem: {
+            id: string;
+            index: number;
+            message: string;
+        };
+        PushProduct: {
+            id?: string;
+            name?: string;
+            /** Format: int64 */
+            price?: number | null;
+            sku?: string;
+            status?: string;
+            /** Format: int64 */
+            stock_quantity?: number | null;
+        };
+        PushProducts: {
+            products?: components["schemas"]["PushProduct"][] | null;
+        };
+        PushResult: {
+            changed: number;
+            entries_posted: number;
+            new: number;
+            problems: components["schemas"]["PushProblem"][] | null;
+            received: number;
+            saved: number;
         };
         Quote: {
             /** Format: date-time */
@@ -7945,6 +8409,139 @@ export interface components {
             /** @description Decimal quantity, up to 4 places */
             variance: string;
         };
+        Store: {
+            /** Format: int64 */
+            awaiting_payment: number;
+            /** Format: date-time */
+            created_at: string;
+            credential_hint: string | null;
+            /** Format: uuid */
+            deposit_account_id: string | null;
+            deposit_account_name: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            income_account_id: string | null;
+            income_account_name: string | null;
+            ingest_url: string | null;
+            last_error: string | null;
+            /** Format: date-time */
+            last_synced_at: string | null;
+            link_customers: boolean;
+            name: string;
+            /** Format: int64 */
+            orders_month: number;
+            /** Format: int64 */
+            orders_total: number;
+            platform: string;
+            post_to_books: boolean;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            sales_month_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            sales_year_cents: number;
+            status: string;
+            /** Format: date */
+            sync_from: string;
+            track_stock: boolean;
+            url: string | null;
+        };
+        StoreDetail: {
+            /** Format: int64 */
+            awaiting_payment: number;
+            /** Format: date-time */
+            created_at: string;
+            credential_hint: string | null;
+            daily: components["schemas"]["DayPoint"][] | null;
+            /** Format: uuid */
+            deposit_account_id: string | null;
+            deposit_account_name: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            income_account_id: string | null;
+            income_account_name: string | null;
+            ingest_url: string | null;
+            last_error: string | null;
+            /** Format: date-time */
+            last_synced_at: string | null;
+            link_customers: boolean;
+            /** Format: date */
+            month_from: string;
+            name: string;
+            /** Format: int64 */
+            orders_month: number;
+            /** Format: int64 */
+            orders_total: number;
+            platform: string;
+            post_to_books: boolean;
+            /** Format: int64 */
+            products: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            sales_month_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            sales_year_cents: number;
+            status: string;
+            /** Format: date */
+            sync_from: string;
+            top_products: components["schemas"]["TopProduct"][] | null;
+            track_stock: boolean;
+            url: string | null;
+            /** Format: date */
+            year_from: string;
+        };
+        StoreProduct: {
+            external_id: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @description Decimal quantity, up to 4 places */
+            on_hand: string | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            price_cents: number | null;
+            /** Format: uuid */
+            product_id: string | null;
+            product_name: string | null;
+            sku: string | null;
+            /** @description Decimal quantity, up to 4 places */
+            sold_month: string;
+            status: string | null;
+            /** @description Decimal quantity, up to 4 places */
+            stock_quantity: string | null;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        StoresUpdateInput: {
+            access_token?: string | null;
+            client_id?: string | null;
+            client_secret?: string | null;
+            consumer_key?: string | null;
+            consumer_secret?: string | null;
+            /** Format: uuid */
+            deposit_account_id?: string | null;
+            /** Format: uuid */
+            income_account_id?: string | null;
+            link_customers?: boolean | null;
+            name?: string | null;
+            post_to_books?: boolean | null;
+            status?: string | null;
+            track_stock?: boolean | null;
+            url?: string | null;
+        };
         Subscription: {
             /** Format: date-time */
             current_period_end: string | null;
@@ -8087,6 +8684,22 @@ export interface components {
             unit_price_cents?: number | null;
             /** Format: date */
             valid_until?: string | null;
+        };
+        SyncRun: {
+            entries_posted: number;
+            error: string | null;
+            /** Format: date-time */
+            finished_at: string;
+            /** Format: uuid */
+            id: string;
+            orders_changed: number;
+            orders_new: number;
+            orders_received: number;
+            products_received: number;
+            /** Format: date-time */
+            started_at: string;
+            status: string;
+            trigger: string;
         };
         TBLine: {
             /** Format: uuid */
@@ -8319,6 +8932,17 @@ export interface components {
             /** Format: date-time */
             refresh_expires_at: string;
             refresh_token: string;
+        };
+        TopProduct: {
+            name: string;
+            /** @description Decimal quantity, up to 4 places */
+            quantity: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            sales_cents: number;
+            sku: string | null;
         };
         TransactionInput: {
             /** Format: uuid */
@@ -13737,6 +14361,344 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StocktakeResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Store"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesConnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connected"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesDisconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoresUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Store"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesRotateKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Connected"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesOrders: {
+        parameters: {
+            query?: {
+                state?: string;
+                q?: string;
+                from?: string;
+                to?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                businessID: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderRow"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StoreProduct"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SyncRun"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesSync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncRun"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesIngestOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                storeID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushOrders"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    storesIngestProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                storeID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushProducts"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushResult"];
                 };
             };
             default: components["responses"]["Error"];

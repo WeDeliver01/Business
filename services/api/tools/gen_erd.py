@@ -29,6 +29,8 @@ DOMAINS = [
      ["projects", "project_members", "milestones", "tasks", "task_checklist_items", "comments", "teams", "employees", "leave_requests", "workflow_templates", "workflow_runs", "workflow_run_steps"]),
     ("Assets, stock and shared documents (Business management)", "The asset register optionally links to a fixed asset; stock movements hold quantities, never values. One document can link to many records.",
      ["asset_register", "maintenance_records", "assets", "stock_movements", "products", "goods_receipts", "documents", "document_links"]),
+    ("Online stores", "Orders and products read from WooCommerce or Shopify, or pushed by a custom store. An order posts to the ledger only when its store records sales in the books.",
+     ["stores", "store_orders", "store_order_lines", "store_products", "store_sync_runs", "store_sync_queue", "bank_accounts", "accounts", "customers", "products", "journal_entries"]),
 ]
 
 def query(url, sql):

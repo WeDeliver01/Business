@@ -69,7 +69,7 @@ func run() error {
 	} else if cfg.Production() {
 		slog.Warn("SMTP_HOST is not set: invitations and password resets are logged, not delivered")
 	}
-	h, err := server.New(server.Deps{Config: cfg, DB: db, Mailer: mail})
+	h, err := server.New(server.Deps{Config: cfg, DB: db, Mailer: mail, Jobs: ctx})
 	if err != nil {
 		return err
 	}

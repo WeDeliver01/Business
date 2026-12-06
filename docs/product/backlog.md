@@ -39,6 +39,17 @@ See the [Cycle 1 gap matrix](cycle1-gap-matrix.md) for what is built.
 | 23 | Recurring income | Income entered by hand on the Money page is one entry at a time; retainers and rent received should repeat on a schedule |
 | 24 | Investment holdings | An investment account holds one value; units, prices and separate dividend income are not tracked |
 
+## Online stores
+
+| # | Item | Why |
+|---|---|---|
+| 25 | Webhooks from WooCommerce and Shopify | Stores are read every 15 minutes; webhooks would make orders appear at once and cut the number of reads |
+| 26 | Payout and fee matching | Orders are recorded at what the buyer paid. Shopify Payments, PayFast and Yoco pay out less their fees on a later day; importing payouts would record fees and match deposits on the bank statement |
+| 27 | WooCommerce variations and Shopify orders over 30 lines | Variation products are listed under their parent only, and a Shopify order's lines past the first 30 are not read |
+| 28 | Stock back on refunds and returns | Refunds do not return stock, because a refund does not say whether goods came back; a return record would |
+| 29 | Rand totals for foreign-currency orders | Orders in other currencies are shown but not recorded or counted; needs exchange rates (see Multi-currency) |
+| 30 | Changing a store's start date | The date orders are read from is fixed at connect; moving it back needs a full re-read and care with what is already recorded |
+
 ## Later
 
 | # | Item | Why |

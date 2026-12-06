@@ -27,6 +27,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/readiness"
 	"github.com/wedeliver01/business-os/services/api/internal/reconciliation"
 	"github.com/wedeliver01/business-os/services/api/internal/reports"
+	"github.com/wedeliver01/business-os/services/api/internal/stores"
 	"github.com/wedeliver01/business-os/services/api/internal/work"
 	"github.com/wedeliver01/business-os/services/api/internal/workflows"
 )
@@ -243,6 +244,19 @@ var generated = []Op{
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/stock/{productID}", Tag: "inventory", Handler: "item", Status: 200, Permissions: []authz.Permission{authz.InventoryView}, Out: typeOf[inventory.Item]()},
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/stock/{productID}/settings", Tag: "inventory", Handler: "settings", Status: 200, Permissions: []authz.Permission{authz.InventoryManage}, In: typeOf[inventory.SettingsInput](), Out: typeOf[inventory.Item]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/stocktakes", Tag: "inventory", Handler: "stocktake", Status: 201, Permissions: []authz.Permission{authz.InventoryManage}, In: typeOf[inventory.StocktakeInput](), Out: typeOf[inventory.StocktakeResult]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/store-orders/{id}", Tag: "stores", Handler: "order", Status: 200, Permissions: []authz.Permission{authz.StoresView}, Out: typeOf[stores.OrderDetail]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/stores", Tag: "stores", Handler: "list", Status: 200, Permissions: []authz.Permission{authz.StoresView}, Out: typeOf[httpx.List[stores.Store]]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/stores", Tag: "stores", Handler: "connect", Status: 201, Permissions: []authz.Permission{authz.StoresManage}, In: typeOf[stores.ConnectInput](), Out: typeOf[stores.Connected]()},
+	{Method: "DELETE", Path: "/api/v1/businesses/{businessID}/stores/{id}", Tag: "stores", Handler: "disconnect", Status: 204, Permissions: []authz.Permission{authz.StoresManage}},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/stores/{id}", Tag: "stores", Handler: "get", Status: 200, Permissions: []authz.Permission{authz.StoresView}, Out: typeOf[stores.StoreDetail]()},
+	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/stores/{id}", Tag: "stores", Handler: "update", Status: 200, Permissions: []authz.Permission{authz.StoresManage}, In: typeOf[stores.UpdateInput](), Out: typeOf[stores.Store]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/stores/{id}/key", Tag: "stores", Handler: "rotateKey", Status: 200, Permissions: []authz.Permission{authz.StoresManage}, Out: typeOf[stores.Connected]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/stores/{id}/orders", Tag: "stores", Handler: "orders", Status: 200, Permissions: []authz.Permission{authz.StoresView}, Query: []Param{{"state", "string"}, {"q", "string"}, {"from", "date"}, {"to", "date"}, {"limit", "int"}}, Out: typeOf[httpx.List[stores.OrderRow]]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/stores/{id}/products", Tag: "stores", Handler: "products", Status: 200, Permissions: []authz.Permission{authz.StoresView}, Out: typeOf[httpx.List[stores.StoreProduct]]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/stores/{id}/runs", Tag: "stores", Handler: "runs", Status: 200, Permissions: []authz.Permission{authz.StoresView}, Out: typeOf[httpx.List[stores.SyncRun]]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/stores/{id}/sync", Tag: "stores", Handler: "sync", Status: 200, Permissions: []authz.Permission{authz.StoresManage}, Out: typeOf[stores.SyncRun]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/stores/{storeID}/ingest/orders", Tag: "stores", Handler: "ingestOrders", Status: 200, Public: true, In: typeOf[stores.PushOrders](), Out: typeOf[stores.PushResult]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/stores/{storeID}/ingest/products", Tag: "stores", Handler: "ingestProducts", Status: 200, Public: true, In: typeOf[stores.PushProducts](), Out: typeOf[stores.PushResult]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/subscription", Tag: "business", Handler: "subscription", Status: 200, Out: typeOf[business.Subscription]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/supplier-products", Tag: "procurement", Handler: "listSupplierProducts", Status: 200, Permissions: []authz.Permission{authz.ProcurementView}, Query: []Param{{"supplier_id", "uuid"}, {"product_id", "uuid"}, {"q", "string"}}, Out: typeOf[httpx.List[procurement.SupplierProduct]]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/supplier-products", Tag: "procurement", Handler: "createSupplierProduct", Status: 201, Permissions: []authz.Permission{authz.ProcurementManage}, In: typeOf[procurement.SupplierProductInput](), Out: typeOf[procurement.SupplierProduct]()},

@@ -138,6 +138,40 @@ Margin of safety         = (revenue - break-even revenue) / revenue
 
 An update that matches the books is refused, so no empty entry is posted.
 
+## Online stores
+
+`internal/stores`. Orders read from WooCommerce or Shopify, or pushed by a custom store, normalised into `store_orders`.
+
+| Order state | WooCommerce | Shopify | Custom |
+|---|---|---|---|
+| paid | paid date set, or status processing or completed (also any custom status once paid) | financial status PAID | `paid` |
+| partially refunded | paid and some refunds | PARTIALLY_REFUNDED | `partially_refunded` |
+| refunded | status refunded | REFUNDED | `refunded` |
+| cancelled | cancelled, failed or trash | VOIDED or EXPIRED, or cancelled | `cancelled` |
+| pending | anything else | anything else | `pending` |
+
+| Figure | Definition |
+|---|---|
+| Sales this month / financial year | Sum of total less refunded for paid, partly refunded and refunded orders placed in the period, rand orders only. VAT and shipping included |
+| Orders this month | Orders placed this month that are not cancelled, any currency |
+| Awaiting payment | Orders in the pending state |
+| Sales by day | Sales as above for each of the last 30 days, by the order date in South African time |
+| Best sellers | Order lines of paid and partly refunded rand orders this month, by sales |
+| Sold this month (product) | Quantity on those lines, matched by SKU, or by name when the product has no SKU |
+
+**Entries, when the store records orders in the books.** Only orders on or after the store's start date, in rand.
+
+| Event | Entry | Date |
+|---|---|---|
+| Order paid (or first seen paid or partly refunded) | Debit the deposit account's ledger account with the total; credit the income source with total less VAT; credit VAT output with the VAT. Source `store_sale` | Order date |
+| Refund grows | Credit the bank with the increase; debit income and VAT output in proportion to the sale. Source `store_refund` | The order's last change in the store |
+| Cancelled after it was recorded | Treated as a refund of the whole total | As above |
+| Refunded in full before it was recorded | Nothing; the order is marked not recorded | |
+
+VAT: a VAT-registered business uses the VAT the store charged, at the standard rate code. When the store charged none, the total is taken to include VAT at the standard rate (total × 15 / 115, rounded half away from zero), as for income entered by hand. A business that is not registered posts no VAT, with the NONE rate. Entries carry idempotency keys (`store_sale:<order>`, `store_refund:<order>:<refunded so far>`), so a replayed or overlapping read never posts twice.
+
+Amounts from a store are parsed as exact decimals and rounded to the cent half away from zero; text such as "R 1,234" is refused rather than guessed.
+
 ## Bank reconciliation
 
 `internal/reconciliation`

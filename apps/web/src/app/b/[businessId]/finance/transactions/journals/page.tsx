@@ -13,7 +13,7 @@ import { useBiz } from "@/lib/hooks/business";
 import { useFilters } from "@/lib/hooks/search-params";
 
 const keys = ["source_type", "from", "to", "q"] as const;
-const sources = ["manual", "opening_balance", "invoice", "invoice_void", "bill", "bill_void", "payment", "transaction", "bank", "reversal", "depreciation", "transfer", "balance_update"];
+const sources = ["manual", "opening_balance", "invoice", "invoice_void", "bill", "bill_void", "payment", "transaction", "bank", "reversal", "depreciation", "transfer", "balance_update", "store_sale", "store_refund"];
 
 export default function JournalsPage() {
   const { businessID, path } = useBiz();

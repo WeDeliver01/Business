@@ -1234,7 +1234,13 @@ func (h *Handler) customerTimeline(w http.ResponseWriter, r *http.Request) {
 			UNION ALL
 			  SELECT pm.created_at, 'payment:received', 'Payment received', pm.reference, u.full_name, 'payment', pm.id, pm.amount_cents
 			  FROM payments pm LEFT JOIN users u ON u.id = pm.created_by WHERE $2 AND pm.customer_id = $1 AND pm.status = 'posted'
-			) t ORDER BY at DESC LIMIT 200`, id, p.Can(authz.SalesView)))
+			UNION ALL
+			  SELECT so.placed_at, 'store:order', 'Order ' || so.number || ' on ' || st.name,
+			         CASE so.state WHEN 'paid' THEN 'Paid' WHEN 'pending' THEN 'Awaiting payment' WHEN 'partially_refunded' THEN 'Partly refunded'
+			           WHEN 'refunded' THEN 'Refunded' ELSE 'Cancelled' END || ', ' || trim(to_char(so.item_count, 'FM999990.####')) || ' items',
+			         NULL, 'store_order', so.id, so.total_cents
+			  FROM store_orders so JOIN stores st ON st.id = so.store_id WHERE $3 AND so.customer_id = $1
+			) t ORDER BY at DESC LIMIT 200`, id, p.Can(authz.SalesView), p.Can(authz.StoresView)))
 		return httpx.List[activity.Item]{Data: rows}, err
 	})
 }

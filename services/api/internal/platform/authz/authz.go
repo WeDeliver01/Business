@@ -59,6 +59,8 @@ const (
 	InventoryManage      Permission = "inventory.manage"
 	AssetsView           Permission = "assets.view"
 	AssetsManage         Permission = "assets.manage"
+	StoresView           Permission = "stores.view"
+	StoresManage         Permission = "stores.manage"
 )
 
 // Catalog is every permission with a description, in display order.
@@ -80,6 +82,8 @@ var Catalog = []struct {
 	{InventoryManage, "Products and inventory", "Record stock receipts, issues, adjustments and stocktakes"},
 	{AssetsView, "Assets", "See the asset register and maintenance history"},
 	{AssetsManage, "Assets", "Register assets, assign custodians and log maintenance"},
+	{StoresView, "Online stores", "See connected stores, their orders and products"},
+	{StoresManage, "Online stores", "Connect, sync, configure and disconnect online stores"},
 	{LedgerView, "Finances", "See the chart of accounts, journals and ledger"},
 	{AccountsManage, "Finances", "Create and edit accounts, tax rates and opening balances"},
 	{JournalsPost, "Finances", "Post manual journal entries"},
@@ -125,29 +129,29 @@ func all() []Permission {
 
 var views = []Permission{DashboardView, LedgerView, SalesView, PurchasesView, BankingView, OperationsView,
 	ProcurementView, ForecastsView, ReportsView, DocumentsView, ReadinessView, MembersView,
-	CRMView, WorkView, TeamView, InventoryView, AssetsView}
+	CRMView, WorkView, TeamView, InventoryView, AssetsView, StoresView}
 
 // businessViews are the read permissions of the business management workspace.
-var businessViews = []Permission{DashboardView, CRMView, WorkView, TeamView, InventoryView, AssetsView, DocumentsView, MembersView}
+var businessViews = []Permission{DashboardView, CRMView, WorkView, TeamView, InventoryView, AssetsView, DocumentsView, MembersView, StoresView}
 
 // Defaults are the grants a new business starts with. Owners always hold everything.
 func Defaults() map[string][]Permission {
 	finance := append(slices.Clone(views), AuditView, AccountsManage, JournalsPost, JournalsReverse, PeriodsClose,
 		SalesManage, PurchasesManage, PaymentsManage, TransactionsManage, BankingManage, ReconciliationManage,
-		OperationsManage, ProcurementRequest, ProcurementManage, ProcurementApprove, ForecastsManage, DocumentsManage, ReadinessManage)
+		OperationsManage, ProcurementRequest, ProcurementManage, ProcurementApprove, ForecastsManage, DocumentsManage, ReadinessManage, StoresManage)
 	// The external accountant reviews and corrects the books but does not see people or sales work.
 	accountant := []Permission{DashboardView, LedgerView, SalesView, PurchasesView, BankingView, OperationsView,
-		ProcurementView, ForecastsView, ReportsView, DocumentsView, ReadinessView, MembersView, InventoryView, AssetsView,
+		ProcurementView, ForecastsView, ReportsView, DocumentsView, ReadinessView, MembersView, InventoryView, AssetsView, StoresView,
 		AuditView, AccountsManage, JournalsPost, JournalsReverse, PeriodsClose,
 		SalesManage, PurchasesManage, PaymentsManage, TransactionsManage, BankingManage, ReconciliationManage,
 		ForecastsManage, DocumentsManage, ReadinessManage}
 	// Managers run the operation; finance access is granted per business, not by default.
 	manager := append(slices.Clone(businessViews), CRMManage, WorkManage, TeamManage, LeaveApprove, WorkflowsManage,
-		InventoryManage, AssetsManage, OperationsView, ProcurementView, ProcurementRequest, ProcurementApprove, DocumentsManage)
-	sales := []Permission{DashboardView, CRMView, CRMManage, SalesView, TeamView, DocumentsView, DocumentsManage, MembersView}
+		InventoryManage, AssetsManage, OperationsView, ProcurementView, ProcurementRequest, ProcurementApprove, DocumentsManage, StoresManage)
+	sales := []Permission{DashboardView, CRMView, CRMManage, SalesView, TeamView, DocumentsView, DocumentsManage, MembersView, StoresView}
 	operations := []Permission{DashboardView, WorkView, WorkManage, WorkflowsManage, InventoryView, InventoryManage,
 		AssetsView, AssetsManage, CRMView, TeamView, OperationsView, ProcurementView, ProcurementRequest,
-		DocumentsView, DocumentsManage, MembersView}
+		DocumentsView, DocumentsManage, MembersView, StoresView}
 	return map[string][]Permission{
 		"owner":               all(),
 		"administrator":       all(),

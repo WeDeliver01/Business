@@ -1,4 +1,4 @@
-import { Banknote, BarChart3, Boxes, Briefcase, Calculator, CheckSquare, ClipboardCheck, ClipboardList, FileStack, FileText, Gauge, Handshake, History, Inbox, Landmark, LineChart, ListChecks, Receipt, Settings, ShoppingCart, Truck, type LucideIcon, Users, Wallet, Workflow, Wrench } from "lucide-react";
+import { Banknote, BarChart3, Boxes, Briefcase, Calculator, CheckSquare, ClipboardCheck, ClipboardList, FileStack, FileText, Gauge, Handshake, History, Inbox, Landmark, LineChart, ListChecks, Receipt, Settings, ShoppingBag, ShoppingCart, Truck, type LucideIcon, Users, Wallet, Workflow, Wrench } from "lucide-react";
 
 export type Workspace = "business" | "finance";
 export type NavItem = { href: string; label: string; icon: LucideIcon; perms: string[]; exact?: boolean };
@@ -17,6 +17,7 @@ export const businessNav: NavGroup[] = [
   { label: "Customers", items: [
     { href: "/crm", label: "Pipeline and leads", icon: Handshake, perms: ["crm.view"] },
     { href: "/crm/customers", label: "Customers", icon: Users, perms: ["crm.view", "sales.view"] },
+    { href: "/stores", label: "Online stores", icon: ShoppingBag, perms: ["stores.view"] },
   ] },
   { label: "Work", items: [
     { href: "/work/tasks", label: "Tasks", icon: CheckSquare, perms: ["dashboard.view"] },

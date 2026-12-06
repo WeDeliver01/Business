@@ -39,36 +39,45 @@ type Config struct {
 	SMTPUsername     string
 	SMTPPassword     string
 	MailFrom         string
+	// Online stores. The API fetches store URLs that owners type in, so addresses on private
+	// networks are refused unless this is set (tests and local development only).
+	StoreAllowPrivateHosts bool
+	StoreSyncInterval      time.Duration // how often connected stores are read; 0 turns scheduled syncs off
 }
 
 func (c Config) Production() bool { return c.Env == "production" || c.Env == "staging" }
 
 func Load() (Config, error) {
 	c := Config{
-		Env:              get("APP_ENV", "development"),
-		HTTPAddr:         get("HTTP_ADDR", ":8080"),
-		DatabaseURL:      os.Getenv("DATABASE_URL"),
-		MigrateURL:       os.Getenv("MIGRATE_DATABASE_URL"),
-		PublicURL:        strings.TrimRight(get("PUBLIC_URL", "http://localhost:3000"), "/"),
-		AccessTokenTTL:   dur("ACCESS_TOKEN_TTL", 15*time.Minute),
-		RefreshTokenTTL:  dur("REFRESH_TOKEN_TTL", 30*24*time.Hour),
-		StorageDriver:    get("STORAGE_DRIVER", "local"),
-		StorageDir:       get("STORAGE_DIR", "./var/documents"),
-		S3Endpoint:       os.Getenv("S3_ENDPOINT"),
-		S3Bucket:         os.Getenv("S3_BUCKET"),
-		S3AccessKey:      os.Getenv("S3_ACCESS_KEY"),
-		S3SecretKey:      os.Getenv("S3_SECRET_KEY"),
-		S3UseSSL:         get("S3_USE_SSL", "true") == "true",
-		S3Region:         get("S3_REGION", "af-south-1"),
-		MaxUploadBytes:   int64(num("MAX_UPLOAD_BYTES", 20<<20)),
-		TrustProxyHeader: get("TRUST_PROXY", "false") == "true",
-		AuthRatePerMin:   num("AUTH_RATE_PER_MIN", 20),
-		AuthBurst:        num("AUTH_RATE_BURST", 10),
-		SMTPHost:         os.Getenv("SMTP_HOST"),
-		SMTPPort:         num("SMTP_PORT", 587),
-		SMTPUsername:     os.Getenv("SMTP_USERNAME"),
-		SMTPPassword:     os.Getenv("SMTP_PASSWORD"),
-		MailFrom:         get("MAIL_FROM", "Mind your Business <no-reply@localhost>"),
+		Env:               get("APP_ENV", "development"),
+		HTTPAddr:          get("HTTP_ADDR", ":8080"),
+		DatabaseURL:       os.Getenv("DATABASE_URL"),
+		MigrateURL:        os.Getenv("MIGRATE_DATABASE_URL"),
+		PublicURL:         strings.TrimRight(get("PUBLIC_URL", "http://localhost:3000"), "/"),
+		AccessTokenTTL:    dur("ACCESS_TOKEN_TTL", 15*time.Minute),
+		RefreshTokenTTL:   dur("REFRESH_TOKEN_TTL", 30*24*time.Hour),
+		StorageDriver:     get("STORAGE_DRIVER", "local"),
+		StorageDir:        get("STORAGE_DIR", "./var/documents"),
+		S3Endpoint:        os.Getenv("S3_ENDPOINT"),
+		S3Bucket:          os.Getenv("S3_BUCKET"),
+		S3AccessKey:       os.Getenv("S3_ACCESS_KEY"),
+		S3SecretKey:       os.Getenv("S3_SECRET_KEY"),
+		S3UseSSL:          get("S3_USE_SSL", "true") == "true",
+		S3Region:          get("S3_REGION", "af-south-1"),
+		MaxUploadBytes:    int64(num("MAX_UPLOAD_BYTES", 20<<20)),
+		TrustProxyHeader:  get("TRUST_PROXY", "false") == "true",
+		AuthRatePerMin:    num("AUTH_RATE_PER_MIN", 20),
+		AuthBurst:         num("AUTH_RATE_BURST", 10),
+		SMTPHost:          os.Getenv("SMTP_HOST"),
+		SMTPPort:          num("SMTP_PORT", 587),
+		SMTPUsername:      os.Getenv("SMTP_USERNAME"),
+		SMTPPassword:      os.Getenv("SMTP_PASSWORD"),
+		MailFrom:          get("MAIL_FROM", "Mind your Business <no-reply@localhost>"),
+		StoreSyncInterval: dur("STORE_SYNC_INTERVAL", 15*time.Minute),
+	}
+	c.StoreAllowPrivateHosts = get("STORE_ALLOW_PRIVATE_HOSTS", "false") == "true"
+	if c.StoreAllowPrivateHosts && c.Production() {
+		return c, errors.New("STORE_ALLOW_PRIVATE_HOSTS must not be set in production")
 	}
 	c.CookieSecure = get("COOKIE_SECURE", strconv.FormatBool(c.Production())) == "true"
 	if c.DatabaseURL == "" {

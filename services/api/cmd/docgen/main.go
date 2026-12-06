@@ -55,7 +55,7 @@ func main() {
 
 	w("\n## Endpoints by permission\n\n")
 	w("Routes under `/api/v1/businesses/{businessID}` also require membership of that business. ")
-	w("Public routes need no session; the rest need a signed-in user.\n\n")
+	w("Public routes need no session (the store push routes check the store's push key instead); the rest need a signed-in user.\n\n")
 	by := map[string][]string{}
 	for _, op := range apidoc.Ops() {
 		if !strings.HasPrefix(op.Path, "/api/") {
@@ -72,7 +72,11 @@ func main() {
 			}
 			key = strings.Join(ps, " and ")
 		}
-		by[key] = append(by[key], fmt.Sprintf("`%s %s`", op.Method, strings.TrimPrefix(op.Path, "/api/v1/businesses/{businessID}")))
+		path := op.Path
+		if !op.Public {
+			path = strings.TrimPrefix(path, "/api/v1/businesses/{businessID}")
+		}
+		by[key] = append(by[key], fmt.Sprintf("`%s %s`", op.Method, path))
 	}
 	keys := make([]string, 0, len(by))
 	for k := range by {

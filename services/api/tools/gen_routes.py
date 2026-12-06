@@ -83,9 +83,12 @@ def direct(op, body, src, pkg, known):
             op["inline_in"] = inline_struct(body)
     if "WriteHeader(http.StatusNoContent)" in body:
         op["status"] = 204
-    jm = re.search(r'httpx\.JSON\(w, http\.Status(\w+)', body)
+    jm = re.search(r'httpx\.JSON\(w, http\.Status(\w+)(?:, (\w+)\))?', body)
     if jm:
         op["status"] = {"Accepted": 202, "OK": 200, "Created": 201}[jm.group(1)]
+        vm = jm.group(2) and re.search(r'\b%s := (\w+)\{' % re.escape(jm.group(2)), body)
+        if vm:
+            op["outT"] = qualify(vm.group(1), pkg, known)
     fm = re.search(r'h\.finish\(w, r, [^,]+, (?:err|nil), http\.Status(\w+)\)', body)
     if fm:
         op["status"] = {"OK": 200, "Created": 201}[fm.group(1)]
@@ -131,7 +134,7 @@ def main():
             body = funcs.get(kind)
             if body is None:
                 continue
-            if pkg == "identity" or (pkg == "business" and kind == "UserRoutes"):
+            if pkg == "identity" or (pkg == "business" and kind == "UserRoutes") or kind == "PublicRoutes":
                 prefix = "/api/v1"
             else:
                 prefix = B

@@ -31,6 +31,7 @@ const statusTone: Record<string, VariantProps<typeof badgeVariants>["tone"]> = {
   onboarding: "accent", offboarding: "warning", former: "neutral", pending: "warning", skipped: "neutral",
   in_maintenance: "warning", retired: "neutral", disposed: "neutral", written_off: "neutral", won: "good", lost: "neutral",
   on_track: "good", at_risk: "warning", off_track: "critical", not_started: "neutral",
+  refunded: "neutral", partially_refunded: "warning", paused: "warning", disconnected: "neutral", failed: "critical", ok: "good",
   urgent: "critical", high: "warning", normal: "neutral", low: "neutral",
 };
 

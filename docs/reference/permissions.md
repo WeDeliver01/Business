@@ -19,6 +19,8 @@ Every business starts with these grants. An owner or administrator can change an
 | Products and inventory | `inventory.manage` | Record stock receipts, issues, adjustments and stocktakes | ✓ | ✓ | ✓ |  |  |  | ✓ | ✓ |  |  |
 | Assets | `assets.view` | See the asset register and maintenance history | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ |  | ✓ |
 | Assets | `assets.manage` | Register assets, assign custodians and log maintenance | ✓ | ✓ | ✓ |  |  |  | ✓ |  |  |  |
+| Online stores | `stores.view` | See connected stores, their orders and products | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |  |  | ✓ |
+| Online stores | `stores.manage` | Connect, sync, configure and disconnect online stores | ✓ | ✓ | ✓ | ✓ |  |  |  |  |  |  |
 | Finances | `ledger.view` | See the chart of accounts, journals and ledger | ✓ | ✓ |  | ✓ | ✓ |  |  |  |  | ✓ |
 | Finances | `accounts.manage` | Create and edit accounts, tax rates and opening balances | ✓ | ✓ |  | ✓ | ✓ |  |  |  |  |  |
 | Finances | `journals.post` | Post manual journal entries | ✓ | ✓ |  | ✓ | ✓ |  |  |  |  |  |
@@ -53,11 +55,11 @@ Every business starts with these grants. An owner or administrator can change an
 
 ## Endpoints by permission
 
-Routes under `/api/v1/businesses/{businessID}` also require membership of that business. Public routes need no session; the rest need a signed-in user.
+Routes under `/api/v1/businesses/{businessID}` also require membership of that business. Public routes need no session (the store push routes check the store's push key instead); the rest need a signed-in user.
 
 | Requires | Endpoints |
 |---|---|
-| Public | `GET /api/v1/openapi.json`<br>`POST /api/v1/auth/forgot-password`<br>`POST /api/v1/auth/login`<br>`POST /api/v1/auth/mfa/verify`<br>`POST /api/v1/auth/refresh`<br>`POST /api/v1/auth/register`<br>`POST /api/v1/auth/reset-password` |
+| Public | `GET /api/v1/openapi.json`<br>`POST /api/v1/auth/forgot-password`<br>`POST /api/v1/auth/login`<br>`POST /api/v1/auth/mfa/verify`<br>`POST /api/v1/auth/refresh`<br>`POST /api/v1/auth/register`<br>`POST /api/v1/auth/reset-password`<br>`POST /api/v1/businesses/{businessID}/stores/{storeID}/ingest/orders`<br>`POST /api/v1/businesses/{businessID}/stores/{storeID}/ingest/products` |
 | Signed-in user | `DELETE /api/v1/me/sessions/{sessionID}`<br>`DELETE /comments/{id}`<br>`GET /api/v1/businesses`<br>`GET /api/v1/me/sessions`<br>`GET /api/v1/me`<br>`GET /api/v1/permissions`<br>`GET /comments`<br>`GET /cost-centres`<br>`GET /jobs`<br>`GET /notifications/feed`<br>`GET /notifications`<br>`GET /products`<br>`GET /projects`<br>`GET /subscription`<br>`GET `<br>`PATCH /comments/{id}`<br>`POST /api/v1/auth/logout`<br>`POST /api/v1/businesses`<br>`POST /api/v1/invitations/accept`<br>`POST /api/v1/me/mfa/disable`<br>`POST /api/v1/me/mfa/enable`<br>`POST /api/v1/me/mfa/setup`<br>`POST /api/v1/me/password`<br>`POST /comments`<br>`POST /notifications/read` |
 | `accounts.manage` | `PATCH /accounts/{accountID}`<br>`POST /accounts`<br>`POST /opening-balances`<br>`POST /tax-rates` |
 | `assets.manage` | `PATCH /asset-register/{id}`<br>`POST /asset-register/{id}/maintenance`<br>`POST /asset-register` |
@@ -96,6 +98,8 @@ Routes under `/api/v1/businesses/{businessID}` also require membership of that b
 | `reports.view` | `GET /reports/aged-payables`<br>`GET /reports/aged-receivables`<br>`GET /reports/balance-sheet`<br>`GET /reports/break-even`<br>`GET /reports/cash-flow`<br>`GET /reports/profit-and-loss`<br>`GET /reports/profitability`<br>`GET /reports/snapshots/{id}`<br>`GET /reports/snapshots`<br>`GET /reports/trial-balance`<br>`GET /reports/vat`<br>`POST /reports/snapshots` |
 | `sales.manage` | `DELETE /invoices/{id}`<br>`POST /invoices/{id}/issue`<br>`POST /invoices/{id}/void`<br>`POST /invoices`<br>`PUT /invoices/{id}` |
 | `sales.view` | `GET /invoices/{id}`<br>`GET /invoices` |
+| `stores.manage` | `DELETE /stores/{id}`<br>`PATCH /stores/{id}`<br>`POST /stores/{id}/key`<br>`POST /stores/{id}/sync`<br>`POST /stores` |
+| `stores.view` | `GET /store-orders/{id}`<br>`GET /stores/{id}/orders`<br>`GET /stores/{id}/products`<br>`GET /stores/{id}/runs`<br>`GET /stores/{id}`<br>`GET /stores` |
 | `team.manage` | `PATCH /employees/{id}`<br>`PATCH /teams/{id}`<br>`POST /employees`<br>`POST /teams` |
 | `team.view` | `GET /employees`<br>`GET /teams` |
 | `transactions.manage` | `POST /money/income-sources`<br>`POST /transactions/{id}/reverse`<br>`POST /transactions` |

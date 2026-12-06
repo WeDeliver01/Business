@@ -2,8 +2,10 @@
 package server
 
 import (
-	"github.com/wedeliver01/business-os/services/api/openapi"
+	"context"
 	"net/http"
+
+	"github.com/wedeliver01/business-os/services/api/openapi"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/wedeliver01/business-os/services/api/internal/business"
@@ -15,12 +17,15 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/platform/httpx"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/mailer"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/ratelimit"
+	"github.com/wedeliver01/business-os/services/api/internal/stores"
 )
 
 type Deps struct {
 	Config config.Config
 	DB     *database.DB
 	Mailer mailer.Mailer
+	// Jobs, when set, runs background work (scheduled store syncs) until it is cancelled.
+	Jobs context.Context
 }
 
 // Module is anything that mounts routes under /businesses/{businessID}.
@@ -44,6 +49,14 @@ func New(d Deps) (http.Handler, error) {
 		return nil, err
 	}
 	modules = append(modules, extra...)
+	storesH, err := stores.NewHandler(d.DB, led, d.Config)
+	if err != nil {
+		return nil, err
+	}
+	modules = append(modules, storesH)
+	if d.Jobs != nil {
+		go storesH.Service().Run(d.Jobs)
+	}
 
 	userLimiter := ratelimit.New(600, 120)
 
@@ -64,6 +77,7 @@ func New(d Deps) (http.Handler, error) {
 			_, _ = w.Write(openapi.JSON)
 		})
 		idH.PublicRoutes(r)
+		storesH.PublicRoutes(r) // custom stores push orders with their own key, not a session
 		r.Group(func(r chi.Router) {
 			r.Use(idH.Middleware)
 			r.Use(userLimiter.Middleware(func(r *http.Request) string { return authz.From(r.Context()).UserID.String() }))
