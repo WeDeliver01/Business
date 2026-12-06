@@ -134,7 +134,7 @@ def main():
             body = funcs.get(kind)
             if body is None:
                 continue
-            if pkg == "identity" or (pkg == "business" and kind == "UserRoutes") or kind == "PublicRoutes":
+            if pkg == "identity" or kind in ("UserRoutes", "PublicRoutes"):
                 prefix = "/api/v1"
             else:
                 prefix = B

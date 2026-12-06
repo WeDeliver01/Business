@@ -60,6 +60,11 @@ The API reads its environment once at start-up (`internal/platform/config`). In 
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_USE_SSL` | | Object storage; the bucket is created on first start |
 | `MAX_UPLOAD_BYTES` | 20 MiB | Largest accepted upload |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | unset, `587` | Email relay. Unset: emails are logged (recipient and subject only) and not delivered |
+| `BILLING_SELLER_NAME` | `Mind your Business` | Who membership invoices are from |
+| `BILLING_SELLER_ADDRESS`, `BILLING_SELLER_REGISTRATION_NUMBER` | unset | Printed on membership invoices when set |
+| `BILLING_VAT_NUMBER` | unset | Set: membership invoices are tax invoices with 15% VAT included in the price |
+| `BILLING_BANK_NAME`, `BILLING_BANK_ACCOUNT_HOLDER`, `BILLING_BANK_ACCOUNT_NUMBER`, `BILLING_BANK_BRANCH_CODE`, `BILLING_BANK_ACCOUNT_TYPE` | unset | The account members pay into by EFT. Until the first four are set, members are told bank details are not set up yet |
+| `BILLING_EMAIL` | unset | Where members send proof of payment; also told of each new membership invoice |
 
 The web image takes one build argument, `API_URL` (default `http://api:8080`): Next.js resolves its `/api` rewrite at build time.
 
@@ -133,6 +138,22 @@ Migrations are forward-only. To roll back a release, restore the backup taken in
 | Database passwords | `ALTER ROLE ... PASSWORD`, update the URLs, restart | None |
 | S3 keys, SMTP password | Issue new keys at the provider, update, restart, revoke the old ones | None |
 | `APP_ENCRYPTION_KEY` | Not supported yet ([backlog](../product/backlog.md) item 4) | Replacing it makes existing two-factor seeds unreadable; affected users would need two-factor reset |
+
+## Membership payments
+
+Members pay by EFT against an invoice ([ADR 0014](../adr/0014-membership-billing.md)). Prices are R99 a month and R1999 for lifetime access (`internal/billing`), after a 14-day trial.
+
+1. Set the `BILLING_*` variables above, at least the bank account and `BILLING_EMAIL`, and restart. Invoices already issued keep the details they were issued with.
+2. Make yourself a platform administrator. The account must exist first (sign up in the app):
+
+   ```bash
+   docker compose run --rm api grant-admin you@example.co.za
+   ```
+
+   `revoke-admin` takes it away. Nothing in the web app can grant it.
+3. When an EFT reflects, open **Membership payments** in the account menu (`/admin/billing`), find the invoice by the reference on the bank statement and choose **Record payment**. The amount must equal the invoice. The member's access is extended at once and they are emailed a receipt. A short or over-payment is settled outside the system.
+
+The API emails a reminder 3 days before a membership ends and a notice when it has ended, checked every hour. When no owner of a business is a member, the business is read-only for everyone in it: reads and exports work, changes answer `402 membership_required`, and its store syncs pause until the owner renews.
 
 ## Observe
 

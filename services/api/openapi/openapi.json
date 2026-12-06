@@ -403,6 +403,150 @@
         ],
         "type": "object"
       },
+      "AdminInvoice": {
+        "properties": {
+          "bill_to_address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bill_to_email": {
+            "type": "string"
+          },
+          "bill_to_name": {
+            "type": "string"
+          },
+          "bill_to_vat_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelled_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "member_email": {
+            "type": "string"
+          },
+          "member_name": {
+            "type": "string"
+          },
+          "member_status": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paid_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BillingPayment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period_end": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "period_start": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/Seller"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tax_invoice": {
+            "type": "boolean"
+          },
+          "total_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "user_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "vat_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bill_to_address",
+          "bill_to_email",
+          "bill_to_name",
+          "bill_to_vat_number",
+          "cancelled_at",
+          "description",
+          "due_at",
+          "id",
+          "issued_at",
+          "kind",
+          "member_email",
+          "member_name",
+          "member_status",
+          "number",
+          "paid_at",
+          "payment",
+          "period_end",
+          "period_start",
+          "reference",
+          "seller",
+          "status",
+          "tax_invoice",
+          "total_cents",
+          "user_id",
+          "vat_cents"
+        ],
+        "type": "object"
+      },
       "Ageing": {
         "properties": {
           "as_of": {
@@ -2201,6 +2345,236 @@
         ],
         "type": "object"
       },
+      "BillTo": {
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vat_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "address",
+          "name",
+          "vat_number"
+        ],
+        "type": "object"
+      },
+      "BillToInput": {
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vat_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "BillingInvoice": {
+        "properties": {
+          "bill_to_address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bill_to_email": {
+            "type": "string"
+          },
+          "bill_to_name": {
+            "type": "string"
+          },
+          "bill_to_vat_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelled_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "paid_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BillingPayment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period_end": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "period_start": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "seller": {
+            "$ref": "#/components/schemas/Seller"
+          },
+          "status": {
+            "type": "string"
+          },
+          "tax_invoice": {
+            "type": "boolean"
+          },
+          "total_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "vat_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bill_to_address",
+          "bill_to_email",
+          "bill_to_name",
+          "bill_to_vat_number",
+          "cancelled_at",
+          "description",
+          "due_at",
+          "id",
+          "issued_at",
+          "kind",
+          "number",
+          "paid_at",
+          "payment",
+          "period_end",
+          "period_start",
+          "reference",
+          "seller",
+          "status",
+          "tax_invoice",
+          "total_cents",
+          "vat_cents"
+        ],
+        "type": "object"
+      },
+      "BillingPayment": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "bank_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoice_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoice_number": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "received_on": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_cents",
+          "bank_reference",
+          "created_at",
+          "description",
+          "id",
+          "invoice_id",
+          "invoice_number",
+          "method",
+          "received_on"
+        ],
+        "type": "object"
+      },
       "BreakEven": {
         "properties": {
           "break_even_revenue_cents": {
@@ -2365,6 +2739,9 @@
       },
       "Business": {
         "properties": {
+          "access": {
+            "type": "string"
+          },
           "address": {
             "type": [
               "string",
@@ -2415,18 +2792,6 @@
               "null"
             ]
           },
-          "plan": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "plan_status": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "registration_number": {
             "type": [
               "string",
@@ -2459,6 +2824,7 @@
           }
         },
         "required": [
+          "access",
           "address",
           "base_currency",
           "created_at",
@@ -2469,8 +2835,6 @@
           "legal_name",
           "permissions",
           "phone",
-          "plan",
-          "plan_status",
           "registration_number",
           "role",
           "settings",
@@ -6291,7 +6655,51 @@
         },
         "type": "object"
       },
-      "Invoice": {
+      "InvoicingInput": {
+        "properties": {
+          "customer_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "due_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "issue": {
+            "type": "boolean"
+          },
+          "issue_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/DoclinesInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prices_include_tax": {
+            "type": "boolean"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "InvoicingInvoice": {
         "properties": {
           "amount_paid_cents": {
             "description": "Amount in cents (ZAR)",
@@ -6433,50 +6841,6 @@
         ],
         "type": "object"
       },
-      "InvoicingInput": {
-        "properties": {
-          "customer_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "due_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "issue": {
-            "type": "boolean"
-          },
-          "issue_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "lines": {
-            "items": {
-              "$ref": "#/components/schemas/DoclinesInput"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "notes": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "prices_include_tax": {
-            "type": "boolean"
-          },
-          "reference": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
       "InvoicingVoidInput": {
         "properties": {
           "date": {
@@ -6484,6 +6848,14 @@
             "type": "string"
           },
           "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "IssueInput": {
+        "properties": {
+          "kind": {
             "type": "string"
           }
         },
@@ -7964,6 +8336,110 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "Membership": {
+        "properties": {
+          "access_until": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bill_to": {
+            "$ref": "#/components/schemas/BillTo"
+          },
+          "days_left": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lifetime_price_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "lifetime_since": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "monthly_price_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "open_invoice": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BillingInvoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owned_businesses": {
+            "type": "integer"
+          },
+          "paid_through": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pay_to": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PayTo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platform_admin": {
+            "type": "boolean"
+          },
+          "proof_of_payment_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "trial_days": {
+            "type": "integer"
+          },
+          "trial_ends_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_until",
+          "bill_to",
+          "days_left",
+          "lifetime_price_cents",
+          "lifetime_since",
+          "monthly_price_cents",
+          "open_invoice",
+          "owned_businesses",
+          "paid_through",
+          "pay_to",
+          "platform_admin",
+          "proof_of_payment_email",
+          "status",
+          "trial_days",
+          "trial_ends_at"
+        ],
         "type": "object"
       },
       "Metric": {
@@ -9475,7 +9951,121 @@
         ],
         "type": "object"
       },
-      "Payment": {
+      "PayTo": {
+        "properties": {
+          "account_holder": {
+            "type": "string"
+          },
+          "account_number": {
+            "type": "string"
+          },
+          "account_type": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "branch_code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_holder",
+          "account_number",
+          "account_type",
+          "bank_name",
+          "branch_code"
+        ],
+        "type": "object"
+      },
+      "PaymentRef": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "payment_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "payment_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_cents",
+          "payment_date",
+          "payment_id",
+          "reference",
+          "status"
+        ],
+        "type": "object"
+      },
+      "PaymentsInput": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "bank_account_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "customer_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "direction": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "payment_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "supplier_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "PaymentsPayment": {
         "properties": {
           "allocations": {
             "items": {
@@ -9572,93 +10162,6 @@
           "status",
           "supplier_id"
         ],
-        "type": "object"
-      },
-      "PaymentRef": {
-        "properties": {
-          "amount_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "payment_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "payment_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "reference": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "status": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "amount_cents",
-          "payment_date",
-          "payment_id",
-          "reference",
-          "status"
-        ],
-        "type": "object"
-      },
-      "PaymentsInput": {
-        "properties": {
-          "allocations": {
-            "items": {
-              "$ref": "#/components/schemas/AllocationInput"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "amount_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "bank_account_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "customer_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "direction": {
-            "type": "string"
-          },
-          "method": {
-            "type": "string"
-          },
-          "payment_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "reference": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "supplier_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
         "type": "object"
       },
       "PaymentsReverseInput": {
@@ -11663,6 +12166,26 @@
         ],
         "type": "object"
       },
+      "RecordPaymentInput": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "bank_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "received_on": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Recurring": {
         "properties": {
           "account_id": {
@@ -12590,6 +13113,53 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "Seller": {
+        "properties": {
+          "account_holder": {
+            "type": "string"
+          },
+          "account_number": {
+            "type": "string"
+          },
+          "account_type": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "bank_name": {
+            "type": "string"
+          },
+          "branch_code": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "registration_number": {
+            "type": "string"
+          },
+          "vat_number": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_holder",
+          "account_number",
+          "account_type",
+          "address",
+          "bank_name",
+          "branch_code",
+          "email",
+          "name",
+          "registration_number",
+          "vat_number"
+        ],
         "type": "object"
       },
       "SessionInfo": {
@@ -13641,43 +14211,6 @@
             ]
           }
         },
-        "type": "object"
-      },
-      "Subscription": {
-        "properties": {
-          "current_period_end": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "monthly_fee_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "plan": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "trial_ends_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "current_period_end",
-          "monthly_fee_cents",
-          "plan",
-          "status",
-          "trial_ends_at"
-        ],
         "type": "object"
       },
       "Suggestions": {
@@ -15278,6 +15811,9 @@
           },
           "mfa_enabled": {
             "type": "boolean"
+          },
+          "platform_admin": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -15286,7 +15822,8 @@
           "full_name",
           "id",
           "last_login_at",
-          "mfa_enabled"
+          "mfa_enabled",
+          "platform_admin"
         ],
         "type": "object"
       },
@@ -15596,6 +16133,169 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/billing/invoices": {
+      "get": {
+        "operationId": "billingAdminInvoices",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/AdminInvoice"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin invoices",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/admin/billing/invoices/{invoiceID}": {
+      "get": {
+        "operationId": "billingAdminInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingInvoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin invoice",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/admin/billing/invoices/{invoiceID}/cancel": {
+      "post": {
+        "operationId": "billingAdminCancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingInvoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin cancel",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/admin/billing/invoices/{invoiceID}/payments": {
+      "post": {
+        "operationId": "billingRecordPayment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordPaymentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingInvoice"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Record payment",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/api/v1/auth/forgot-password": {
       "post": {
         "operationId": "identityForgot",
@@ -20617,7 +21317,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/Invoice"
+                        "$ref": "#/components/schemas/InvoicingInvoice"
                       },
                       "type": [
                         "array",
@@ -20675,7 +21375,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Invoice"
+                  "$ref": "#/components/schemas/InvoicingInvoice"
                 }
               }
             },
@@ -20762,7 +21462,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Invoice"
+                  "$ref": "#/components/schemas/InvoicingInvoice"
                 }
               }
             },
@@ -20818,7 +21518,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Invoice"
+                  "$ref": "#/components/schemas/InvoicingInvoice"
                 }
               }
             },
@@ -20866,7 +21566,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Invoice"
+                  "$ref": "#/components/schemas/InvoicingInvoice"
                 }
               }
             },
@@ -20924,7 +21624,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Invoice"
+                  "$ref": "#/components/schemas/InvoicingInvoice"
                 }
               }
             },
@@ -23012,7 +23712,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/Payment"
+                        "$ref": "#/components/schemas/PaymentsPayment"
                       },
                       "type": [
                         "array",
@@ -23070,7 +23770,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Payment"
+                  "$ref": "#/components/schemas/PaymentsPayment"
                 }
               }
             },
@@ -23118,7 +23818,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Payment"
+                  "$ref": "#/components/schemas/PaymentsPayment"
                 }
               }
             },
@@ -23176,7 +23876,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Payment"
+                  "$ref": "#/components/schemas/PaymentsPayment"
                 }
               }
             },
@@ -27147,41 +27847,6 @@
         ]
       }
     },
-    "/api/v1/businesses/{businessID}/subscription": {
-      "get": {
-        "operationId": "businessSubscription",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "businessID",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Subscription"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "default": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "summary": "Subscription",
-        "tags": [
-          "business"
-        ]
-      }
-    },
     "/api/v1/businesses/{businessID}/supplier-products": {
       "get": {
         "description": "Requires permission: procurement.view.",
@@ -29834,6 +30499,242 @@
         "summary": "Me",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/api/v1/me/billing/invoices": {
+      "get": {
+        "operationId": "billingInvoices",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/BillingInvoice"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Invoices",
+        "tags": [
+          "billing"
+        ]
+      },
+      "post": {
+        "operationId": "billingIssue",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingInvoice"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Issue",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/me/billing/invoices/{invoiceID}": {
+      "get": {
+        "operationId": "billingInvoice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingInvoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Invoice",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/me/billing/invoices/{invoiceID}/cancel": {
+      "post": {
+        "operationId": "billingCancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoiceID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingInvoice"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Cancel invoice",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/me/billing/payments": {
+      "get": {
+        "operationId": "billingPayments",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/BillingPayment"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Payments",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/me/membership": {
+      "get": {
+        "operationId": "billingMembership",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Membership",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/me/membership/bill-to": {
+      "put": {
+        "operationId": "billingUpdateBillTo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillToInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update bill to",
+        "tags": [
+          "billing"
         ]
       }
     },

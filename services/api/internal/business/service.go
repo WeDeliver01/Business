@@ -5,6 +5,7 @@ package business
 import (
 	"context"
 	"encoding/json"
+	"github.com/wedeliver01/business-os/services/api/internal/billing"
 	"net/http"
 	"net/url"
 	"strings"
@@ -80,8 +81,8 @@ type Business struct {
 	CreatedAt             time.Time `json:"created_at" db:"created_at"`
 	Role                  string    `json:"role" db:"role"`
 	Permissions           []string  `json:"permissions" db:"-"`
-	Plan                  *string   `json:"plan" db:"plan"`
-	PlanStatus            *string   `json:"plan_status" db:"plan_status"`
+	// full, or read_only when none of the business's owners is a member (see billing).
+	Access string `json:"access" db:"-"`
 }
 
 func (b *Business) fill() {
@@ -94,10 +95,9 @@ func (b *Business) fill() {
 const businessSelect = `
 	SELECT b.id, b.slug, b.legal_name, b.trading_name, b.registration_number, b.vat_number, b.vat_registered, b.base_currency,
 	       b.financial_year_end_month, b.industry, b.email, b.phone, b.address, b.settings, b.created_at,
-	       coalesce(m.role, '') AS role, s.plan, s.status AS plan_status
+	       coalesce(m.role, '') AS role
 	FROM businesses b
-	LEFT JOIN business_members m ON m.business_id = b.id AND m.user_id = app_user_id()
-	LEFT JOIN subscriptions s ON s.business_id = b.id`
+	LEFT JOIN business_members m ON m.business_id = b.id AND m.user_id = app_user_id()`
 
 type CreateInput struct {
 	LegalName             string  `json:"legal_name"`
@@ -136,13 +136,20 @@ func (in *CreateInput) Validate() map[string]string {
 }
 
 // Create sets up a business ready to trade: owner membership, role grants, the default chart
-// of accounts, VAT rates, the current accounting period and a trial subscription.
+// of accounts, VAT rates and the current accounting period. Only a member can add a business:
+// its access follows its owner's membership.
 func (s *Service) Create(ctx context.Context, p *authz.Principal, in CreateInput) (*Business, error) {
 	id := uuid.New()
 	scope := database.Scope{BusinessID: id, UserID: p.UserID}
 	ctx = authz.With(ctx, &authz.Principal{UserID: p.UserID, SessionID: p.SessionID, Email: p.Email, BusinessID: id, Role: "owner"})
 	var out *Business
 	err := s.db.Tx(ctx, scope, func(tx pgx.Tx) error {
+		if ok, err := billing.UserIsMember(ctx, tx, p.UserID); err != nil {
+			return err
+		} else if !ok {
+			return httpx.E(http.StatusPaymentRequired, "membership_required",
+				"your membership has ended; renew it under Membership and billing to add a business")
+		}
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO businesses (id, legal_name, trading_name, registration_number, vat_number, vat_registered,
 			                        financial_year_end_month, industry, email, phone, address, settings, created_by, slug)
@@ -183,7 +190,6 @@ func (s *Service) Create(ctx context.Context, p *authz.Principal, in CreateInput
 		for i, st := range DefaultPipeline {
 			batch.Queue(`INSERT INTO pipeline_stages (business_id, name, position, outcome) VALUES ($1,$2,$3,$4)`, id, st[0], i+1, st[1])
 		}
-		batch.Queue(`INSERT INTO subscriptions (business_id, plan, status, trial_ends_at) VALUES ($1,'essential','trialing', now() + interval '30 days')`, id)
 		if err := tx.SendBatch(ctx, batch).Close(); err != nil {
 			return err
 		}
@@ -214,6 +220,14 @@ func (s *Service) get(ctx context.Context, tx pgx.Tx, id uuid.UUID) (*Business, 
 		return nil, err
 	}
 	b.fill()
+	ok, err := billing.BusinessHasAccess(ctx, tx)
+	if err != nil {
+		return nil, err
+	}
+	b.Access = "full"
+	if !ok {
+		b.Access = "read_only"
+	}
 	return &b, nil
 }
 
@@ -274,7 +288,19 @@ func (s *Service) Membership(next http.Handler) http.Handler {
 				}
 				scoped.Permissions[authz.Permission(perm)] = true
 			}
-			return rows.Err()
+			if err := rows.Err(); err != nil {
+				return err
+			}
+			if writes(r) {
+				ok, err := billing.BusinessHasAccess(r.Context(), tx)
+				if err != nil {
+					return err
+				}
+				if !ok {
+					return billing.ErrMembershipRequired()
+				}
+			}
+			return nil
 		})
 		if err != nil {
 			httpx.Fail(w, r, err)
@@ -282,6 +308,16 @@ func (s *Service) Membership(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r.WithContext(authz.With(r.Context(), &scoped)))
 	})
+}
+
+// writes reports whether a request changes the business, which a read-only business refuses.
+// Marking one's own notifications read is not a change to the business.
+func writes(r *http.Request) bool {
+	switch r.Method {
+	case http.MethodGet, http.MethodHead, http.MethodOptions:
+		return false
+	}
+	return !(r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/notifications/read"))
 }
 
 func (s *Service) resolve(ctx context.Context, p *authz.Principal, ref string) (uuid.UUID, error) {

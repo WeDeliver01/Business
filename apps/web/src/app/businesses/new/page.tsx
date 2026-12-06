@@ -1,12 +1,14 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/input";
-import { fetchClient } from "@/lib/api/client";
+import { ApiError, fetchClient } from "@/lib/api/client";
 import { applyApiError } from "@/lib/forms";
 
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -33,6 +35,7 @@ export default function NewBusinessPage() {
     defaultValues: { legal_name: "", trading_name: "", registration_number: "", industry: "", financial_year_end_month: 2, vat_registered: false, vat_number: "" },
   });
   const { errors } = form.formState;
+  const [lapsed, setLapsed] = useState(false);
   const vat = form.watch("vat_registered");
   const submit = form.handleSubmit(async (v) => {
     const opt = (s: string) => (s ? s : null);
@@ -43,7 +46,8 @@ export default function NewBusinessPage() {
       });
       router.replace(`/b/${data!.slug}`);
     } catch (e) {
-      applyApiError(e, form.setError);
+      if (e instanceof ApiError && e.code === "membership_required") setLapsed(true);
+      else applyApiError(e, form.setError);
     }
   });
 
@@ -54,6 +58,12 @@ export default function NewBusinessPage() {
       <p className="mt-1.5 text-sm text-muted-foreground">
         We create a South African chart of accounts, VAT rates and your first accounting periods. You can change all of it later.
       </p>
+      {lapsed && (
+        <div role="alert" className="mt-6 rounded-lg border border-critical-wash bg-critical-wash/50 px-4 py-3 text-sm">
+          <p className="font-semibold text-critical">Your membership has ended</p>
+          <p className="mt-0.5">Renew it to add a business. <Link href="/billing" className="font-semibold underline underline-offset-4">Membership and billing</Link></p>
+        </div>
+      )}
       <Card className="mt-8">
         <CardContent className="pt-6">
           <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2" noValidate>

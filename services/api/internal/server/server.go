@@ -8,6 +8,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/openapi"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/wedeliver01/business-os/services/api/internal/billing"
 	"github.com/wedeliver01/business-os/services/api/internal/business"
 	"github.com/wedeliver01/business-os/services/api/internal/identity"
 	"github.com/wedeliver01/business-os/services/api/internal/ledger"
@@ -38,6 +39,7 @@ func New(d Deps) (http.Handler, error) {
 	}
 	idH := identity.NewHandler(idSvc)
 	bizSvc := business.NewService(d.DB, d.Config, d.Mailer)
+	billH := billing.NewHandler(d.DB, billing.NewService(d.DB, d.Config, d.Mailer))
 	bizH := business.NewHandler(d.DB, bizSvc)
 	led := ledger.NewService()
 
@@ -56,6 +58,7 @@ func New(d Deps) (http.Handler, error) {
 	modules = append(modules, storesH)
 	if d.Jobs != nil {
 		go storesH.Service().Run(d.Jobs)
+		go billH.Service().Run(d.Jobs)
 	}
 
 	userLimiter := ratelimit.New(600, 120)
@@ -83,6 +86,7 @@ func New(d Deps) (http.Handler, error) {
 			r.Use(userLimiter.Middleware(func(r *http.Request) string { return authz.From(r.Context()).UserID.String() }))
 			idH.Routes(r)
 			bizH.UserRoutes(r)
+			billH.UserRoutes(r)
 			r.Route("/businesses/{businessID}", func(r chi.Router) {
 				r.Use(bizSvc.Membership)
 				bizH.Routes(r)

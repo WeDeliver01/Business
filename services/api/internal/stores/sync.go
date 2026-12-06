@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/wedeliver01/business-os/services/api/internal/billing"
 	"log/slog"
 	"strings"
 	"time"
@@ -106,6 +107,12 @@ func (s *Service) Sync(ctx context.Context, businessID, storeID uuid.UUID, trigg
 	started := time.Now()
 	var st *storeRow
 	if err := s.db.Tx(ctx, scope, func(tx pgx.Tx) (err error) {
+		// A read-only business records nothing new, so its stores are not read either.
+		if ok, err := billing.BusinessHasAccess(ctx, tx); err != nil {
+			return err
+		} else if !ok {
+			return billing.ErrMembershipRequired()
+		}
 		st, err = loadStore(ctx, tx, storeID)
 		return err
 	}); err != nil {

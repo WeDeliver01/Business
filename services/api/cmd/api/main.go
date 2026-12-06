@@ -3,15 +3,19 @@
 //	api            serve (runs pending migrations first unless MIGRATE_ON_START=false)
 //	api migrate    run migrations and exit
 //	api healthcheck  exit 0 when the local server answers /readyz (for container health checks)
+//	api grant-admin EMAIL   let a person record membership payments for every member
+//	api revoke-admin EMAIL  take that away again
 package main
 
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -62,6 +66,12 @@ func run() error {
 		return err
 	}
 	defer db.Close()
+	if cmd == "grant-admin" || cmd == "revoke-admin" {
+		if len(os.Args) != 3 {
+			return fmt.Errorf("usage: api %s EMAIL", cmd)
+		}
+		return setPlatformAdmin(ctx, db, os.Args[2], cmd == "grant-admin")
+	}
 	var mail mailer.Mailer = &mailer.Log{}
 	if cfg.SMTPHost != "" {
 		mail = &mailer.SMTP{Host: cfg.SMTPHost, Port: cfg.SMTPPort, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, From: cfg.MailFrom}
@@ -85,6 +95,20 @@ func run() error {
 	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
+	return nil
+}
+
+// setPlatformAdmin marks an existing account as a platform administrator (or not). Administrators
+// confirm EFT payments for memberships; nothing in the web app can grant it.
+func setPlatformAdmin(ctx context.Context, db *database.DB, email string, on bool) error {
+	tag, err := db.Pool.Exec(ctx, `UPDATE users SET platform_admin = $2 WHERE email = $1`, strings.TrimSpace(email), on)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("no account with the email %s: sign up first", email)
+	}
+	slog.Info("platform administrator updated", "email", email, "admin", on)
 	return nil
 }
 

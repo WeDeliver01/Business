@@ -10,7 +10,7 @@ import csv, io, os, subprocess, sys
 
 DOMAINS = [
     ("Tenancy, identity and access", "Every business-owned row carries business_id; row-level security limits each query to the caller's business.",
-     ["businesses", "users", "business_members", "role_permissions", "invitations", "sessions", "password_resets", "security_events", "subscriptions", "audit_logs", "notifications", "idempotency_keys", "number_sequences", "integration_connections"]),
+     ["businesses", "users", "business_members", "role_permissions", "invitations", "sessions", "password_resets", "security_events", "audit_logs", "notifications", "idempotency_keys", "number_sequences", "integration_connections"]),
     ("Ledger", "The double-entry core. Every financial document posts one balanced journal entry; reports read only journal lines.",
      ["accounts", "tax_rates", "accounting_periods", "journal_entries", "journal_lines", "cost_centres", "projects", "jobs", "customers", "suppliers"]),
     ("Sales, purchases and payments", "Invoices and bills post to receivables and payables; payments settle them through allocations.",
@@ -31,6 +31,8 @@ DOMAINS = [
      ["asset_register", "maintenance_records", "assets", "stock_movements", "products", "goods_receipts", "documents", "document_links"]),
     ("Online stores", "Orders and products read from WooCommerce or Shopify, or pushed by a custom store. An order posts to the ledger only when its store records sales in the books.",
      ["stores", "store_orders", "store_order_lines", "store_products", "store_sync_runs", "store_sync_queue", "bank_accounts", "accounts", "customers", "products", "journal_entries"]),
+    ("Membership billing", "A membership belongs to a person and covers every business they own. Invoices are paid by EFT; each payment recorded against one extends the membership. Global tables, read by user id.",
+     ["users", "memberships", "membership_invoices", "membership_payments"]),
 ]
 
 def query(url, sql):

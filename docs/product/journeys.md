@@ -67,3 +67,10 @@ Expenses, New bill, or from a purchase order. Bills post to payables, the expens
 ## 10. Secure the account (every member)
 
 Settings, Security: turn on two-factor sign-in by scanning a QR code with an authenticator app; change password; see every signed-in device and sign any of them out. Reusing an old refresh token signs that session out and records a security event.
+
+## 11. Become a member (owner) *tested*
+
+1. Every new account has a 14-day free trial with everything. Membership and billing (in the account menu, and under Settings) shows the days left, and a banner appears in the business in the last 5 days.
+2. Pay for membership (R99 a month) or Buy lifetime access (R1999 once) issues an invoice. The page shows the amount, the bank details and the reference to use; the same arrives by email. The invoice opens as a printable document.
+3. A platform administrator records the EFT once it reflects. The membership runs a month on from the end of the trial or the last paid month, or for life, and a receipt is emailed. Invoices and payments stay listed for the member's records.
+4. If access ends, every business the person owns becomes read-only for the whole team until they pay: nothing is lost and everything can be viewed and exported.

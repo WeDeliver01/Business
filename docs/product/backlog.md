@@ -10,7 +10,7 @@ What is not built yet, in priority order, with the reason it matters. Items move
 | 2 | Invoice PDF and email to the customer | Owners must be able to send what they issue. Render from the same totals, attach to an email, record that it was sent |
 | 3 | Data export | A business must be able to take its records with it (POPIA access requests and plain good practice): journal, documents and contacts as CSV, plus uploaded files |
 | 4 | Encryption key rotation | `APP_ENCRYPTION_KEY` protects two-factor seeds; rotating it today makes existing seeds unreadable. Add key versions and re-encrypt on rotation |
-| 5 | Subscription billing | Plans and limits exist as read-only state; connect a payment provider and enforce limits |
+| 5 | Card payments for membership | Membership is paid by EFT and confirmed by hand ([ADR 0014](../adr/0014-membership-billing.md)). Connect a payment gateway so payments are recorded the moment they clear, through the same payment path |
 | 6 | Pin CI actions by commit and sign images | Supply-chain hardening: pin each action to a commit, produce an SBOM and sign the images on release |
 
 ## Next
@@ -58,6 +58,14 @@ See the [Cycle 1 gap matrix](cycle1-gap-matrix.md) for what is built.
 | 14 | Payroll journal import | Post payroll from the payroll provider's export instead of a manual journal |
 | 15 | Dark theme | The token set has room for it; light only today by decision |
 | 16 | Mobile capture | Photograph a receipt and attach it to a bank line |
+
+## Membership billing
+
+| # | Item | Why |
+|---|---|---|
+| 30 | Import bank statements to match EFTs | Today an administrator records each EFT by hand; matching a statement by reference would confirm most payments in one step |
+| 31 | Part payments and refunds | Only full payments are recorded; short payments and refunds are settled outside the system |
+| 32 | Hand a business to a new owner | Access follows the owners' memberships, so moving ownership should say what happens to access |
 
 ## Done in this release
 

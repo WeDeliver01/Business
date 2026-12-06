@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/wedeliver01/business-os/services/api/internal/billing"
 	"net/http"
 	"strings"
 	"time"
@@ -47,12 +48,14 @@ func NewService(db *database.DB, cfg config.Config, mail mailer.Mailer) (*Servic
 }
 
 type User struct {
-	ID          uuid.UUID  `json:"id" db:"id"`
-	Email       string     `json:"email" db:"email"`
-	FullName    string     `json:"full_name" db:"full_name"`
-	MFAEnabled  bool       `json:"mfa_enabled" db:"mfa_enabled"`
-	LastLoginAt *time.Time `json:"last_login_at" db:"last_login_at"`
-	CreatedAt   time.Time  `json:"created_at" db:"created_at"`
+	ID         uuid.UUID `json:"id" db:"id"`
+	Email      string    `json:"email" db:"email"`
+	FullName   string    `json:"full_name" db:"full_name"`
+	MFAEnabled bool      `json:"mfa_enabled" db:"mfa_enabled"`
+	// May record membership payments for every member.
+	PlatformAdmin bool       `json:"platform_admin" db:"platform_admin"`
+	LastLoginAt   *time.Time `json:"last_login_at" db:"last_login_at"`
+	CreatedAt     time.Time  `json:"created_at" db:"created_at"`
 }
 
 type Tokens struct {
@@ -108,7 +111,7 @@ func (s *Service) Register(ctx context.Context, in RegisterInput, ua string) (*A
 	err := s.global(ctx, func(tx pgx.Tx) error {
 		u, err := database.One[User](tx.Query(ctx, `
 			INSERT INTO users (email, full_name, password_hash) VALUES ($1,$2,$3)
-			RETURNING id, email, full_name, mfa_enabled, last_login_at, created_at`,
+			RETURNING id, email, full_name, mfa_enabled, platform_admin, last_login_at, created_at`,
 			in.Email, strings.TrimSpace(in.FullName), HashPassword(in.Password)))
 		if database.IsUnique(err, "") {
 			return httpx.Conflict("email_taken", "an account with this email already exists; sign in instead")
@@ -117,6 +120,9 @@ func (s *Service) Register(ctx context.Context, in RegisterInput, ua string) (*A
 			return err
 		}
 		s.event(ctx, tx, &u.ID, "user.registered", nil)
+		if err := billing.StartTrial(ctx, tx, u.ID); err != nil {
+			return err
+		}
 		t, err := s.newSession(ctx, tx, u.ID, true, ua)
 		if err != nil {
 			return err
@@ -199,7 +205,7 @@ func (s *Service) Login(ctx context.Context, in LoginInput, ua string) (*AuthRes
 func (s *Service) completeLogin(ctx context.Context, tx pgx.Tx, userID uuid.UUID, ua string, res **AuthResult) error {
 	u, err := database.One[User](tx.Query(ctx, `
 		UPDATE users SET last_login_at = now() WHERE id = $1
-		RETURNING id, email, full_name, mfa_enabled, last_login_at, created_at`, userID))
+		RETURNING id, email, full_name, mfa_enabled, platform_admin, last_login_at, created_at`, userID))
 	if err != nil {
 		return err
 	}
@@ -449,7 +455,7 @@ func (s *Service) ResetPassword(ctx context.Context, in ResetInput) error {
 // ---- profile, MFA, sessions ------------------------------------------------------------------
 
 func (s *Service) Me(ctx context.Context, uid uuid.UUID) (*User, error) {
-	u, err := database.One[User](s.db.Pool.Query(ctx, `SELECT id, email, full_name, mfa_enabled, last_login_at, created_at FROM users WHERE id = $1`, uid))
+	u, err := database.One[User](s.db.Pool.Query(ctx, `SELECT id, email, full_name, mfa_enabled, platform_admin, last_login_at, created_at FROM users WHERE id = $1`, uid))
 	if err != nil {
 		return nil, err
 	}

@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
+import Link from "next/link";
+import { useMembership } from "@/components/billing/billing-view";
 import { SettingsNav } from "@/components/docs/navs";
 import { orNull } from "@/components/forms/form-dialog";
 import { PageHeader } from "@/components/shell/page-header";
@@ -15,6 +17,15 @@ import { $api, fetchClient, type Schemas } from "@/lib/api/client";
 import { date, money, parseCents, titleCase } from "@/lib/format";
 import { applyApiError } from "@/lib/forms";
 import { useBiz, useBusiness, useCan } from "@/lib/hooks/business";
+
+function membershipSummary(m: Schemas["Membership"]): string {
+  switch (m.status) {
+    case "trialing": return `free trial, ${m.days_left} ${m.days_left === 1 ? "day" : "days"} left`;
+    case "active": return `paid up to ${date(m.access_until)}`;
+    case "lifetime": return "lifetime access";
+    default: return `ended ${date(m.access_until)}`;
+  }
+}
 
 const noop = () => () => {};
 const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString("en-ZA", { month: "long" }));
@@ -34,7 +45,7 @@ function BusinessSettings({ biz }: { biz: Schemas["Business"] }) {
   const pathname = usePathname();
   const sp = useSearchParams();
   const host = useSyncExternalStore(noop, () => window.location.host, () => "");
-  const sub = $api.useQuery("get", "/api/v1/businesses/{businessID}/subscription", { params: { path } });
+  const membership = useMembership();
   const [vat, setVat] = useState(biz.vat_registered);
   const [busy, setBusy] = useState(false);
   const edit = can("business.manage");
@@ -79,7 +90,6 @@ function BusinessSettings({ biz }: { biz: Schemas["Business"] }) {
     }
   }
 
-  const s = sub.data;
   return (
     <>
       <PageHeader title="Settings" description={edit ? "Business details appear on invoices and in the funding pack. Changes are recorded in the audit log." : "Only an owner or administrator can change these."} />
@@ -127,14 +137,15 @@ function BusinessSettings({ biz }: { biz: Schemas["Business"] }) {
         </div>
         <div className="grid content-start gap-6">
           <Card>
-            <CardHeader><CardTitle>Plan</CardTitle>{s && <Badge tone={s.status === "active" ? "good" : s.status === "trialing" ? "accent" : "warning"}>{s.status}</Badge>}</CardHeader>
+            <CardHeader><CardTitle>Access</CardTitle><Badge tone={biz.access === "read_only" ? "critical" : "good"}>{biz.access === "read_only" ? "read-only" : "full"}</Badge></CardHeader>
             <CardContent className="grid gap-2 text-sm">
-              {!s ? <Skeleton className="h-16" /> : <>
-                <p className="text-lg font-semibold">{titleCase(s.plan)}</p>
-                <p className="text-muted-foreground">{money(s.monthly_fee_cents)} a month</p>
-                {s.trial_ends_at && <p>Trial ends {date(s.trial_ends_at)}</p>}
-                {s.current_period_end && <p>Renews {date(s.current_period_end)}</p>}
-              </>}
+              <p className="text-muted-foreground">{biz.access === "read_only"
+                ? "No owner of this business has an active membership, so it can be viewed and exported but not changed."
+                : "Full access comes from the owner's membership, which covers everyone in the business."}</p>
+              {biz.role === "owner" && (
+                <p>{membership.data ? <>Your membership: <span className="font-semibold">{membershipSummary(membership.data)}</span>. </> : null}
+                  <Link href={`/b/${businessID}/settings/billing`} className="font-semibold underline underline-offset-4">Membership and billing</Link></p>
+              )}
             </CardContent>
           </Card>
           <Card>
