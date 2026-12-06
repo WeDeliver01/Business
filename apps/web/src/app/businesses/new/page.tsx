@@ -41,7 +41,7 @@ export default function NewBusinessPage() {
         body: { ...v, trading_name: opt(v.trading_name), registration_number: opt(v.registration_number), industry: opt(v.industry),
           vat_number: v.vat_registered ? v.vat_number : null },
       });
-      router.replace(`/b/${data!.id}`);
+      router.replace(`/b/${data!.slug}`);
     } catch (e) {
       applyApiError(e, form.setError);
     }

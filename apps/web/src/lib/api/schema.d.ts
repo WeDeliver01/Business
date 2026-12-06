@@ -5015,6 +5015,7 @@ export interface components {
             registration_number: string | null;
             role: string;
             settings: components["schemas"]["Settings"];
+            slug: string;
             trading_name: string | null;
             vat_number: string | null;
             vat_registered: boolean;
@@ -5052,6 +5053,7 @@ export interface components {
             phone?: string | null;
             registration_number?: string | null;
             settings?: components["schemas"]["SettingsInput"] | null;
+            slug?: string | null;
             trading_name?: string | null;
             vat_number?: string | null;
             vat_registered?: boolean | null;

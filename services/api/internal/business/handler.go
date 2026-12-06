@@ -98,6 +98,7 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 }
 
 type UpdateInput struct {
+	Slug                  *string   `json:"slug"`
 	LegalName             *string   `json:"legal_name"`
 	TradingName           *string   `json:"trading_name"`
 	RegistrationNumber    *string   `json:"registration_number"`
@@ -113,6 +114,9 @@ type UpdateInput struct {
 
 func (in UpdateInput) Validate() map[string]string {
 	v := validate.V{}
+	if in.Slug != nil && !ValidSlug(strings.ToLower(strings.TrimSpace(*in.Slug))) {
+		v.Add("slug", "use 3 to 50 lower-case letters, digits and hyphens, starting and ending with a letter or digit")
+	}
 	if in.LegalName != nil {
 		v.Required("legal_name", *in.LegalName)
 	}
@@ -167,6 +171,15 @@ func (h *Handler) update(w http.ResponseWriter, r *http.Request) {
 			in.FinancialYearEndMonth, in.Industry, in.Email, in.Phone, in.Address, settings)
 		if err != nil {
 			return nil, err
+		}
+		if in.Slug != nil {
+			slug := strings.ToLower(strings.TrimSpace(*in.Slug))
+			if _, err := tx.Exec(ctx, `UPDATE businesses SET slug = $2 WHERE id = $1`, p.BusinessID, slug); err != nil {
+				if database.IsUnique(err, "businesses_slug") {
+					return nil, httpx.Invalid(map[string]string{"slug": "is already taken; try another"})
+				}
+				return nil, err
+			}
 		}
 		after, err := h.svc.get(ctx, tx, p.BusinessID)
 		if err != nil {

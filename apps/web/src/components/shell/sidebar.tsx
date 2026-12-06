@@ -126,7 +126,7 @@ function BusinessSwitcher() {
         <Dropdown.Content side="top" align="start" sideOffset={6} className="z-50 w-64 rounded-lg border bg-card p-1 shadow-ambient-hover">
           <Dropdown.Label className="label-caps px-2 py-1.5 text-[11px] text-muted-foreground">Businesses</Dropdown.Label>
           {(list?.data ?? []).map((b) => (
-            <Dropdown.Item key={b.id} onSelect={() => router.push(`/b/${b.id}`)}
+            <Dropdown.Item key={b.id} onSelect={() => router.push(`/b/${b.slug}`)}
               className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm outline-none data-[highlighted]:bg-muted">
               <span className="flex-1 truncate">{b.trading_name || b.legal_name}</span>
               {b.id === current?.id && <Check className="size-4" aria-hidden />}

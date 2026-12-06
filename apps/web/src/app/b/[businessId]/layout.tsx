@@ -1,11 +1,11 @@
 "use client";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
 import { ErrorNote, Skeleton } from "@/components/ui/feedback";
-import { useBusiness } from "@/lib/hooks/business";
+import { useBusiness, useBusinessId } from "@/lib/hooks/business";
 
 export default function BusinessLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -14,6 +14,16 @@ export default function BusinessLayout({ children }: { children: React.ReactNode
   const open = openOn === pathname;
   const setOpen = (o: boolean) => setOpenOn(o ? pathname : null);
   const business = useBusiness();
+  const ref = useBusinessId();
+  const router = useRouter();
+  const slug = business.data?.slug;
+  // The address always shows the business's slug: links made with its id, or with the slug in
+  // other letter cases, are replaced with the canonical address.
+  useEffect(() => {
+    if (slug && ref !== slug) {
+      router.replace(window.location.pathname.replace(`/b/${ref}`, `/b/${slug}`) + window.location.search);
+    }
+  }, [slug, ref, router]);
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[264px_1fr]">

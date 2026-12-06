@@ -5,14 +5,14 @@ export const DEMO = {
   password: process.env.DEMO_PASSWORD ?? "harbour and vine local seed",
 };
 
-/** Signs in and returns the business id the app lands on. */
+/** Signs in and returns the business slug the app lands on. */
 export async function signIn(page: Page, email = DEMO.email, password = DEMO.password): Promise<string> {
   await page.goto("/login");
   await page.fill("#email", email);
   await page.fill("#password", password);
   await page.click("button[type=submit]");
-  await page.waitForURL(/\/b\/[0-9a-f-]{36}/);
-  return page.url().match(/\/b\/([0-9a-f-]{36})/)![1];
+  await page.waitForURL(/\/b\/[a-z0-9-]{3,}/);
+  return page.url().match(/\/b\/([a-z0-9-]{3,})/)![1];
 }
 
 /** "R 1 234.56", "-R 12.00", "R 1 004 730" (any space characters) to cents. */

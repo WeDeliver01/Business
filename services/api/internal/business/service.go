@@ -63,6 +63,7 @@ func LoadSettings(ctx context.Context, q database.Querier) (Settings, error) {
 
 type Business struct {
 	ID                    uuid.UUID `json:"id" db:"id"`
+	Slug                  string    `json:"slug" db:"slug"`
 	LegalName             string    `json:"legal_name" db:"legal_name"`
 	TradingName           *string   `json:"trading_name" db:"trading_name"`
 	RegistrationNumber    *string   `json:"registration_number" db:"registration_number"`
@@ -91,7 +92,7 @@ func (b *Business) fill() {
 }
 
 const businessSelect = `
-	SELECT b.id, b.legal_name, b.trading_name, b.registration_number, b.vat_number, b.vat_registered, b.base_currency,
+	SELECT b.id, b.slug, b.legal_name, b.trading_name, b.registration_number, b.vat_number, b.vat_registered, b.base_currency,
 	       b.financial_year_end_month, b.industry, b.email, b.phone, b.address, b.settings, b.created_at,
 	       coalesce(m.role, '') AS role, s.plan, s.status AS plan_status
 	FROM businesses b
@@ -144,10 +145,17 @@ func (s *Service) Create(ctx context.Context, p *authz.Principal, in CreateInput
 	err := s.db.Tx(ctx, scope, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO businesses (id, legal_name, trading_name, registration_number, vat_number, vat_registered,
-			                        financial_year_end_month, industry, email, phone, address, settings, created_by)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+			                        financial_year_end_month, industry, email, phone, address, settings, created_by, slug)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
 			id, strings.TrimSpace(in.LegalName), in.TradingName, in.RegistrationNumber, in.VATNumber, in.VATRegistered,
-			in.FinancialYearEndMonth, in.Industry, in.Email, in.Phone, in.Address, mustJSON(DefaultSettings()), p.UserID); err != nil {
+			in.FinancialYearEndMonth, in.Industry, in.Email, in.Phone, in.Address, mustJSON(DefaultSettings()), p.UserID, placeholderSlug(id)); err != nil {
+			return err
+		}
+		name := in.LegalName
+		if in.TradingName != nil && strings.TrimSpace(*in.TradingName) != "" {
+			name = *in.TradingName
+		}
+		if _, err := claimSlug(ctx, tx, id, Slugify(name)); err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO business_members (business_id, user_id, role) VALUES ($1,$2,'owner')`, id, p.UserID); err != nil {
@@ -224,14 +232,19 @@ func (s *Service) List(ctx context.Context, p *authz.Principal) ([]Business, err
 
 // ---- membership middleware -------------------------------------------------------------------
 
-// Membership resolves {businessID} to the caller's role and permissions. A business the caller
-// does not belong to answers 404, not 403, so ids cannot be probed.
+// Membership resolves {businessID}, an id or a slug, to the caller's role and permissions. A
+// slug is looked up only among the caller's own businesses. A business the caller does not belong
+// to answers 404, not 403, so neither ids nor slugs can be probed.
 func (s *Service) Membership(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		p := authz.From(r.Context())
-		bid, err := uuid.Parse(chi.URLParam(r, "businessID"))
-		if err != nil || p == nil {
+		if p == nil {
 			httpx.Fail(w, r, httpx.NotFound("business"))
+			return
+		}
+		bid, err := s.resolve(r.Context(), p, chi.URLParam(r, "businessID"))
+		if err != nil {
+			httpx.Fail(w, r, err)
 			return
 		}
 		scoped := *p
@@ -269,6 +282,25 @@ func (s *Service) Membership(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r.WithContext(authz.With(r.Context(), &scoped)))
 	})
+}
+
+func (s *Service) resolve(ctx context.Context, p *authz.Principal, ref string) (uuid.UUID, error) {
+	if id, err := uuid.Parse(ref); err == nil {
+		return id, nil
+	}
+	ref = strings.ToLower(ref)
+	if !ValidSlug(ref) {
+		return uuid.Nil, httpx.NotFound("business")
+	}
+	var id uuid.UUID
+	err := s.db.Tx(ctx, database.Scope{UserID: p.UserID}, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `SELECT b.id FROM businesses b JOIN business_members m ON m.business_id = b.id AND m.user_id = app_user_id()
+			WHERE lower(b.slug) = $1`, ref).Scan(&id)
+	})
+	if database.NotFound(err) {
+		return uuid.Nil, httpx.NotFound("business")
+	}
+	return id, err
 }
 
 // ---- invitations -----------------------------------------------------------------------------

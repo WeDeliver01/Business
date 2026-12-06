@@ -1,6 +1,7 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { SettingsNav } from "@/components/docs/navs";
 import { orNull } from "@/components/forms/form-dialog";
@@ -15,6 +16,7 @@ import { date, money, parseCents, titleCase } from "@/lib/format";
 import { applyApiError } from "@/lib/forms";
 import { useBiz, useBusiness, useCan } from "@/lib/hooks/business";
 
+const noop = () => () => {};
 const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString("en-ZA", { month: "long" }));
 
 export default function BusinessSettingsPage() {
@@ -25,9 +27,13 @@ export default function BusinessSettingsPage() {
 }
 
 function BusinessSettings({ biz }: { biz: Schemas["Business"] }) {
-  const { path } = useBiz();
+  const { path, businessID } = useBiz();
   const can = useCan();
   const qc = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const sp = useSearchParams();
+  const host = useSyncExternalStore(noop, () => window.location.host, () => "");
   const sub = $api.useQuery("get", "/api/v1/businesses/{businessID}/subscription", { params: { path } });
   const [vat, setVat] = useState(biz.vat_registered);
   const [busy, setBusy] = useState(false);
@@ -35,7 +41,7 @@ function BusinessSettings({ biz }: { biz: Schemas["Business"] }) {
   const [v, setV] = useState<Record<string, string>>(() => {
     const s = biz.settings;
     return {
-      legal_name: biz.legal_name, trading_name: biz.trading_name ?? "", registration_number: biz.registration_number ?? "", vat_number: biz.vat_number ?? "",
+      slug: biz.slug, legal_name: biz.legal_name, trading_name: biz.trading_name ?? "", registration_number: biz.registration_number ?? "", vat_number: biz.vat_number ?? "",
       industry: biz.industry ?? "", email: biz.email ?? "", phone: biz.phone ?? "", address: biz.address ?? "", financial_year_end_month: String(biz.financial_year_end_month),
       po_threshold: (s.po_approval_threshold_cents / 100).toFixed(2), terms: String(s.default_payment_terms_days), window: String(s.bank_match_window_days), low_cash: (s.low_cash_threshold_cents / 100).toFixed(2),
     };
@@ -46,9 +52,11 @@ function BusinessSettings({ biz }: { biz: Schemas["Business"] }) {
     e.preventDefault();
     setBusy(true);
     try {
-      await fetchClient.PATCH("/api/v1/businesses/{businessID}", {
+      const slug = (v.slug ?? "").trim().toLowerCase();
+      const { data } = await fetchClient.PATCH("/api/v1/businesses/{businessID}", {
         params: { path },
         body: {
+          slug: slug !== biz.slug ? slug : null,
           legal_name: v.legal_name, trading_name: orNull(v.trading_name ?? ""), registration_number: orNull(v.registration_number ?? ""), vat_registered: vat, vat_number: orNull(v.vat_number ?? ""),
           industry: orNull(v.industry ?? ""), email: orNull(v.email ?? ""), phone: orNull(v.phone ?? ""), address: orNull(v.address ?? ""), financial_year_end_month: Number(v.financial_year_end_month),
           settings: {
@@ -58,6 +66,11 @@ function BusinessSettings({ biz }: { biz: Schemas["Business"] }) {
         },
       });
       toast.success("Settings saved");
+      // A new web address takes effect at once: move to it before the old one stops resolving.
+      if (data && data.slug !== businessID) {
+        const qs = sp.toString();
+        router.replace(pathname.replace(`/b/${businessID}`, `/b/${data.slug}`) + (qs ? `?${qs}` : ""));
+      }
       qc.invalidateQueries();
     } catch (err) {
       applyApiError(err);
@@ -83,6 +96,13 @@ function BusinessSettings({ biz }: { biz: Schemas["Business"] }) {
               <Field label="Email" htmlFor="b-email"><Input id="b-email" type="email" {...f("email")} /></Field>
               <Field label="Phone" htmlFor="b-phone"><Input id="b-phone" type="tel" {...f("phone")} /></Field>
               <Field label="Address" htmlFor="b-addr" className="sm:col-span-2"><Textarea id="b-addr" rows={2} {...f("address")} /></Field>
+              <Field label="Web address" htmlFor="b-slug" className="sm:col-span-2"
+                hint="How this business shows in the address bar. Lower-case letters, digits and hyphens. Links saved with the old address stop working when you change it.">
+                <div className="flex items-center rounded-md border border-input bg-card focus-within:ring-2 focus-within:ring-ring">
+                  <span className="whitespace-nowrap pl-3 text-sm text-muted-foreground">{host}/b/</span>
+                  <Input id="b-slug" className="border-0 pl-0.5 shadow-none focus-visible:ring-0" pattern="[a-zA-Z0-9][a-zA-Z0-9\-]{1,48}[a-zA-Z0-9]" {...f("slug")} />
+                </div>
+              </Field>
             </CardContent>
           </Card>
           <Card>

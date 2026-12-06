@@ -23,7 +23,7 @@ test("connect a custom store, push an order and see it recorded", async ({ page 
   const url = (await keys.locator("code").nth(0).textContent())!.trim();
   const key = (await keys.locator("code").nth(1).textContent())!.trim();
   expect(key).toMatch(/^myb_/);
-  expect(url).toContain(`/businesses/${biz}/stores/`);
+  expect(url).toMatch(/\/businesses\/[0-9a-f-]{36}\/stores\/[0-9a-f-]{36}\/ingest\/orders$/);
 
   const today = new Date().toISOString().slice(0, 10);
   const order = {

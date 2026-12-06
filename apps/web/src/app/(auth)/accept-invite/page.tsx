@@ -22,7 +22,7 @@ function Accept() {
     setError(null);
     try {
       const { data } = await fetchClient.POST("/api/v1/invitations/accept", { body: { token } });
-      router.replace(data ? `/b/${data.id}` : "/businesses");
+      router.replace(data ? `/b/${data.slug}` : "/businesses");
     } catch (e) {
       setError(e);
     } finally {

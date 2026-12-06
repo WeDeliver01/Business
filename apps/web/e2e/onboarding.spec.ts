@@ -19,11 +19,15 @@ test("a new owner registers, creates a business and cannot open another tenant",
 
   await page.fill("#legal_name", "Dube Fresh Produce (Pty) Ltd");
   await page.getByRole("button", { name: "Create business" }).click();
-  await page.waitForURL(/\/b\/[0-9a-f-]{36}$/);
-  const mine = page.url().match(/\/b\/([0-9a-f-]{36})/)![1];
+  await page.waitForURL(/\/b\/dube-fresh-produce(-\d+)?$/);
+  const mine = page.url().match(/\/b\/([a-z0-9-]+)$/)![1];
   expect(mine).not.toBe(demoBusiness);
   // The Business workspace is home; Finance starts at zero, every figure explained.
   await expect(page.getByRole("heading", { name: /Good to see you, Lindiwe/ })).toBeVisible();
+  // The address names the business by its slug; a link made with its id is replaced by the slug.
+  const { id } = await (await page.request.get(`/api/v1/businesses/${mine}`)).json();
+  await page.goto(`/b/${id}/finance`);
+  await expect(page).toHaveURL(new RegExp(`/b/${mine}/finance$`));
   await page.goto(`/b/${mine}/finance`);
   await expect(page.getByRole("heading", { name: "Finance: Dube Fresh Produce (Pty) Ltd" })).toBeVisible();
   await expect(page.locator('a[aria-label^="Owed to you:"]')).toHaveAttribute("aria-label", /R\s?0\.00/);

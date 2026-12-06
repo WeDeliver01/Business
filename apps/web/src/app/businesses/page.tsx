@@ -14,7 +14,7 @@ export default function BusinessesPage() {
   useEffect(() => {
     if (!data) return;
     if (list.length === 0) router.replace("/businesses/new");
-    else if (list.length === 1) router.replace(`/b/${list[0]!.id}`);
+    else if (list.length === 1) router.replace(`/b/${list[0]!.slug}`);
   }, [data, list, router]);
 
   return (
@@ -25,7 +25,7 @@ export default function BusinessesPage() {
         {isPending && [0, 1].map((i) => <Skeleton key={i} className="h-16" />)}
         <ErrorNote error={error} />
         {list.map((b) => (
-          <Link key={b.id} href={`/b/${b.id}`}
+          <Link key={b.id} href={`/b/${b.slug}`}
             className="group flex items-center justify-between rounded-xl border bg-card px-5 py-4 shadow-ambient transition-shadow hover:shadow-ambient-hover">
             <div>
               <p className="font-semibold">{b.trading_name || b.legal_name}</p>
