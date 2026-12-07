@@ -1,0 +1,53 @@
+/* Landing page motion. Solid colours only; every animation stops for prefers-reduced-motion (see globals.css). */
+
+.landing { scroll-behavior: smooth; }
+html:has(.landing) { scroll-behavior: smooth; }
+
+/* Arrow that grows a stem on hover */
+.hover-arrow__line { opacity: 0; transition: opacity 150ms cubic-bezier(0.215, 0.61, 0.355, 1); }
+.hover-arrow__tip { transition: transform 150ms cubic-bezier(0.215, 0.61, 0.355, 1); }
+.group\/arrow:hover .hover-arrow__line,
+.group\/arrow:focus-visible .hover-arrow__line { opacity: 1; }
+.group\/arrow:hover .hover-arrow__tip,
+.group\/arrow:focus-visible .hover-arrow__tip { transform: translateX(3px); }
+
+/* Hero ribbons drift along the slant */
+.ribbon { animation: ribbon-drift 12s ease-in-out infinite alternate; will-change: transform; }
+@keyframes ribbon-drift {
+  from { transform: translateX(-24px); }
+  to { transform: translateX(24px); }
+}
+
+/* Hero cards rise in, then float */
+.hero-float { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both, float 7s ease-in-out 0.8s infinite alternate; }
+.hero-float-late { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both, float 6s ease-in-out 1s infinite alternate-reverse; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+.bar-grow { transform-origin: bottom; animation: bar-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+.ring-draw { animation: ring-draw 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both; }
+@keyframes ring-draw { from { stroke-dashoffset: var(--ring-c); } }
+
+.line-draw { stroke-dasharray: 600; animation: line-draw 1.6s ease-out both; }
+@keyframes line-draw { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+
+/* Endless marquee: two identical rows, each moving its own width */
+.marquee-track { animation: marquee 40s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-100%); } }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing, html:has(.landing) { scroll-behavior: auto; }
+  .ribbon, .hero-float, .hero-float-late, .marquee-track, .bar-grow, .ring-draw, .line-draw { animation: none !important; }
+}
