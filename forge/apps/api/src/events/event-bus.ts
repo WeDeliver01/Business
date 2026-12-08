@@ -14,7 +14,9 @@ export interface EventNotice {
 export class EventBus {
   private client: pg.Client | null = null;
   private readonly subscribers = new Set<(n: EventNotice) => void>();
+  private readonly closers = new Set<() => void>();
   private stopped = false;
+  private retrying = false;
 
   constructor(private readonly connectionString: string) {}
 
@@ -35,15 +37,26 @@ export class EventBus {
     });
     client.on("error", () => this.reconnect());
     client.on("end", () => this.reconnect());
-    await client.connect();
-    await client.query("LISTEN forge_events");
+    try {
+      await client.connect();
+      await client.query("LISTEN forge_events");
+    } catch (err) {
+      await client.end().catch(() => undefined);
+      this.reconnect();
+      throw err;
+    }
     this.client = client;
   }
 
+  /** Retries every two seconds until LISTEN succeeds, so a database blip at boot is not permanent. */
   private reconnect(): void {
-    if (this.stopped) return;
+    if (this.stopped || this.retrying) return;
     this.client = null;
-    setTimeout(() => void this.start().catch(() => this.reconnect()), 2000).unref();
+    this.retrying = true;
+    setTimeout(() => {
+      this.retrying = false;
+      void this.start().catch(() => undefined);
+    }, 2000).unref();
   }
 
   subscribe(fn: (n: EventNotice) => void): () => void {
@@ -51,8 +64,16 @@ export class EventBus {
     return () => this.subscribers.delete(fn);
   }
 
+  /** Called once when the bus stops, so long-lived streams can end and let the server close. */
+  onClose(fn: () => void): () => void {
+    this.closers.add(fn);
+    return () => this.closers.delete(fn);
+  }
+
   async stop(): Promise<void> {
     this.stopped = true;
+    for (const fn of this.closers) fn();
+    this.closers.clear();
     const c = this.client;
     this.client = null;
     await c?.end().catch(() => undefined);

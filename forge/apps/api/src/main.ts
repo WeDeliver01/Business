@@ -56,8 +56,10 @@ async function main() {
 
   const shutdown = async () => {
     log.info("shutting down");
-    await app.close();
+    // A hung dependency must not keep the process alive past the orchestrator's grace period.
+    setTimeout(() => process.exit(1), 10_000).unref();
     await events.stop();
+    await app.close();
     await orchestrator.close();
     await core.close();
     await stopTracing();

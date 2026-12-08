@@ -24,7 +24,7 @@ import {
 } from "@forge/database";
 import { estimatePolicy, type TierStats } from "@forge/simulation";
 import { CurrentUser, MinRole, type AuthUser } from "../auth/auth.js";
-import { assertProjectAccess, page, pageParams, parse, tx } from "../common/http.js";
+import { accessibleProjectIds, assertProjectAccess, page, pageParams, parse, tx } from "../common/http.js";
 import { CTX, type ApiContext } from "../context.js";
 
 const num = (v: unknown) => Number(v ?? 0);
@@ -186,12 +186,17 @@ export class IntelligenceController {
     const { limit, cursor } = pageParams(q);
     return tx(this.ctx, user, async (t) => {
       if (q.projectId) await assertProjectAccess(t, user, q.projectId);
+      const allowed = await accessibleProjectIds(t, user);
       const rows = await t
         .select()
         .from(modelRequests)
         .where(
           and(
-            q.projectId ? eq(modelRequests.projectId, q.projectId) : undefined,
+            q.projectId
+              ? eq(modelRequests.projectId, q.projectId)
+              : allowed
+                ? inArray(modelRequests.projectId, allowed.length ? allowed : ["-"])
+                : undefined,
             q.taskId ? eq(modelRequests.taskId, q.taskId) : undefined,
             cursor ? lt(modelRequests.id, cursor) : undefined,
           ),

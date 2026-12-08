@@ -6,7 +6,11 @@ import { configureAppRole, createDb, migrate, type DbHandle } from "@forge/datab
 export const ADMIN_URL =
   process.env.TEST_DATABASE_URL ?? "postgres://postgres:forge-dev@localhost:5432/postgres";
 export const REDIS_URL = process.env.TEST_REDIS_URL ?? "redis://localhost:6379";
-export const APP_PASSWORD = "forge-app-test-password";
+/**
+ * forge_app is a cluster-wide role, so the password set here also applies to any local stack on
+ * the same server. Defaulting to the dev password keeps a running dev API working during tests.
+ */
+export const APP_PASSWORD = process.env.TEST_APP_DB_PASSWORD ?? "forge-app-dev";
 
 export interface TestDatabase {
   name: string;

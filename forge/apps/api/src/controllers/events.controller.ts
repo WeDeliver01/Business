@@ -71,10 +71,13 @@ export class EventsController {
         .catch(() => undefined);
     });
     const ping = setInterval(() => res.write(": keep-alive\n\n"), 20_000);
-    req.on("close", () => {
+    const finish = () => {
       clearInterval(ping);
       unsubscribe();
+      offClose();
       res.end();
-    });
+    };
+    const offClose = this.ctx.events.onClose(finish);
+    req.on("close", finish);
   }
 }

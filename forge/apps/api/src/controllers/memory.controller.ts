@@ -1,5 +1,16 @@
-import { Body, Controller, Get, Inject, NotFoundException, Param, Post, Query } from "@nestjs/common";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Inject,
+  NotFoundException,
+  Param,
+  Post,
+  Query,
+} from "@nestjs/common";
 import { z } from "zod";
+import { roleAtLeast } from "@forge/policy";
 import { CreateMemoryInput, newId } from "@forge/contracts";
 import { decisionRecords, desc, eq, recordEvent } from "@forge/database";
 import { KnowledgeGraph } from "@forge/memory";
@@ -28,6 +39,8 @@ export class MemoryController {
     @Query() q: { projectId?: string; memoryClass?: string; status?: string; limit?: string },
   ) {
     await this.access(user, q.projectId);
+    // Without a project, only owners and admins may list across the workspace.
+    if (!q.projectId && !roleAtLeast(user.role, "admin")) throw new BadRequestException("Choose a project");
     return this.ctx.memory.list(user.tenantId, {
       projectId: q.projectId,
       memoryClass: q.memoryClass,

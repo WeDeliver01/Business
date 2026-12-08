@@ -5,6 +5,8 @@ export const Estimate = z.object({ p50: z.number().nonnegative(), p90: z.number(
 
 export const SimTask = z.object({
   id: z.string(),
+  /** Display name only; the simulation keys on id. */
+  title: z.string().max(200).optional(),
   role: z.string(),
   dependsOn: z.array(z.string()).default([]),
   durationMinutes: Estimate,

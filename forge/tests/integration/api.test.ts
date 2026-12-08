@@ -225,6 +225,9 @@ describe.skipIf(!temporalUp)("control-plane API", () => {
     expect((await http.get("/api/v1/projects").set(auth)).body).toEqual([]);
     expect((await http.get(`/api/v1/projects/${projectId}`).set(auth)).status).toBe(404);
     expect((await http.get("/api/v1/members").set(auth)).status).toBe(403);
+    expect((await http.get("/api/v1/memory").set(auth)).status).toBe(400);
+    expect((await http.get(`/api/v1/memory?projectId=${projectId}`).set(auth)).status).toBe(404);
+    expect((await http.get("/api/v1/review-findings").set(auth)).body).toEqual([]);
     expect((await http.post(`/api/v1/projects/${projectId}/tasks`).set(auth).send({})).status).toBe(403);
 
     await bootstrapTenant({

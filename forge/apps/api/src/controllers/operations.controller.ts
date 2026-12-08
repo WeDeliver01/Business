@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Inject, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Inject,
+  NotFoundException,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from "@nestjs/common";
 import { z } from "zod";
 import { CreateDefectInput, newId } from "@forge/contracts";
 import {
@@ -163,7 +174,7 @@ export class OperationsController {
       if (!d) throw new NotFoundException("Defect not found");
       await assertProjectAccess(t, user, d.projectId, "engineer");
       if (input.status === "verified" && !(input.regressionTestRef ?? d.regressionTestRef)) {
-        throw new NotFoundException("A defect is verified only with a regression test reference");
+        throw new BadRequestException("A defect is verified only with a regression test reference");
       }
       const [row] = await t.update(defects).set(input).where(eq(defects.id, id)).returning();
       return row;
@@ -173,11 +184,18 @@ export class OperationsController {
   @Get("review-findings")
   async findings(@CurrentUser() user: AuthUser, @Query() q: { projectId?: string }) {
     return tx(this.ctx, user, async (t) => {
+      const allowed = await accessibleProjectIds(t, user);
       if (q.projectId) await assertProjectAccess(t, user, q.projectId);
       return t
         .select()
         .from(reviewFindings)
-        .where(q.projectId ? eq(reviewFindings.projectId, q.projectId) : undefined)
+        .where(
+          q.projectId
+            ? eq(reviewFindings.projectId, q.projectId)
+            : allowed
+              ? inArray(reviewFindings.projectId, allowed.length ? allowed : ["-"])
+              : undefined,
+        )
         .orderBy(desc(reviewFindings.createdAt))
         .limit(500);
     });
@@ -234,12 +252,17 @@ export class OperationsController {
     const { limit, cursor } = pageParams(q);
     return tx(this.ctx, user, async (t) => {
       if (q.projectId) await assertProjectAccess(t, user, q.projectId);
+      const allowed = await accessibleProjectIds(t, user);
       const rows = await t
         .select()
         .from(toolInvocations)
         .where(
           and(
-            q.projectId ? eq(toolInvocations.projectId, q.projectId) : undefined,
+            q.projectId
+              ? eq(toolInvocations.projectId, q.projectId)
+              : allowed
+                ? inArray(toolInvocations.projectId, allowed.length ? allowed : ["-"])
+                : undefined,
             q.decision ? eq(toolInvocations.decision, q.decision) : undefined,
             cursor ? lt(toolInvocations.id, cursor) : undefined,
           ),

@@ -514,6 +514,7 @@ export class LabsController {
           const runs = Number(h?.runs ?? 0);
           return {
             id: s.id,
+            title: s.title,
             role: s.role ?? "backend-engineer",
             dependsOn: deps.filter((d) => d.taskId === s.id).map((d) => d.dependsOnTaskId),
             durationMinutes:

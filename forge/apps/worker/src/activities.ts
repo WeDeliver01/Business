@@ -35,10 +35,17 @@ import {
   type Database,
   type TenantTx,
 } from "@forge/database";
-import type { MemoryService } from "@forge/memory";
+import { KnowledgeGraph, type MemoryService } from "@forge/memory";
+import { recordDeliveryInGraph, syncProfileToGraph } from "./graph-sync.js";
 import { assertIndependentReviewer, PolicyViolation } from "@forge/policy";
 import type { SandboxApi } from "@forge/sandbox";
-import { profileRepository, runProjectTests, type GitHubClient, type ToolContext } from "@forge/tools";
+import {
+  profileRepository,
+  runProjectTests,
+  type GitHubClient,
+  type RepositoryProfile,
+  type ToolContext,
+} from "@forge/tools";
 import { loadAgent, ROLE_TO_AGENT, type AgentRuntime } from "@forge/agent-runtime";
 import type { EngineeringActivities, PlannedSubtask } from "@forge/orchestration";
 
@@ -139,6 +146,7 @@ function toolContextFor(
 
 export function createActivities(deps: ActivityDeps): EngineeringActivities {
   const { db } = deps;
+  const graph = new KnowledgeGraph(db);
 
   const setTaskStatusTx = async (
     tx: TenantTx,
@@ -267,8 +275,10 @@ export function createActivities(deps: ActivityDeps): EngineeringActivities {
       );
       // Onboarding is deterministic: profile the repository once, without a model.
       let profilePatch: Partial<typeof projects.$inferInsert> = {};
+      let freshProfile: RepositoryProfile | null = null;
       if (Object.keys(p.profile).length === 0) {
         const profile = await profileRepository(deps.sandbox, info.id).catch(() => null);
+        freshProfile = profile;
         if (profile) {
           profilePatch = {
             profile: profile as unknown as Record<string, unknown>,
@@ -316,6 +326,15 @@ export function createActivities(deps: ActivityDeps): EngineeringActivities {
           },
         });
       });
+      if (freshProfile) {
+        // Best effort: the graph is derived data and can be rebuilt from the next profile.
+        await syncProfileToGraph(
+          graph,
+          tenantId,
+          { id: projectId, name: p.name, repository: p.repositoryFullName ?? p.repositoryUrl ?? p.slug },
+          freshProfile,
+        ).catch(() => undefined);
+      }
       return { sandboxId: info.id, commitSha: info.commitSha, branch: info.branch };
     },
 
@@ -744,6 +763,15 @@ export function createActivities(deps: ActivityDeps): EngineeringActivities {
           });
         }
       });
+      const testFiles = Array.isArray(p.profile.testFiles) ? (p.profile.testFiles as string[]) : [];
+      await recordDeliveryInGraph(graph, tenantId, projectId, {
+        branch: info.branch,
+        url: url ?? null,
+        taskId,
+        taskTitle: title,
+        files: d.files,
+        testFiles,
+      }).catch(() => undefined);
       return { status, url, number, branch: info.branch, headSha };
     },
 

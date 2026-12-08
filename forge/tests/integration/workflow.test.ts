@@ -19,7 +19,7 @@ import {
   workflows,
 } from "@forge/database";
 import { GatewayStore, HashingEmbedder, IntelligenceGateway, ScriptedAdapter } from "@forge/intelligence";
-import { MemoryService } from "@forge/memory";
+import { KnowledgeGraph, MemoryService } from "@forge/memory";
 import { ProcessDriver, SandboxController, type SandboxApi } from "@forge/sandbox";
 import { createDefaultRegistry, ToolGateway } from "@forge/tools";
 import { AgentRuntime, createDemoScript, seedWorkforce } from "@forge/agent-runtime";
@@ -250,6 +250,14 @@ describe.skipIf(!temporalUp)("engineering workflow on Temporal", () => {
       tx.select().from(projects).where(eq(projects.id, projectId)),
     );
     expect((project?.profile as { frameworks?: string[] }).frameworks).toContain("Express");
+    const graph = await new KnowledgeGraph(t.app.db).neighbourhood(tenantId, projectId);
+    const byKey = new Map(graph.nodes.map((n) => [`${n.nodeType}:${n.key}`, n.id]));
+    expect(byKey.has("Package:express")).toBe(true);
+    const summaryFile = byKey.get("File:src/summary.js");
+    expect(summaryFile).toBeTruthy();
+    expect(graph.edges.some((e) => e.from === summaryFile && e.type === "tested_by")).toBe(true);
+    const impact = await new KnowledgeGraph(t.app.db).impact(tenantId, byKey.get("Package:express")!);
+    expect(impact.some((n) => n.nodeType === "Repository")).toBe(true);
   }, 120_000);
 
   it("asks for plan approval on high-risk work and stops when it is rejected", async () => {
