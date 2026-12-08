@@ -1,0 +1,35 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/contracts"
+    },
+    {
+      "path": "packages/policy"
+    },
+    {
+      "path": "packages/observability"
+    },
+    {
+      "path": "packages/database"
+    },
+    {
+      "path": "packages/intelligence"
+    },
+    {
+      "path": "packages/memory"
+    },
+    {
+      "path": "packages/sandbox"
+    },
+    {
+      "path": "packages/tools"
+    },
+    {
+      "path": "packages/agent-runtime"
+    },
+    {
+      "path": "packages/simulation"
+    }
+  ]
+}

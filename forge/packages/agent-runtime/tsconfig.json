@@ -1,0 +1,34 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/**/*.test.ts"
+  ],
+  "references": [
+    {
+      "path": "../contracts"
+    },
+    {
+      "path": "../intelligence"
+    },
+    {
+      "path": "../tools"
+    },
+    {
+      "path": "../policy"
+    },
+    {
+      "path": "../database"
+    },
+    {
+      "path": "../memory"
+    }
+  ]
+}
