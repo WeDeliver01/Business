@@ -34,6 +34,7 @@ export const EVENT_TYPES = [
   "test.run.completed",
   "defect.detected",
   "review.completed",
+  "pull_request.opened",
   "approval.requested",
   "approval.granted",
   "approval.rejected",

@@ -1,0 +1,37 @@
+{
+  "name": "@forge/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@forge/contracts": "workspace:*",
+    "@forge/database": "workspace:*",
+    "@forge/intelligence": "workspace:*",
+    "@forge/memory": "workspace:*",
+    "@forge/sandbox": "workspace:*",
+    "@forge/tools": "workspace:*",
+    "@forge/agent-runtime": "workspace:*",
+    "@forge/policy": "workspace:*",
+    "@forge/observability": "workspace:*",
+    "@forge/orchestration": "workspace:*",
+    "@temporalio/worker": "^1.27.0",
+    "@temporalio/client": "^1.27.0",
+    "@temporalio/activity": "^1.27.0",
+    "@temporalio/common": "^1.27.0",
+    "ioredis": "^6.1.1",
+    "@forge/platform": "workspace:*"
+  }
+}

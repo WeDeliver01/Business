@@ -3,9 +3,10 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const alias = Object.fromEntries(
-  readdirSync(`${root}packages`).map((name) => [`@forge/${name}`, `${root}packages/${name}/src/index.ts`]),
-);
+const alias = Object.fromEntries([
+  ...readdirSync(`${root}packages`).map((name) => [`@forge/${name}`, `${root}packages/${name}/src/index.ts`]),
+  ["@forge/worker", `${root}apps/worker/src/index.ts`],
+]);
 
 export default defineConfig({
   resolve: { alias },

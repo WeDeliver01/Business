@@ -30,6 +30,15 @@
     },
     {
       "path": "packages/simulation"
+    },
+    {
+      "path": "packages/orchestration"
+    },
+    {
+      "path": "packages/platform"
+    },
+    {
+      "path": "apps/worker"
     }
   ]
 }

@@ -31,7 +31,9 @@
     "turbo": "^2.11.14",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.75.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@temporalio/client": "^1.27.0",
+    "@temporalio/worker": "^1.27.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

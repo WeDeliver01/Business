@@ -1,0 +1,23 @@
+{
+  "name": "@forge/platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "scripts": { "build": "tsc -b", "typecheck": "tsc -b" },
+  "dependencies": {
+    "@forge/contracts": "workspace:*",
+    "@forge/database": "workspace:*",
+    "@forge/intelligence": "workspace:*",
+    "@forge/memory": "workspace:*",
+    "@forge/sandbox": "workspace:*",
+    "@forge/tools": "workspace:*",
+    "@forge/agent-runtime": "workspace:*",
+    "@forge/observability": "workspace:*",
+    "ioredis": "^6.1.1",
+    "openai": "^7.71.0",
+    "zod": "^4.6.7"
+  }
+}
