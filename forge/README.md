@@ -41,7 +41,8 @@ then:
 docker compose up --build
 ```
 
-The console is on http://localhost:3000. Sign in as the owner from `.env`. Behind plain HTTP set
+The console is on http://localhost:3000 and the product page on http://localhost:3000/welcome. Sign in
+as the owner from `.env`. Behind plain HTTP set
 `FORGE_SECURE_COOKIES=false`, or the browser will not keep the session cookie.
 
 Without `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, FORGE runs on a scripted provider. The console

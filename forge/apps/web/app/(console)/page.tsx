@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { roleAtLeast, useMe } from "@/components/shell";
-import { Badge, Card, DataTable, Empty, ErrorBanner, Meter, PageHead, Stat } from "@/components/ui";
+import { AppIcon, Icon, type IconName } from "@/components/icons";
+import { Badge, Empty, ErrorBanner, Meter } from "@/components/ui";
+import { ALL_APPS, APP_COLOURS } from "@/lib/nav";
 import { describeEvent, eventTone } from "@/lib/events";
 import { humanise, pct, short, usd, when } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
@@ -52,141 +54,181 @@ export default function CommandCentre() {
   const monthBudget = (projects.data ?? []).reduce((s, p) => s + Number(p.monthlyBudgetUsd ?? 0), 0);
   const o = summary.data?.outcomes;
 
+  const pendingForMe = approvals.data?.filter((a) => a.canDecide) ?? [];
+  const inFlight = active.data?.items ?? [];
+  const firstName = me.user.name.split(/\s+/)[0] ?? me.user.name;
+
   return (
     <>
-      <PageHead
-        title="Command Centre"
-        action={
+      <section className="hello">
+        <h1>
+          {greeting()}, {firstName}.
+        </h1>
+        <p>{headline(inFlight.length, pendingForMe.length)}</p>
+        <div className="row">
           <Link className="button primary" href="/tasks/new">
             New task
           </Link>
-        }
-      >
-        What the workforce is doing, what needs a decision, and what it costs.
-      </PageHead>
+          {pendingForMe.length > 0 && (
+            <Link className="button" href="/approvals">
+              Review {pendingForMe.length === 1 ? "decision" : "decisions"}
+            </Link>
+          )}
+        </div>
+      </section>
       <ErrorBanner error={active.error ?? approvals.error ?? projects.error} />
-      <div className="grid cols-5" style={{ marginBottom: 14 }}>
-        <Stat
-          label="Active tasks"
-          value={active.data?.items.length ?? "..."}
-          sub="Queued, running or waiting"
-          href="/tasks"
-        />
-        <Stat
-          label="Awaiting your decision"
-          value={approvals.data?.filter((a) => a.canDecide).length ?? "..."}
-          sub={`${approvals.data?.length ?? 0} pending in total`}
-          href="/approvals"
-        />
-        <Stat
-          label="Spend this month"
-          value={usd(monthSpend, 2)}
-          sub={`of ${usd(monthBudget, 0)} across projects`}
-          href={canSeeCost ? "/intelligence" : undefined}
-        />
-        <Stat
-          label="Cost per delivered workflow"
-          value={
-            !canSeeCost
-              ? "n/a"
-              : o?.costPerSuccessfulWorkflowUsd != null
-                ? usd(o.costPerSuccessfulWorkflowUsd)
-                : "none yet"
-          }
-          sub={
-            o
-              ? `${o.workflowsDelivered} delivered, ${o.workflowsNotDelivered} not, 30 days`
-              : canSeeCost
-                ? "..."
-                : "Engineers and above"
-          }
-          href={canSeeCost ? "/intelligence" : undefined}
-        />
-        <Stat
-          label="Model cache hit rate"
-          value={summary.data ? pct(summary.data.totals.cacheHitRate, 1) : "n/a"}
-          sub={summary.data ? `${usd(summary.data.totals.savedUsd)} saved, 30 days` : ""}
-          href={canSeeCost ? "/intelligence" : undefined}
-        />
-      </div>
 
-      <div className="grid cols-3">
-        <div className="stack span-2">
-          <Card
-            title="Needs a decision"
-            hint="Agents never approve their own work. Each request shows the evidence behind it."
-            action={<Link href="/approvals">All approvals</Link>}
-          >
-            <DataTable
-              rows={(approvals.data ?? []).slice(0, 6)}
-              rowKey={(a) => a.id}
-              empty="Nothing is waiting on a person."
-              columns={[
-                {
-                  key: "a",
-                  label: "Request",
-                  render: (a) => <Link href={`/approvals?id=${a.id}`}>{a.summary}</Link>,
-                },
-                { key: "action", label: "Action", render: (a) => <span className="mono">{a.action}</span> },
-                { key: "risk", label: "Risk", render: (a) => <Badge status={a.risk} /> },
-                { key: "p", label: "Project", render: (a) => projectName(a.projectId) },
-                { key: "t", label: "Waiting", render: (a) => when(a.createdAt) },
-              ]}
-            />
-          </Card>
-          <Card title="Work in flight" action={<Link href="/tasks">All tasks</Link>}>
-            <DataTable
-              rows={active.data?.items ?? []}
-              rowKey={(t) => t.id}
-              empty="No work in flight. Start a task to put the workforce to work."
-              columns={[
-                {
-                  key: "title",
-                  label: "Task",
-                  render: (t) => <Link href={`/tasks/${t.id}`}>{t.title}</Link>,
-                },
-                { key: "status", label: "Status", render: (t) => <Badge status={t.status} /> },
-                { key: "risk", label: "Risk", render: (t) => <Badge status={t.riskLevel} /> },
-                { key: "p", label: "Project", render: (t) => projectName(t.projectId) },
-                { key: "spent", label: "Spent", num: true, render: (t) => usd(t.spentUsd) },
-                { key: "u", label: "Updated", render: (t) => when(t.updatedAt) },
-              ]}
-            />
-          </Card>
-          <Card title="Recently closed">
-            <DataTable
-              rows={recentDone.data?.items ?? []}
-              rowKey={(t) => t.id}
-              empty="Nothing has closed yet."
-              columns={[
-                {
-                  key: "title",
-                  label: "Task",
-                  render: (t) => <Link href={`/tasks/${t.id}`}>{t.title}</Link>,
-                },
-                { key: "status", label: "Outcome", render: (t) => <Badge status={t.status} /> },
-                {
-                  key: "reason",
-                  label: "Detail",
-                  render: (t) => <span className="muted small">{t.statusReason}</span>,
-                },
-                { key: "spent", label: "Spent", num: true, render: (t) => usd(t.spentUsd) },
-                { key: "u", label: "Closed", render: (t) => when(t.updatedAt) },
-              ]}
-            />
-          </Card>
-          <Card title="Project budgets" hint="Month to date. Alerts fire at 80% and 100%.">
-            {(projects.data ?? []).length === 0 ? (
-              <Empty>
-                No projects yet. <Link href="/projects">Connect a repository</Link>.
-              </Empty>
-            ) : (
-              <div className="stack" style={{ gap: 10 }}>
+      <div className="tiles">
+        {(alerts.data ?? []).length > 0 && (
+          <div className="tile full">
+            <TileHead href="/infrastructure" icon="bolt" color={APP_COLOURS.red} title="Alerts" />
+            <ul className="tile-list">
+              {alerts.data!.map((a) => (
+                <li key={a.id}>
+                  <Badge
+                    status={a.severity === "critical" ? "critical" : "pending"}
+                    label={humanise(a.kind)}
+                  />
+                  <span className="grow">{a.message}</span>
+                  <span className="meta">{when(a.createdAt)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div className="tile wide">
+          <TileHead href="/approvals" icon="check" color={APP_COLOURS.green} title="Needs a decision" />
+          {(approvals.data ?? []).length === 0 ? (
+            <Empty>Nothing is waiting on a person.</Empty>
+          ) : (
+            <ul className="tile-list">
+              {(approvals.data ?? []).slice(0, 5).map((a) => (
+                <li key={a.id}>
+                  <div className="grow">
+                    <Link className="title" href={`/approvals?id=${a.id}`}>
+                      {a.summary}
+                    </Link>
+                    <span className="meta">
+                      {projectName(a.projectId)} · {humanise(a.action)} · waiting {when(a.createdAt)}
+                    </span>
+                  </div>
+                  <Badge status={a.risk} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="tile-foot faint">
+            Agents never approve their own work. Each request carries its evidence.
+          </div>
+        </div>
+
+        <div className="tile">
+          <TileHead
+            href={canSeeCost ? "/intelligence" : "/projects"}
+            icon="gauge"
+            color={APP_COLOURS.ink}
+            title="Spend this month"
+          />
+          <div className="tile-big">{usd(monthSpend, 2)}</div>
+          <div className="tile-caption">of {usd(monthBudget, 0)} budgeted across projects</div>
+          <div style={{ marginTop: 14 }}>
+            <Meter value={monthSpend} max={monthBudget || 1} />
+          </div>
+          <dl className="kv tile-foot">
+            <dt>Per delivered workflow</dt>
+            <dd className="num-right">
+              {!canSeeCost
+                ? "n/a"
+                : o?.costPerSuccessfulWorkflowUsd != null
+                  ? usd(o.costPerSuccessfulWorkflowUsd)
+                  : "none yet"}
+            </dd>
+            <dt>Delivered, 30 days</dt>
+            <dd className="num-right">
+              {o ? `${o.workflowsDelivered} of ${o.workflowsDelivered + o.workflowsNotDelivered}` : "n/a"}
+            </dd>
+            <dt>Cache hit rate</dt>
+            <dd className="num-right">{summary.data ? pct(summary.data.totals.cacheHitRate, 1) : "n/a"}</dd>
+          </dl>
+        </div>
+
+        <div className="tile half">
+          <TileHead href="/tasks" icon="list" color={APP_COLOURS.blue} title="In flight" />
+          {inFlight.length === 0 ? (
+            <Empty>No work in flight. Start a task to put the workforce to work.</Empty>
+          ) : (
+            <ul className="tile-list">
+              {inFlight.slice(0, 6).map((t) => (
+                <li key={t.id}>
+                  <div className="grow">
+                    <Link className="title" href={`/tasks/${t.id}`}>
+                      {t.title}
+                    </Link>
+                    <span className="meta">
+                      {projectName(t.projectId)} · {usd(t.spentUsd)} · {when(t.updatedAt)}
+                    </span>
+                  </div>
+                  <Badge status={t.status} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="tile half">
+          <TileHead href="/tasks" icon="branch" color={APP_COLOURS.sky} title="Recently closed" />
+          {(recentDone.data?.items ?? []).length === 0 ? (
+            <Empty>Nothing has closed yet.</Empty>
+          ) : (
+            <ul className="tile-list">
+              {(recentDone.data?.items ?? []).slice(0, 6).map((t) => (
+                <li key={t.id}>
+                  <div className="grow">
+                    <Link className="title" href={`/tasks/${t.id}`}>
+                      {t.title}
+                    </Link>
+                    <span className="meta">{t.statusReason ?? projectName(t.projectId)}</span>
+                  </div>
+                  <Badge status={t.status} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="tile wide">
+          <TileHead href="/audit" icon="spark" color={APP_COLOURS.orange} title="Live activity" />
+          {feed.length === 0 ? (
+            <Empty>No activity in the last day.</Empty>
+          ) : (
+            <div className="feed-scroll">
+              <EventList events={feed} projectName={projectName} />
+            </div>
+          )}
+        </div>
+
+        <div className="tile">
+          <div className="tile-head">
+            <span className="tile-title">Apps</span>
+          </div>
+          <div className="quick">
+            {ALL_APPS.filter((a) => a.href !== "/").map((a) => (
+              <Link key={a.href} href={a.href}>
+                <AppIcon name={a.icon} color={a.color} size={44} />
+                {a.label}
+              </Link>
+            ))}
+          </div>
+          {(projects.data ?? []).length > 0 && (
+            <div className="tile-foot">
+              <h3 style={{ marginBottom: 10 }}>Project budgets</h3>
+              <div className="stack" style={{ gap: 12 }}>
                 {(projects.data ?? []).map((p) => (
                   <div key={p.id}>
-                    <div className="row" style={{ justifyContent: "space-between", marginBottom: 4 }}>
+                    <div className="row" style={{ justifyContent: "space-between", marginBottom: 6 }}>
                       <Link href={`/projects/${p.id}`}>{p.name}</Link>
-                      <span className="small">
+                      <span className="small muted">
                         {usd(p.monthSpendUsd)} of {usd(p.monthlyBudgetUsd, 0)}
                       </span>
                     </div>
@@ -194,42 +236,49 @@ export default function CommandCentre() {
                   </div>
                 ))}
               </div>
-            )}
-          </Card>
-        </div>
-        <div className="stack">
-          {(alerts.data ?? []).length > 0 && (
-            <Card title="Alerts">
-              <ul className="timeline">
-                {alerts.data!.map((a) => (
-                  <li key={a.id}>
-                    <span className="t">{when(a.createdAt)}</span>
-                    <span className={`dot ${a.severity === "critical" ? "critical" : "warning"}`} />
-                    <span>
-                      <Badge
-                        status={a.severity === "critical" ? "critical" : "pending"}
-                        label={humanise(a.kind)}
-                      />{" "}
-                      {a.message}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
+            </div>
           )}
-          <Card title="Live activity" hint="Streamed as it happens">
-            {feed.length === 0 ? (
-              <Empty>No activity in the last day.</Empty>
-            ) : (
-              <div className="feed-scroll">
-                <EventList events={feed} projectName={projectName} />
-              </div>
-            )}
-          </Card>
         </div>
       </div>
     </>
   );
+}
+
+function TileHead({
+  href,
+  icon,
+  color,
+  title,
+}: {
+  href: string;
+  icon: IconName;
+  color: string;
+  title: string;
+}) {
+  return (
+    <Link className="tile-head" href={href}>
+      <AppIcon name={icon} color={color} size={28} />
+      <span className="tile-title">{title}</span>
+      <Icon name="chevron" size={16} className="chev" />
+    </Link>
+  );
+}
+
+function greeting(): string {
+  const h = new Date().getHours();
+  return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+function headline(inFlight: number, decisions: number): string {
+  const work =
+    inFlight === 0
+      ? "Nothing is in flight"
+      : `${inFlight} ${inFlight === 1 ? "task is" : "tasks are"} in flight`;
+  const wait =
+    decisions === 0
+      ? "nothing is waiting for you."
+      : `${decisions} ${decisions === 1 ? "decision is" : "decisions are"} waiting for you.`;
+  return `${work}, and ${wait}`;
 }
 
 function EventList({
