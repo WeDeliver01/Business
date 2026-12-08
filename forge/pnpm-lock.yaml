@@ -136,6 +136,15 @@ importers:
         specifier: ^7.1.4
         version: 7.3.2
 
+  apps/sandbox-controller:
+    dependencies:
+      '@forge/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
+      '@forge/sandbox':
+        specifier: workspace:*
+        version: link:../../packages/sandbox
+
   apps/web:
     dependencies:
       next:

@@ -1,0 +1,110 @@
+name: FORGE
+
+on:
+  push:
+    branches: [main]
+    paths: ["forge/**", ".github/workflows/forge.yml"]
+  pull_request:
+    paths: ["forge/**", ".github/workflows/forge.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forge-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: forge
+
+jobs:
+  check:
+    name: Lint, format, types, console build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: forge/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: forge/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Types (all packages and services)
+        run: pnpm exec tsc -b
+      - name: Console types and production build
+        working-directory: forge/apps/web
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: pnpm exec tsc --noEmit -p . && pnpm exec next build
+
+  test:
+    name: Unit and integration tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://postgres:ci-only-password@localhost:5432/postgres
+      TEST_REDIS_URL: redis://localhost:6379
+      TEMPORAL_ADDRESS: localhost:7233
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: forge/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: forge/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc -b
+      - name: Temporal dev server
+        run: |
+          curl -sSf https://temporal.download/cli.sh | sh
+          "$HOME/.temporalio/bin/temporal" server start-dev --headless --ip 127.0.0.1 --port 7233 --db-filename "$RUNNER_TEMP/temporal.db" > "$RUNNER_TEMP/temporal.log" 2>&1 &
+          for i in $(seq 1 30); do (echo > /dev/tcp/127.0.0.1/7233) 2>/dev/null && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/temporal.log"; exit 1
+      - name: Sandbox image (Docker isolation tests use it)
+        run: docker build -q -f infra/docker/sandbox.Dockerfile -t forge-sandbox:latest infra/docker
+      - name: Tests
+        run: pnpm test
+
+  images:
+    name: Container images build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Control plane, worker and sandbox controller
+        run: |
+          for target in api worker sandbox-controller; do
+            docker buildx build -f infra/docker/node.Dockerfile --target "$target" -t "forge-$target:ci" .
+          done
+      - name: Console
+        run: docker buildx build -f infra/docker/web.Dockerfile -t forge-web:ci .
+      - name: Compose file
+        run: |
+          cp .env.example .env.ci
+          sed -i -e 's/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=x/' -e 's/^FORGE_APP_DB_PASSWORD=$/FORGE_APP_DB_PASSWORD=x/' \
+            -e 's/^SANDBOX_SECRET=$/SANDBOX_SECRET=x/' -e 's/^FORGE_OWNER_EMAIL=$/FORGE_OWNER_EMAIL=ci@example.com/' \
+            -e 's/^FORGE_OWNER_PASSWORD=$/FORGE_OWNER_PASSWORD=x/' .env.ci
+          docker compose --env-file .env.ci config -q

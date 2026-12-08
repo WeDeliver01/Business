@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { SandboxError, type FileEntry, type SearchHit } from "./types.js";
 
@@ -87,7 +88,25 @@ export class Workspace {
       // The token is used for this clone only and stripped from the remote afterwards.
       cloneUrl = url.replace(/^https:\/\//, `https://x-access-token:${encodeURIComponent(token)}@`);
     }
-    await git(dirname(this.root), ["clone", "--quiet", "--no-tags", cloneUrl, this.root], env);
+    let trustFile: string | null = null;
+    if (url.startsWith("file://")) {
+      // A local source owned by another user (a mounted volume) is refused by git's ownership
+      // check, and the upload-pack it spawns only honours safe.directory from global config.
+      // Trust exactly that source, for this clone only.
+      const source = fileURLToPath(url);
+      const quote = (v: string) => `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+      trustFile = join(dirname(this.root), ".clone-gitconfig");
+      await writeFile(
+        trustFile,
+        `[safe]\n\tdirectory = ${quote(source)}\n\tdirectory = ${quote(join(source, ".git"))}\n`,
+      );
+      env.GIT_CONFIG_GLOBAL = trustFile;
+    }
+    try {
+      await git(dirname(this.root), ["clone", "--quiet", "--no-tags", cloneUrl, this.root], env);
+    } finally {
+      if (trustFile) await rm(trustFile, { force: true });
+    }
     await git(this.root, ["remote", "set-url", "origin", url]);
     const target = commitSha ?? (await git(this.root, ["rev-parse", ref])).trim();
     await git(this.root, ["checkout", "--quiet", "-B", branch, target]);

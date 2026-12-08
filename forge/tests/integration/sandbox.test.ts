@@ -114,6 +114,17 @@ describe("workspace confinement", () => {
     const ws = new Workspace(dir);
     await expect(ws.readFile("escape/hostname")).rejects.toBeInstanceOf(SandboxError);
   });
+
+  // A mounted local repository is usually owned by another user than the controller (root in the
+  // container image). Only testable with root, which can hand the fixture to another uid.
+  it.skipIf(process.getuid?.() !== 0)("clones a local repository owned by another user", async () => {
+    const { Workspace } = await import("@forge/sandbox");
+    const repo = createFixtureRepo();
+    execFileSync("chown", ["-R", "1000:1000", repo.path]);
+    const ws = new Workspace(join(mkdtempSync(join(tmpdir(), "forge-ws-")), "repo"));
+    const sha = await ws.clone(`file://${repo.path}`, "HEAD", undefined, "forge/test");
+    expect(sha).toBe(repo.sha);
+  });
 });
 
 describe.skipIf(!dockerAvailable)("docker driver isolation", () => {

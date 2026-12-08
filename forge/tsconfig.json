@@ -42,6 +42,9 @@
     },
     {
       "path": "apps/api"
+    },
+    {
+      "path": "apps/sandbox-controller"
     }
   ]
 }

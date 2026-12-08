@@ -1,0 +1,124 @@
+# FORGE on one host: docker compose --env-file .env up --build
+# Copy .env.example to .env first. Temporal runs as the single-node dev server here; use a
+# Temporal cluster or Temporal Cloud in production (see docs/runbook.md).
+name: forge
+
+x-forge-env: &forge-env
+  DATABASE_URL: postgres://forge_app:${FORGE_APP_DB_PASSWORD:?set FORGE_APP_DB_PASSWORD}@postgres:5432/forge
+  REDIS_URL: redis://redis:6379
+  TEMPORAL_ADDRESS: temporal:7233
+  TEMPORAL_NAMESPACE: default
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  FORGE_CACHE_KEY: ${FORGE_CACHE_KEY:-}
+  GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+  GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+  GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY:-}
+  GITHUB_APP_INSTALLATION_ID: ${GITHUB_APP_INSTALLATION_ID:-}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: forge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d forge"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  temporal:
+    image: temporalio/temporal:latest
+    # The image runs as uid 1000; a volume on its home directory inherits that ownership.
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--db-filename", "/home/temporal/temporal.db"]
+    volumes: [temporal:/home/temporal]
+    ports: ["127.0.0.1:8233:8233"]
+
+  # One-shot: migrations, the forge_app role, reference data, the first tenant and its owner.
+  bootstrap:
+    build: { context: ., dockerfile: infra/docker/node.Dockerfile, target: api }
+    command: ["node", "apps/api/dist/cli/bootstrap.js"]
+    environment:
+      MIGRATE_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/forge
+      DATABASE_URL: postgres://forge_app:${FORGE_APP_DB_PASSWORD}@postgres:5432/forge
+      FORGE_APP_DB_PASSWORD: ${FORGE_APP_DB_PASSWORD}
+      FORGE_TENANT_SLUG: ${FORGE_TENANT_SLUG:-default}
+      FORGE_TENANT_NAME: ${FORGE_TENANT_NAME:-FORGE}
+      FORGE_OWNER_EMAIL: ${FORGE_OWNER_EMAIL:?set FORGE_OWNER_EMAIL}
+      FORGE_OWNER_NAME: ${FORGE_OWNER_NAME:-Owner}
+      FORGE_OWNER_PASSWORD: ${FORGE_OWNER_PASSWORD:?set FORGE_OWNER_PASSWORD}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: infra/docker/node.Dockerfile, target: api }
+    environment:
+      <<: *forge-env
+      PORT: "4000"
+      SANDBOX_URL: http://sandbox-controller:7070
+      SANDBOX_SECRET: ${SANDBOX_SECRET:?set SANDBOX_SECRET}
+      FORGE_SECURE_COOKIES: ${FORGE_SECURE_COOKIES:-true}
+    depends_on:
+      bootstrap: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      temporal: { condition: service_started }
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., dockerfile: infra/docker/node.Dockerfile, target: worker }
+    environment:
+      <<: *forge-env
+      SANDBOX_URL: http://sandbox-controller:7070
+      SANDBOX_SECRET: ${SANDBOX_SECRET}
+    depends_on:
+      bootstrap: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      temporal: { condition: service_started }
+      sandbox-controller: { condition: service_started }
+      sandbox-image: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  # Builds the image every sandbox command runs in, then exits.
+  sandbox-image:
+    image: forge-sandbox:latest
+    build: { context: infra/docker, dockerfile: sandbox.Dockerfile }
+    command: ["true"]
+    restart: "no"
+
+  # The only service with the Docker socket. The sandbox root is mounted at the same path as on the
+  # host because sandbox containers bind-mount workspaces from it through the host's daemon.
+  sandbox-controller:
+    build: { context: ., dockerfile: infra/docker/node.Dockerfile, target: sandbox-controller }
+    environment:
+      SANDBOX_SECRET: ${SANDBOX_SECRET}
+      FORGE_SANDBOX_ROOT: /var/lib/forge/sandboxes
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/forge/sandboxes:/var/lib/forge/sandboxes
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      args: { FORGE_API_URL: http://api:4000 }
+    ports: ["${FORGE_WEB_PORT:-3000}:3000"]
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  temporal:
