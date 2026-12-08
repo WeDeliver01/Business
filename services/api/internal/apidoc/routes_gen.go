@@ -16,7 +16,9 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/documents"
 	"github.com/wedeliver01/business-os/services/api/internal/expenses"
 	"github.com/wedeliver01/business-os/services/api/internal/forecasting"
+	"github.com/wedeliver01/business-os/services/api/internal/funding"
 	"github.com/wedeliver01/business-os/services/api/internal/identity"
+	"github.com/wedeliver01/business-os/services/api/internal/intelligence"
 	"github.com/wedeliver01/business-os/services/api/internal/inventory"
 	"github.com/wedeliver01/business-os/services/api/internal/invoicing"
 	"github.com/wedeliver01/business-os/services/api/internal/ledger"
@@ -25,6 +27,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/people"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/authz"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/httpx"
+	"github.com/wedeliver01/business-os/services/api/internal/privacy"
 	"github.com/wedeliver01/business-os/services/api/internal/procurement"
 	"github.com/wedeliver01/business-os/services/api/internal/readiness"
 	"github.com/wedeliver01/business-os/services/api/internal/reconciliation"
@@ -45,6 +48,42 @@ var generated = []Op{
 	{Method: "GET", Path: "/api/v1/admin/businesses/{businessID}", Tag: "console", Handler: "business", Status: 200, Out: typeOf[console.BusinessDetail]()},
 	{Method: "POST", Path: "/api/v1/admin/businesses/{businessID}/members", Tag: "console", Handler: "addMember", Status: 201, In: typeOf[console.MemberInput](), Out: typeOf[console.MemberResult]()},
 	{Method: "PATCH", Path: "/api/v1/admin/businesses/{businessID}/members/{userID}", Tag: "console", Handler: "updateMember", Status: 200, In: typeOf[console.MemberUpdate](), Out: typeOf[console.BusinessDetail]()},
+	{Method: "GET", Path: "/api/v1/admin/funding/disclosures", Tag: "funding", Handler: "adminDisclosures", Status: 200, Out: typeOf[httpx.List[funding.AdminDisclosure]]()},
+	{Method: "GET", Path: "/api/v1/admin/funding/interests", Tag: "funding", Handler: "adminInterests", Status: 200, Query: []Param{{"status", "string"}, {"funding_type", "string"}, {"purpose", "string"}, {"industry", "string"}, {"q", "string"}}, Out: typeOf[httpx.List[funding.AdminInterest]]()},
+	{Method: "GET", Path: "/api/v1/admin/funding/interests/export", Tag: "funding", Handler: "adminExport", Status: 200, Query: []Param{{"status", "string"}, {"funding_type", "string"}, {"purpose", "string"}, {"industry", "string"}, {"q", "string"}}},
+	{Method: "GET", Path: "/api/v1/admin/funding/interests/{interestID}", Tag: "funding", Handler: "adminInterest", Status: 200, Out: typeOf[funding.AdminInterest]()},
+	{Method: "POST", Path: "/api/v1/admin/funding/interests/{interestID}/status", Tag: "funding", Handler: "adminSetStatus", Status: 200, In: typeOf[funding.StatusInput]()},
+	{Method: "GET", Path: "/api/v1/admin/funding/opportunities", Tag: "funding", Handler: "adminOpportunities", Status: 200, Out: typeOf[httpx.List[funding.Opportunity]]()},
+	{Method: "POST", Path: "/api/v1/admin/funding/opportunities", Tag: "funding", Handler: "adminCreateOpportunity", Status: 201, In: typeOf[funding.OpportunityInput](), Out: typeOf[funding.Opportunity]()},
+	{Method: "PATCH", Path: "/api/v1/admin/funding/opportunities/{opportunityID}", Tag: "funding", Handler: "adminUpdateOpportunity", Status: 200, In: typeOf[funding.OpportunityInput](), Out: typeOf[funding.Opportunity]()},
+	{Method: "POST", Path: "/api/v1/admin/funding/opportunities/{opportunityID}/notify", Tag: "funding", Handler: "adminNotifyOpportunity", Status: 200},
+	{Method: "POST", Path: "/api/v1/admin/funding/opportunities/{opportunityID}/status", Tag: "funding", Handler: "adminOpportunityStatus", Status: 200, In: typeOf[funding.OpportunityStatusInput](), Out: typeOf[funding.Opportunity]()},
+	{Method: "GET", Path: "/api/v1/admin/funding/overview", Tag: "funding", Handler: "adminOverview", Status: 200, Out: typeOf[funding.AdminOverview]()},
+	{Method: "GET", Path: "/api/v1/admin/funding/providers", Tag: "funding", Handler: "adminProviders", Status: 200, Out: typeOf[httpx.List[funding.Provider]]()},
+	{Method: "POST", Path: "/api/v1/admin/funding/providers", Tag: "funding", Handler: "adminCreateProvider", Status: 201, In: typeOf[funding.ProviderInput](), Out: typeOf[funding.Provider]()},
+	{Method: "PATCH", Path: "/api/v1/admin/funding/providers/{providerID}", Tag: "funding", Handler: "adminUpdateProvider", Status: 200, In: typeOf[funding.ProviderInput](), Out: typeOf[funding.Provider]()},
+	{Method: "POST", Path: "/api/v1/admin/funding/providers/{providerID}/sharing", Tag: "funding", Handler: "adminSharing", Status: 200, In: typeOf[funding.SharingInput](), Out: typeOf[funding.Provider]()},
+	{Method: "POST", Path: "/api/v1/admin/funding/providers/{providerID}/suspend", Tag: "funding", Handler: "adminSuspendProvider", Status: 200, In: typeOf[funding.SuspendInput](), Out: typeOf[funding.Provider]()},
+	{Method: "POST", Path: "/api/v1/admin/funding/providers/{providerID}/verify", Tag: "funding", Handler: "adminVerifyProvider", Status: 200, In: typeOf[funding.VerifyInput](), Out: typeOf[funding.Provider]()},
+	{Method: "GET", Path: "/api/v1/admin/governance/consents", Tag: "privacy", Handler: "adminConsents", Status: 200, Query: []Param{{"email", "string"}}, Out: typeOf[privacy.ConsentEvidence]()},
+	{Method: "GET", Path: "/api/v1/admin/governance/documents", Tag: "privacy", Handler: "adminDocuments", Status: 200, Out: typeOf[httpx.List[privacy.Document]]()},
+	{Method: "POST", Path: "/api/v1/admin/governance/documents", Tag: "privacy", Handler: "adminCreateDocument", Status: 201, In: typeOf[privacy.DocumentInput](), Out: typeOf[privacy.Document]()},
+	{Method: "DELETE", Path: "/api/v1/admin/governance/documents/{documentID}", Tag: "privacy", Handler: "adminDeleteDocument", Status: 204},
+	{Method: "GET", Path: "/api/v1/admin/governance/documents/{documentID}", Tag: "privacy", Handler: "adminDocument", Status: 200, Out: typeOf[privacy.Document]()},
+	{Method: "PATCH", Path: "/api/v1/admin/governance/documents/{documentID}", Tag: "privacy", Handler: "adminUpdateDocument", Status: 200, In: typeOf[privacy.DocumentInput](), Out: typeOf[privacy.Document]()},
+	{Method: "POST", Path: "/api/v1/admin/governance/documents/{documentID}/publish", Tag: "privacy", Handler: "adminPublish", Status: 200, Out: typeOf[privacy.PublishResult]()},
+	{Method: "GET", Path: "/api/v1/admin/governance/incidents", Tag: "privacy", Handler: "adminIncidents", Status: 200, Out: typeOf[httpx.List[privacy.Incident]]()},
+	{Method: "POST", Path: "/api/v1/admin/governance/incidents", Tag: "privacy", Handler: "adminCreateIncident", Status: 201, In: typeOf[privacy.IncidentInput](), Out: typeOf[privacy.Incident]()},
+	{Method: "PATCH", Path: "/api/v1/admin/governance/incidents/{incidentID}", Tag: "privacy", Handler: "adminUpdateIncident", Status: 200, In: typeOf[privacy.IncidentInput](), Out: typeOf[privacy.Incident]()},
+	{Method: "GET", Path: "/api/v1/admin/governance/purposes", Tag: "privacy", Handler: "adminPurposes", Status: 200, Out: typeOf[httpx.List[privacy.Purpose]]()},
+	{Method: "PATCH", Path: "/api/v1/admin/governance/purposes/{purposeID}", Tag: "privacy", Handler: "adminUpdatePurpose", Status: 200, In: typeOf[privacy.PurposeUpdate](), Out: typeOf[privacy.Purpose]()},
+	{Method: "GET", Path: "/api/v1/admin/governance/requests", Tag: "privacy", Handler: "adminRequests", Status: 200, Query: []Param{{"status", "string"}}, Out: typeOf[httpx.List[privacy.PrivacyRequest]]()},
+	{Method: "PATCH", Path: "/api/v1/admin/governance/requests/{requestID}", Tag: "privacy", Handler: "adminUpdateRequest", Status: 200, In: typeOf[privacy.RequestUpdate](), Out: typeOf[privacy.PrivacyRequest]()},
+	{Method: "GET", Path: "/api/v1/admin/governance/retention", Tag: "privacy", Handler: "adminRetention", Status: 200, Out: typeOf[httpx.List[privacy.RetentionRule]]()},
+	{Method: "PATCH", Path: "/api/v1/admin/governance/retention/{ruleID}", Tag: "privacy", Handler: "adminUpdateRetention", Status: 200, In: typeOf[privacy.RetentionInput](), Out: typeOf[privacy.RetentionRule]()},
+	{Method: "GET", Path: "/api/v1/admin/governance/score-models", Tag: "intelligence", Handler: "adminModels", Status: 200, Out: typeOf[intelligence.ScoreModels]()},
+	{Method: "POST", Path: "/api/v1/admin/governance/score-models", Tag: "intelligence", Handler: "adminCreateModel", Status: 201, In: typeOf[intelligence.ModelInput](), Out: typeOf[intelligence.ScoreModel]()},
+	{Method: "POST", Path: "/api/v1/admin/governance/score-models/{version}/activate", Tag: "intelligence", Handler: "adminActivateModel", Status: 200, Out: typeOf[intelligence.ScoreModel]()},
 	{Method: "GET", Path: "/api/v1/admin/overview", Tag: "console", Handler: "overview", Status: 200, Out: typeOf[console.Overview]()},
 	{Method: "GET", Path: "/api/v1/admin/users", Tag: "console", Handler: "users", Status: 200, Query: []Param{{"q", "string"}, {"status", "string"}, {"limit", "int"}}, Out: typeOf[httpx.List[console.UserRow]]()},
 	{Method: "GET", Path: "/api/v1/admin/users/{userID}", Tag: "console", Handler: "user", Status: 200, Out: typeOf[console.UserDetail]()},
@@ -108,6 +147,7 @@ var generated = []Op{
 	{Method: "PUT", Path: "/api/v1/businesses/{businessID}/bills/{id}", Tag: "expenses", Handler: "update", Status: 200, Permissions: []authz.Permission{authz.PurchasesManage}, In: typeOf[expenses.BillInput](), Out: typeOf[expenses.Bill]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/bills/{id}/post", Tag: "expenses", Handler: "post", Status: 200, Permissions: []authz.Permission{authz.PurchasesManage}, Out: typeOf[expenses.Bill]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/bills/{id}/void", Tag: "expenses", Handler: "void", Status: 200, Permissions: []authz.Permission{authz.PurchasesManage}, In: typeOf[expenses.VoidInput](), Out: typeOf[expenses.Bill]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/cash-flow", Tag: "intelligence", Handler: "cashFlow", Status: 200, Permissions: []authz.Permission{authz.IntelligenceView}, Query: []Param{{"as_of", "date"}}, Out: typeOf[intelligence.Summary]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/comments", Tag: "activity", Handler: "listComments", Status: 200, Query: []Param{{"entity_type", "string"}, {"entity_id", "uuid"}}, Out: typeOf[httpx.List[activity.Comment]]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/comments", Tag: "activity", Handler: "createComment", Status: 201, In: typeOf[activity.CommentInput](), Out: typeOf[activity.Comment]()},
 	{Method: "DELETE", Path: "/api/v1/businesses/{businessID}/comments/{id}", Tag: "activity", Handler: "deleteComment", Status: 204},
@@ -140,6 +180,11 @@ var generated = []Op{
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/employees/me", Tag: "people", Handler: "me", Status: 200, Permissions: []authz.Permission{authz.DashboardView}, Out: typeOf[people.EmployeeProfile]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/employees/{id}", Tag: "people", Handler: "getEmployee", Status: 200, Permissions: []authz.Permission{authz.DashboardView}, Out: typeOf[people.EmployeeProfile]()},
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/employees/{id}", Tag: "people", Handler: "updateEmployee", Status: 200, Permissions: []authz.Permission{authz.TeamManage}, In: typeOf[people.EmployeeInput](), Out: typeOf[people.EmployeeProfile]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/financial-health", Tag: "intelligence", Handler: "health", Status: 200, Permissions: []authz.Permission{authz.IntelligenceView}, Query: []Param{{"as_of", "date"}}, Out: typeOf[intelligence.HealthAssessment]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/financial-health/assessments", Tag: "intelligence", Handler: "assessments", Status: 200, Permissions: []authz.Permission{authz.IntelligenceView}, Out: typeOf[httpx.List[intelligence.StoredAssessment]]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/financial-health/assessments", Tag: "intelligence", Handler: "recordAssessment", Status: 201, Permissions: []authz.Permission{authz.IntelligenceManage}, Query: []Param{{"as_of", "date"}}, Out: typeOf[intelligence.StoredAssessment]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/financial-health/assessments/{assessmentID}", Tag: "intelligence", Handler: "assessment", Status: 200, Permissions: []authz.Permission{authz.IntelligenceView}, Out: typeOf[intelligence.StoredAssessment]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/financial-summary", Tag: "intelligence", Handler: "summary", Status: 200, Permissions: []authz.Permission{authz.IntelligenceView}},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/forecast", Tag: "forecasting", Handler: "forecast", Status: 200, Permissions: []authz.Permission{authz.ForecastsView}, Query: []Param{{"scenario_id", "uuid"}, {"as_of", "date"}, {"horizon", "int"}, {"run_rate", "string"}}, Out: typeOf[forecasting.Forecast]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/forecast/accuracy", Tag: "forecasting", Handler: "accuracy", Status: 200, Permissions: []authz.Permission{authz.ForecastsView}, Out: typeOf[forecasting.Accuracy]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/forecast/compare", Tag: "forecasting", Handler: "compare", Status: 200, Permissions: []authz.Permission{authz.ForecastsView}, Query: []Param{{"scenario_ids", "string"}, {"as_of", "date"}, {"horizon", "int"}, {"run_rate", "string"}}, Out: typeOf[httpx.List[forecasting.Summary]]()},
@@ -149,6 +194,22 @@ var generated = []Op{
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/forecast/scenarios/{id}", Tag: "forecasting", Handler: "getScenario", Status: 200, Permissions: []authz.Permission{authz.ForecastsView}, Out: typeOf[forecasting.Scenario]()},
 	{Method: "PUT", Path: "/api/v1/businesses/{businessID}/forecast/scenarios/{id}", Tag: "forecasting", Handler: "updateScenario", Status: 200, Permissions: []authz.Permission{authz.ForecastsManage}, In: typeOf[forecasting.ScenarioInput](), Out: typeOf[forecasting.Scenario]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/forecast/snapshots", Tag: "forecasting", Handler: "snapshot", Status: 201, Permissions: []authz.Permission{authz.ForecastsManage}, Query: []Param{{"as_of", "date"}}, Out: typeOf[httpx.List[forecasting.Checkpoint]]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/funding", Tag: "funding", Handler: "overview", Status: 200, Permissions: []authz.Permission{authz.FundingView}, Out: typeOf[funding.Overview]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/funding-readiness", Tag: "intelligence", Handler: "readiness", Status: 200, Permissions: []authz.Permission{authz.IntelligenceView}, Query: []Param{{"as_of", "date"}}, Out: typeOf[intelligence.FundingReadiness]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/funding/authorisations", Tag: "funding", Handler: "authorisations", Status: 200, Permissions: []authz.Permission{authz.FundingView}, Out: typeOf[httpx.List[funding.Authorisation]]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/funding/authorisations", Tag: "funding", Handler: "authorise", Status: 201, Permissions: []authz.Permission{authz.FundingManage}, In: typeOf[funding.AuthorisationInput](), Out: typeOf[funding.Authorisation]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/funding/authorisations/{authorisationID}/disclose", Tag: "funding", Handler: "disclose", Status: 200, Permissions: []authz.Permission{authz.FundingManage}, In: typeOf[funding.DiscloseInput]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/funding/authorisations/{authorisationID}/withdraw", Tag: "funding", Handler: "withdrawAuthorisation", Status: 200, Permissions: []authz.Permission{authz.FundingManage}, Out: typeOf[funding.Authorisation]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/funding/disclosures", Tag: "funding", Handler: "disclosures", Status: 200, Permissions: []authz.Permission{authz.FundingView}, Out: typeOf[httpx.List[funding.DisclosureLog]]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/funding/interests", Tag: "funding", Handler: "interests", Status: 200, Permissions: []authz.Permission{authz.FundingView}, Out: typeOf[httpx.List[funding.Interest]]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/funding/interests", Tag: "funding", Handler: "createInterest", Status: 200, Permissions: []authz.Permission{authz.FundingManage}, In: typeOf[funding.InterestInput]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/funding/interests/{interestID}", Tag: "funding", Handler: "interest", Status: 200, Permissions: []authz.Permission{authz.FundingView}, Out: typeOf[funding.Interest]()},
+	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/funding/interests/{interestID}", Tag: "funding", Handler: "updateInterest", Status: 200, Permissions: []authz.Permission{authz.FundingManage}, In: typeOf[funding.UpdateInput](), Out: typeOf[funding.Interest]()},
+	{Method: "PUT", Path: "/api/v1/businesses/{businessID}/funding/interests/{interestID}/review", Tag: "funding", Handler: "setReview", Status: 200, Permissions: []authz.Permission{authz.FundingManage}, In: typeOf[funding.ReviewInput](), Out: typeOf[funding.Interest]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/funding/interests/{interestID}/withdraw", Tag: "funding", Handler: "withdrawInterest", Status: 200, Permissions: []authz.Permission{authz.FundingManage}, Out: typeOf[funding.Interest]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/funding/opportunities", Tag: "funding", Handler: "opportunities", Status: 200, Permissions: []authz.Permission{authz.FundingView}, Out: typeOf[httpx.List[funding.Opportunity]]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/funding/package-preview", Tag: "funding", Handler: "preview", Status: 200, Permissions: []authz.Permission{authz.FundingView, authz.IntelligenceView}, Query: []Param{{"categories", "string"}}, Out: typeOf[funding.Package]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/funding/recipients", Tag: "funding", Handler: "recipients", Status: 200, Permissions: []authz.Permission{authz.FundingView}, Out: typeOf[httpx.List[funding.Recipient]]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/goods-receipts", Tag: "procurement", Handler: "listReceipts", Status: 200, Permissions: []authz.Permission{authz.ProcurementView}, Query: []Param{{"purchase_order_id", "uuid"}}, Out: typeOf[httpx.List[procurement.Receipt]]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/interactions", Tag: "crm", Handler: "listInteractions", Status: 200, Permissions: []authz.Permission{authz.CRMView}, Query: []Param{{"lead_id", "uuid"}, {"customer_id", "uuid"}}, Out: typeOf[httpx.List[crm.Interaction]]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/interactions", Tag: "crm", Handler: "createInteraction", Status: 201, Permissions: []authz.Permission{authz.CRMManage}, In: typeOf[crm.InteractionInput](), Out: typeOf[crm.InteractionResult]()},
@@ -183,6 +244,7 @@ var generated = []Op{
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/leave-requests/{id}/cancel", Tag: "people", Handler: "cancelLeave", Status: 200, Permissions: []authz.Permission{authz.DashboardView}, Out: typeOf[people.LeaveRequest]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/leave-requests/{id}/decide", Tag: "people", Handler: "decideLeave", Status: 200, Permissions: []authz.Permission{authz.DashboardView}, In: typeOf[people.DecideInput](), Out: typeOf[people.LeaveRequest]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/ledger", Tag: "ledger", Handler: "ledgerLines", Status: 200, Permissions: []authz.Permission{authz.LedgerView}, Query: []Param{{"account_id", "uuid"}, {"project_id", "uuid"}, {"job_id", "uuid"}, {"cost_centre_id", "uuid"}, {"customer_id", "uuid"}, {"supplier_id", "uuid"}, {"tax_rate_id", "uuid"}, {"from", "date"}, {"to", "date"}, {"cash", "string"}, {"type", "string"}, {"subtype", "string"}}, Out: typeOf[ledger.LedgerResult]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/liabilities", Tag: "intelligence", Handler: "liabilities", Status: 200, Permissions: []authz.Permission{authz.IntelligenceView}},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/members", Tag: "business", Handler: "members", Status: 200, Permissions: []authz.Permission{authz.MembersView}, Out: typeOf[httpx.List[business.Member]]()},
 	{Method: "DELETE", Path: "/api/v1/businesses/{businessID}/members/{userID}", Tag: "business", Handler: "removeMember", Status: 204, Permissions: []authz.Permission{authz.MembersManage}},
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/members/{userID}", Tag: "business", Handler: "updateMember", Status: 200, Permissions: []authz.Permission{authz.MembersManage}, In: typeOf[business.MemberUpdate](), Out: typeOf[map[string]string]()},
@@ -204,11 +266,15 @@ var generated = []Op{
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/pipeline-stages", Tag: "crm", Handler: "listStages", Status: 200, Permissions: []authz.Permission{authz.CRMView}, Out: typeOf[httpx.List[crm.Stage]]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/pipeline-stages", Tag: "crm", Handler: "createStage", Status: 201, Permissions: []authz.Permission{authz.BusinessManage}, In: typeOf[crm.StageInput](), Out: typeOf[crm.Stage]()},
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/pipeline-stages/{id}", Tag: "crm", Handler: "updateStage", Status: 200, Permissions: []authz.Permission{authz.BusinessManage}, In: typeOf[crm.StageInput](), Out: typeOf[crm.Stage]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/privacy", Tag: "privacy", Handler: "business", Status: 200, Permissions: []authz.Permission{authz.DashboardView}, Out: typeOf[privacy.BusinessPrivacy]()},
+	{Method: "PUT", Path: "/api/v1/businesses/{businessID}/privacy/permissions/{purpose}", Tag: "privacy", Handler: "setBusinessPermission", Status: 200, Permissions: []authz.Permission{authz.PrivacyManage}, In: typeOf[privacy.PermissionInput](), Out: typeOf[privacy.PurposeState]()},
+	{Method: "POST", Path: "/api/v1/businesses/{businessID}/privacy/requests", Tag: "privacy", Handler: "createBusinessRequest", Status: 200, In: typeOf[privacy.RequestInput]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/procurement/compare", Tag: "procurement", Handler: "compare", Status: 200, Permissions: []authz.Permission{authz.ProcurementView}, Query: []Param{{"product_id", "uuid"}, {"q", "string"}, {"quantity", "string"}}, Out: typeOf[procurement.Comparison]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/procurement/summary", Tag: "procurement", Handler: "summary", Status: 200, Permissions: []authz.Permission{authz.ProcurementView}, Out: typeOf[procurement.Summary]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/products", Tag: "costing", Handler: "listProducts", Status: 200, Query: []Param{{"q", "string"}, {"kind", "string"}}, Out: typeOf[httpx.List[costing.Product]]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/products", Tag: "costing", Handler: "createProduct", Status: 201, Permissions: []authz.Permission{authz.OperationsManage}, In: typeOf[costing.ProductInput](), Out: typeOf[costing.Product]()},
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/products/{id}", Tag: "costing", Handler: "updateProduct", Status: 200, Permissions: []authz.Permission{authz.OperationsManage}, In: typeOf[costing.ProductInput](), Out: typeOf[costing.Product]()},
+	{Method: "GET", Path: "/api/v1/businesses/{businessID}/profitability", Tag: "intelligence", Handler: "profitability", Status: 200, Permissions: []authz.Permission{authz.IntelligenceView}, Query: []Param{{"as_of", "date"}}, Out: typeOf[intelligence.Summary]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/projects", Tag: "costing", Handler: "listProjects", Status: 200, Query: []Param{{"status", "string"}}, Out: typeOf[httpx.List[costing.Project]]()},
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/projects", Tag: "costing", Handler: "createProject", Status: 201, Permissions: []authz.Permission{authz.OperationsManage}, In: typeOf[costing.ProjectInput](), Out: typeOf[costing.Project]()},
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/projects/{id}", Tag: "costing", Handler: "updateProject", Status: 200, Permissions: []authz.Permission{authz.OperationsManage}, In: typeOf[costing.ProjectInput](), Out: typeOf[costing.Project]()},
@@ -321,9 +387,13 @@ var generated = []Op{
 	{Method: "POST", Path: "/api/v1/businesses/{businessID}/workflow-templates", Tag: "workflows", Handler: "createTemplate", Status: 201, Permissions: []authz.Permission{authz.WorkflowsManage}, In: typeOf[workflows.TemplateInput](), Out: typeOf[workflows.Template]()},
 	{Method: "GET", Path: "/api/v1/businesses/{businessID}/workflow-templates/{id}", Tag: "workflows", Handler: "getTemplate", Status: 200, Permissions: []authz.Permission{authz.DashboardView}, Out: typeOf[workflows.Template]()},
 	{Method: "PATCH", Path: "/api/v1/businesses/{businessID}/workflow-templates/{id}", Tag: "workflows", Handler: "updateTemplate", Status: 200, Permissions: []authz.Permission{authz.WorkflowsManage}, In: typeOf[workflows.TemplateInput](), Out: typeOf[workflows.Template]()},
+	{Method: "GET", Path: "/api/v1/features", Tag: "privacy", Handler: "features", Status: 200, Out: typeOf[privacy.Features]()},
 	{Method: "POST", Path: "/api/v1/invitations/accept", Tag: "business", Handler: "accept", Status: 200, In: typeOf[struct {
 		Token string `json:"token"`
 	}](), Out: typeOf[business.Business]()},
+	{Method: "GET", Path: "/api/v1/legal", Tag: "privacy", Handler: "legal", Status: 200, Public: true},
+	{Method: "GET", Path: "/api/v1/legal/{documentType}", Tag: "privacy", Handler: "legalDocument", Status: 200, Public: true},
+	{Method: "GET", Path: "/api/v1/legal/{documentType}/versions/{version}", Tag: "privacy", Handler: "legalVersion", Status: 200, Public: true},
 	{Method: "GET", Path: "/api/v1/me", Tag: "identity", Handler: "me", Status: 200, Out: typeOf[identity.User]()},
 	{Method: "GET", Path: "/api/v1/me/billing/invoices", Tag: "billing", Handler: "invoices", Status: 200, Out: typeOf[httpx.List[billing.Invoice]]()},
 	{Method: "POST", Path: "/api/v1/me/billing/invoices", Tag: "billing", Handler: "issue", Status: 201, In: typeOf[billing.IssueInput](), Out: typeOf[billing.Invoice]()},
@@ -344,6 +414,11 @@ var generated = []Op{
 		CurrentPassword string `json:"current_password"`
 		NewPassword     string `json:"new_password"`
 	}]()},
+	{Method: "GET", Path: "/api/v1/me/privacy", Tag: "privacy", Handler: "account", Status: 200, Out: typeOf[privacy.AccountPrivacy]()},
+	{Method: "POST", Path: "/api/v1/me/privacy/acknowledge", Tag: "privacy", Handler: "acknowledge", Status: 200, In: typeOf[privacy.AcknowledgeInput](), Out: typeOf[privacy.AccountPrivacy]()},
+	{Method: "PUT", Path: "/api/v1/me/privacy/permissions/{purpose}", Tag: "privacy", Handler: "setAccountPermission", Status: 200, In: typeOf[privacy.PermissionInput](), Out: typeOf[privacy.PurposeState]()},
+	{Method: "GET", Path: "/api/v1/me/privacy/records", Tag: "privacy", Handler: "records", Status: 200, Out: typeOf[httpx.List[privacy.PermissionRecord]]()},
+	{Method: "POST", Path: "/api/v1/me/privacy/requests", Tag: "privacy", Handler: "createRequest", Status: 200, In: typeOf[privacy.RequestInput]()},
 	{Method: "GET", Path: "/api/v1/me/sessions", Tag: "identity", Handler: "sessions", Status: 200, Out: typeOf[httpx.List[identity.SessionInfo]]()},
 	{Method: "DELETE", Path: "/api/v1/me/sessions/{sessionID}", Tag: "identity", Handler: "revokeSession", Status: 204},
 	{Method: "GET", Path: "/api/v1/permissions", Tag: "business", Handler: "catalog", Status: 200},

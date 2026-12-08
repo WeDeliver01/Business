@@ -24,6 +24,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/wedeliver01/business-os/services/api/internal/billing"
 	"github.com/wedeliver01/business-os/services/api/internal/business"
+	"github.com/wedeliver01/business-os/services/api/internal/platform/audit"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/authz"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/config"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/crypto"
@@ -105,23 +106,8 @@ func (h *Handler) AdminRoutes(r chi.Router) {
 // record writes the console audit row and, for an action on a business, the business's own
 // audit row, so its owner can see what support changed.
 func record(ctx context.Context, tx pgx.Tx, p *authz.Principal, action, targetType, targetID string, biz *uuid.UUID, detail any) error {
-	d, err := json.Marshal(detail)
-	if err != nil {
-		return err
-	}
-	if detail == nil {
-		d = []byte("{}")
-	}
-	if _, err := tx.Exec(ctx, `INSERT INTO platform_audit (actor_user_id, actor_label, action, target_type, target_id, business_id, detail, ip)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, p.UserID, p.Email, action, targetType, targetID, biz, d, httpx.ClientIP(ctx)); err != nil {
-		return err
-	}
-	if biz == nil {
-		return nil
-	}
-	_, err = tx.Exec(ctx, `INSERT INTO audit_logs (business_id, actor_user_id, action, entity_type, entity_id, after, request_id, ip)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, *biz, p.UserID, "support."+action, targetType, targetID, d, httpx.RequestID(ctx), httpx.ClientIP(ctx))
-	return err
+	_ = p // the actor comes from the context; p is kept so call sites read as who did what
+	return audit.Platform(ctx, tx, action, targetType, targetID, biz, detail)
 }
 
 // ---- businesses ------------------------------------------------------------------------------

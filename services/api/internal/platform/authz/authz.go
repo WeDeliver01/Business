@@ -61,6 +61,11 @@ const (
 	AssetsManage         Permission = "assets.manage"
 	StoresView           Permission = "stores.view"
 	StoresManage         Permission = "stores.manage"
+	IntelligenceView     Permission = "intelligence.view"
+	IntelligenceManage   Permission = "intelligence.manage"
+	FundingView          Permission = "funding.view"
+	FundingManage        Permission = "funding.manage"
+	PrivacyManage        Permission = "privacy.manage"
 )
 
 // Catalog is every permission with a description, in display order.
@@ -109,12 +114,17 @@ var Catalog = []struct {
 	{ReportsView, "Reports", "Run financial statements and reports"},
 	{ReadinessView, "Financial Readiness", "See the readiness assessment"},
 	{ReadinessManage, "Financial Readiness", "Run assessments and generate reporting packs"},
+	{IntelligenceView, "Financial intelligence", "See the financial profile, health assessment and funding readiness"},
+	{IntelligenceManage, "Financial intelligence", "Record financial health assessments"},
+	{FundingView, "Funding", "See funding opportunities, the business's funding interest and sharing authorisations"},
+	{FundingManage, "Funding", "Register funding interest and authorise sharing business information with a funder"},
 	{DocumentsView, "Documents", "See and download documents"},
 	{DocumentsManage, "Documents", "Upload and remove documents"},
 	{MembersView, "Settings", "See team members"},
 	{MembersManage, "Settings", "Invite members and change roles and permissions"},
 	{BusinessManage, "Settings", "Edit the business profile and settings"},
 	{AuditView, "Settings", "See the audit log"},
+	{PrivacyManage, "Settings", "Manage the business's optional data permissions"},
 }
 
 var Roles = []string{"owner", "administrator", "manager", "finance_manager", "accountant", "sales", "operations", "procurement_manager", "employee", "viewer"}
@@ -129,7 +139,7 @@ func all() []Permission {
 
 var views = []Permission{DashboardView, LedgerView, SalesView, PurchasesView, BankingView, OperationsView,
 	ProcurementView, ForecastsView, ReportsView, DocumentsView, ReadinessView, MembersView,
-	CRMView, WorkView, TeamView, InventoryView, AssetsView, StoresView}
+	CRMView, WorkView, TeamView, InventoryView, AssetsView, StoresView, IntelligenceView, FundingView}
 
 // businessViews are the read permissions of the business management workspace.
 var businessViews = []Permission{DashboardView, CRMView, WorkView, TeamView, InventoryView, AssetsView, DocumentsView, MembersView, StoresView}
@@ -138,13 +148,13 @@ var businessViews = []Permission{DashboardView, CRMView, WorkView, TeamView, Inv
 func Defaults() map[string][]Permission {
 	finance := append(slices.Clone(views), AuditView, AccountsManage, JournalsPost, JournalsReverse, PeriodsClose,
 		SalesManage, PurchasesManage, PaymentsManage, TransactionsManage, BankingManage, ReconciliationManage,
-		OperationsManage, ProcurementRequest, ProcurementManage, ProcurementApprove, ForecastsManage, DocumentsManage, ReadinessManage, StoresManage)
+		OperationsManage, ProcurementRequest, ProcurementManage, ProcurementApprove, ForecastsManage, DocumentsManage, ReadinessManage, StoresManage, IntelligenceManage)
 	// The external accountant reviews and corrects the books but does not see people or sales work.
 	accountant := []Permission{DashboardView, LedgerView, SalesView, PurchasesView, BankingView, OperationsView,
 		ProcurementView, ForecastsView, ReportsView, DocumentsView, ReadinessView, MembersView, InventoryView, AssetsView, StoresView,
 		AuditView, AccountsManage, JournalsPost, JournalsReverse, PeriodsClose,
 		SalesManage, PurchasesManage, PaymentsManage, TransactionsManage, BankingManage, ReconciliationManage,
-		ForecastsManage, DocumentsManage, ReadinessManage}
+		ForecastsManage, DocumentsManage, ReadinessManage, IntelligenceView, IntelligenceManage}
 	// Managers run the operation; finance access is granted per business, not by default.
 	manager := append(slices.Clone(businessViews), CRMManage, WorkManage, TeamManage, LeaveApprove, WorkflowsManage,
 		InventoryManage, AssetsManage, OperationsView, ProcurementView, ProcurementRequest, ProcurementApprove, DocumentsManage, StoresManage)

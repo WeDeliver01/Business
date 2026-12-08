@@ -66,7 +66,7 @@ func makeAdmin(t *testing.T, env *testkit.Env, name string) *testkit.Client {
 	t.Helper()
 	a := env.Client()
 	email := strings.ToLower(strings.ReplaceAll(name, " ", ".")) + "@example.co.za"
-	a.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": email, "password": "correct horse battery staple", "full_name": name}, nil)
+	a.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": email, "password": "correct horse battery staple", "full_name": name, "accept_terms": true, "acknowledge_privacy": true, "acknowledge_future_services": true}, nil)
 	sqlExec(t, env, `UPDATE users SET platform_admin = true WHERE email = $1`, email)
 	enableMFA(t, a) // the payments desk is in the platform console, which needs two-step sign-in
 	return a
@@ -350,7 +350,7 @@ func TestMembershipReminders(t *testing.T) {
 	env := testkit.New(t)
 	env.Signup("Swartland Wines", false)
 	employeeOnly := env.Client()
-	employeeOnly.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": "no.business@example.co.za", "password": "correct horse battery staple", "full_name": "No Business"}, nil)
+	employeeOnly.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": "no.business@example.co.za", "password": "correct horse battery staple", "full_name": "No Business", "accept_terms": true, "acknowledge_privacy": true, "acknowledge_future_services": true}, nil)
 	sqlExec(t, env, `UPDATE memberships SET trial_ends_at = now() + interval '2 days'`)
 	svc := billing.NewService(env.DB, env.Config, env.Mailer)
 

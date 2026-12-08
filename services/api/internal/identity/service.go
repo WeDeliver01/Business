@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/wedeliver01/business-os/services/api/internal/billing"
+	"github.com/wedeliver01/business-os/services/api/internal/privacy"
 	"net/http"
 	"strings"
 	"time"
@@ -91,6 +92,15 @@ type RegisterInput struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 	FullName string `json:"full_name"`
+	// The three acknowledgements are required and recorded against the versions shown. Marketing
+	// is optional and separate: declining it never limits the account.
+	AcceptTerms               bool `json:"accept_terms"`
+	AcknowledgePrivacy        bool `json:"acknowledge_privacy"`
+	AcknowledgeFutureServices bool `json:"acknowledge_future_services"`
+	MarketingOptIn            bool `json:"marketing_opt_in"`
+	// DocumentIDs are the versions the form showed. If one is no longer current the registration
+	// is refused so the person can read the new wording. Empty means the current versions.
+	DocumentIDs []uuid.UUID `json:"document_ids"`
 }
 
 func (in *RegisterInput) Validate() map[string]string {
@@ -102,6 +112,15 @@ func (in *RegisterInput) Validate() map[string]string {
 	v.MaxLen("full_name", in.FullName, 120)
 	if p := PasswordProblem(in.Password, in.Email); p != "" {
 		v.Add("password", p)
+	}
+	if !in.AcceptTerms {
+		v.Add("accept_terms", "accept the Terms and Conditions to create an account")
+	}
+	if !in.AcknowledgePrivacy {
+		v.Add("acknowledge_privacy", "confirm you have read the Privacy Policy")
+	}
+	if !in.AcknowledgeFutureServices {
+		v.Add("acknowledge_future_services", "confirm you have read how financial intelligence and funding services will work")
 	}
 	return v.Result()
 }
@@ -121,6 +140,9 @@ func (s *Service) Register(ctx context.Context, in RegisterInput, ua string) (*A
 		}
 		s.event(ctx, tx, &u.ID, "user.registered", nil)
 		if err := billing.StartTrial(ctx, tx, u.ID); err != nil {
+			return err
+		}
+		if err := privacy.RecordRegistration(ctx, tx, u.ID, in.DocumentIDs, in.MarketingOptIn, ua); err != nil {
 			return err
 		}
 		t, err := s.newSession(ctx, tx, u.ID, false, ua)

@@ -39,6 +39,57 @@
         },
         "type": "object"
       },
+      "AccountPrivacy": {
+        "properties": {
+          "information_officer": {
+            "type": "string"
+          },
+          "pending": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacyDocument"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "purposes": {
+            "items": {
+              "$ref": "#/components/schemas/PurposeState"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacyRequest"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "retention": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionRule"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "information_officer",
+          "pending",
+          "purposes",
+          "requests",
+          "retention"
+        ],
+        "type": "object"
+      },
       "AccountStatus": {
         "properties": {
           "as_of": {
@@ -243,6 +294,21 @@
         ],
         "type": "object"
       },
+      "AcknowledgeInput": {
+        "properties": {
+          "document_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ActionItem": {
         "properties": {
           "body": {
@@ -435,6 +501,242 @@
         ],
         "type": "object"
       },
+      "AdminDisclosure": {
+        "properties": {
+          "authorisation_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "business_name": {
+            "type": "string"
+          },
+          "data_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "disclosed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "disclosed_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "package_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recipient_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "schema_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transfer_method": {
+            "type": "string"
+          },
+          "transfer_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "authorisation_id",
+          "business_name",
+          "data_categories",
+          "disclosed_at",
+          "disclosed_by",
+          "id",
+          "outcome",
+          "package_sha256",
+          "reason",
+          "recipient_name",
+          "schema_version",
+          "transfer_method",
+          "transfer_reference"
+        ],
+        "type": "object"
+      },
+      "AdminInterest": {
+        "properties": {
+          "additional_information": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "business_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "business_name": {
+            "type": "string"
+          },
+          "contact_email": {
+            "type": "string"
+          },
+          "contact_name": {
+            "type": "string"
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "desired_timeframe": {
+            "type": "string"
+          },
+          "editable": {
+            "type": "boolean"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "funding_purpose": {
+            "type": "string"
+          },
+          "funding_type": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "industry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preferred_term_months": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "requested_amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "review_permission": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_label": {
+            "type": "string"
+          },
+          "submitted_by": {
+            "type": "string"
+          },
+          "summary": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReviewSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary_note": {
+            "type": "string"
+          },
+          "summary_taken_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "withdrawn_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "additional_information",
+          "business_id",
+          "business_name",
+          "contact_email",
+          "contact_name",
+          "contact_phone",
+          "created_at",
+          "desired_timeframe",
+          "editable",
+          "funding_purpose",
+          "funding_type",
+          "id",
+          "industry",
+          "preferred_term_months",
+          "reference",
+          "requested_amount_cents",
+          "review_permission",
+          "status",
+          "status_label",
+          "submitted_by",
+          "summary_taken_at",
+          "updated_at",
+          "withdrawn_at"
+        ],
+        "type": "object"
+      },
       "AdminInvoice": {
         "properties": {
           "bill_to_address": {
@@ -579,60 +881,113 @@
         ],
         "type": "object"
       },
-      "Ageing": {
+      "AdminOverview": {
         "properties": {
-          "as_of": {
-            "format": "date",
-            "type": "string"
+          "active_authorisations": {
+            "format": "int64",
+            "type": "integer"
           },
-          "contacts": {
+          "by_funding_type": {
             "items": {
-              "$ref": "#/components/schemas/AgeingContact"
+              "$ref": "#/components/schemas/Count"
             },
             "type": [
               "array",
               "null"
             ]
           },
-          "control_account_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "control_drill": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Drill"
-              },
-              {
-                "type": "null"
-              }
+          "by_industry": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": [
+              "array",
+              "null"
             ]
           },
-          "difference_cents": {
+          "by_purpose": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "by_status": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "features": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object"
+          },
+          "funding_updates_opt_ins": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "new_last_30_days": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "open_interests": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "opportunities": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "requested_open_cents": {
             "description": "Amount in cents (ZAR)",
             "format": "int64",
             "type": "integer"
           },
-          "kind": {
-            "type": "string"
+          "review_permissions": {
+            "format": "int64",
+            "type": "integer"
           },
-          "totals": {
-            "$ref": "#/components/schemas/Buckets"
-          },
-          "weighted_days_overdue": {
+          "total_interests": {
+            "format": "int64",
             "type": "integer"
           }
         },
         "required": [
-          "as_of",
-          "contacts",
-          "control_account_cents",
-          "control_drill",
-          "difference_cents",
-          "kind",
-          "totals",
-          "weighted_days_overdue"
+          "active_authorisations",
+          "by_funding_type",
+          "by_industry",
+          "by_purpose",
+          "by_status",
+          "features",
+          "funding_updates_opt_ins",
+          "new_last_30_days",
+          "open_interests",
+          "opportunities",
+          "providers",
+          "requested_open_cents",
+          "review_permissions",
+          "total_interests"
         ],
         "type": "object"
       },
@@ -1718,6 +2073,137 @@
         ],
         "type": "object"
       },
+      "Authorisation": {
+        "properties": {
+          "authorised_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "authorised_by": {
+            "type": "string"
+          },
+          "data_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "disclosures": {
+            "type": "integer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "funding_interest_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notice_version": {
+            "type": "string"
+          },
+          "opportunity_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "recipient_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "recipient_name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "withdrawn_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "authorised_at",
+          "authorised_by",
+          "data_categories",
+          "disclosures",
+          "expires_at",
+          "funding_interest_id",
+          "id",
+          "notice_version",
+          "opportunity_id",
+          "purpose",
+          "recipient_id",
+          "recipient_name",
+          "state",
+          "status",
+          "withdrawn_at"
+        ],
+        "type": "object"
+      },
+      "AuthorisationInput": {
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          },
+          "data_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "expires_in_days": {
+            "type": "integer"
+          },
+          "funding_interest_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notice_document_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "opportunity_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recipient_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "AwayEntry": {
         "properties": {
           "employee_id": {
@@ -1897,6 +2383,39 @@
           },
           "reason": {
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Band": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "min": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "min"
+        ],
+        "type": "object"
+      },
+      "BandInput": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "min": {
+            "type": "integer"
           }
         },
         "type": "object"
@@ -3299,6 +3818,101 @@
         ],
         "type": "object"
       },
+      "BusinessPrivacy": {
+        "properties": {
+          "can_manage": {
+            "type": "boolean"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/DataCategory"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "purposes": {
+            "items": {
+              "$ref": "#/components/schemas/PurposeState"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "retention": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionRule"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "can_manage",
+          "categories",
+          "purposes",
+          "retention"
+        ],
+        "type": "object"
+      },
+      "BusinessProfile": {
+        "properties": {
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "financial_year_end_month": {
+            "type": "integer"
+          },
+          "industry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "legal_name": {
+            "type": "string"
+          },
+          "registration_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registration_verified": {
+            "type": "boolean"
+          },
+          "trading_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vat_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "address",
+          "financial_year_end_month",
+          "industry",
+          "legal_name",
+          "registration_number",
+          "registration_verified",
+          "trading_name",
+          "vat_number"
+        ],
+        "type": "object"
+      },
       "BusinessRow": {
         "properties": {
           "access": {
@@ -3585,6 +4199,44 @@
         ],
         "type": "object"
       },
+      "CashFlowSection": {
+        "properties": {
+          "cash_flow_12_months": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CashFlow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricGroup"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/IntelligenceMonthPoint"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "cash_flow_12_months",
+          "metrics",
+          "months"
+        ],
+        "type": "object"
+      },
       "CashbookReceipt": {
         "properties": {
           "amount_cents": {
@@ -3816,6 +4468,73 @@
           "supplier_id",
           "tax_rate_id",
           "times_used"
+        ],
+        "type": "object"
+      },
+      "CategoryRule": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "rule"
+        ],
+        "type": "object"
+      },
+      "CategoryScore": {
+        "properties": {
+          "evidence": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "rule": {
+            "type": "string"
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "evidence",
+          "key",
+          "label",
+          "metrics",
+          "rule",
+          "score",
+          "status",
+          "weight"
         ],
         "type": "object"
       },
@@ -4136,6 +4855,21 @@
         ],
         "type": "object"
       },
+      "Completeness": {
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "note",
+          "percent"
+        ],
+        "type": "object"
+      },
       "ConnectInput": {
         "properties": {
           "access_token": {
@@ -4359,6 +5093,56 @@
           "sync_from",
           "track_stock",
           "url"
+        ],
+        "type": "object"
+      },
+      "ConsentEvidence": {
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pending": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacyDocument"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionRecord"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacyRequest"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "user_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "pending",
+          "records",
+          "requests",
+          "user_id"
         ],
         "type": "object"
       },
@@ -4937,6 +5721,22 @@
         },
         "type": "object"
       },
+      "Count": {
+        "properties": {
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "key"
+        ],
+        "type": "object"
+      },
       "CountLine": {
         "properties": {
           "counted": {
@@ -5331,7 +6131,7 @@
           },
           "metrics": {
             "items": {
-              "$ref": "#/components/schemas/Metric"
+              "$ref": "#/components/schemas/ReportsMetric"
             },
             "type": [
               "array",
@@ -5340,7 +6140,7 @@
           },
           "months": {
             "items": {
-              "$ref": "#/components/schemas/MonthPoint"
+              "$ref": "#/components/schemas/ReportsMonthPoint"
             },
             "type": [
               "array",
@@ -5373,6 +6173,98 @@
           "months",
           "top_customers",
           "top_expenses"
+        ],
+        "type": "object"
+      },
+      "DataCategory": {
+        "properties": {
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "examples",
+          "key",
+          "label",
+          "purpose"
+        ],
+        "type": "object"
+      },
+      "DataQuality": {
+        "properties": {
+          "active_months": {
+            "type": "integer"
+          },
+          "bank_feeds": {
+            "type": "string"
+          },
+          "completeness_percent": {
+            "type": "integer"
+          },
+          "first_record": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "months_of_records": {
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reconciled_90_days_bp": {
+            "description": "Basis points: 10000 = 100%",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "statement_lines_90_days": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "verification": {
+            "type": "string"
+          },
+          "window_months": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active_months",
+          "bank_feeds",
+          "completeness_percent",
+          "first_record",
+          "months_of_records",
+          "notes",
+          "reconciled_90_days_bp",
+          "statement_lines_90_days",
+          "verification",
+          "window_months"
         ],
         "type": "object"
       },
@@ -5484,6 +6376,105 @@
           "journal_entry_id",
           "period_end",
           "total_cents"
+        ],
+        "type": "object"
+      },
+      "DiscloseInput": {
+        "properties": {
+          "data_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "DisclosureLog": {
+        "properties": {
+          "authorisation_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "disclosed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "disclosed_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "package_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recipient_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "schema_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transfer_method": {
+            "type": "string"
+          },
+          "transfer_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "authorisation_id",
+          "data_categories",
+          "disclosed_at",
+          "disclosed_by",
+          "id",
+          "outcome",
+          "package_sha256",
+          "reason",
+          "recipient_name",
+          "schema_version",
+          "transfer_method",
+          "transfer_reference"
         ],
         "type": "object"
       },
@@ -5677,7 +6668,81 @@
         ],
         "type": "object"
       },
-      "Document": {
+      "DocumentCandidate": {
+        "properties": {
+          "balance_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "contact_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "contact_name": {
+            "type": "string"
+          },
+          "due_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "balance_cents",
+          "contact_id",
+          "contact_name",
+          "due_date",
+          "id",
+          "kind",
+          "number",
+          "reason",
+          "score"
+        ],
+        "type": "object"
+      },
+      "DocumentInput": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "legal_reviewed": {
+            "type": "boolean"
+          },
+          "material": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DocumentsDocument": {
         "properties": {
           "category": {
             "type": "string"
@@ -5749,54 +6814,6 @@
           "sha256",
           "size_bytes",
           "uploaded_by"
-        ],
-        "type": "object"
-      },
-      "DocumentCandidate": {
-        "properties": {
-          "balance_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "contact_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "contact_name": {
-            "type": "string"
-          },
-          "due_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "number": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "score": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "balance_cents",
-          "contact_id",
-          "contact_name",
-          "due_date",
-          "id",
-          "kind",
-          "number",
-          "reason",
-          "score"
         ],
         "type": "object"
       },
@@ -6399,6 +7416,44 @@
         ],
         "type": "object"
       },
+      "Event": {
+        "properties": {
+          "actor_kind": {
+            "type": "string"
+          },
+          "actor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actor_kind",
+          "actor_name",
+          "created_at",
+          "note",
+          "status",
+          "status_label"
+        ],
+        "type": "object"
+      },
       "ExpensesTransaction": {
         "properties": {
           "account_id": {
@@ -6553,6 +7608,25 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "Features": {
+        "properties": {
+          "funding_marketplace": {
+            "type": "boolean"
+          },
+          "provider_integrations": {
+            "type": "boolean"
+          },
+          "third_party_sharing": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "funding_marketplace",
+          "provider_integrations",
+          "third_party_sharing"
+        ],
         "type": "object"
       },
       "FeedEntry": {
@@ -6883,6 +7957,336 @@
         ],
         "type": "object"
       },
+      "FormOptions": {
+        "properties": {
+          "funding_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "purposes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "statuses": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "timeframes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "funding_types",
+          "purposes",
+          "statuses",
+          "timeframes"
+        ],
+        "type": "object"
+      },
+      "FundingAgeing": {
+        "properties": {
+          "aged_payables": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportsAgeing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aged_receivables": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportsAgeing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "aged_payables",
+          "aged_receivables"
+        ],
+        "type": "object"
+      },
+      "FundingOverview": {
+        "properties": {
+          "disclosure": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PrivacyDocument"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "disclosure_acknowledged": {
+            "type": "boolean"
+          },
+          "funding_updates": {
+            "type": "string"
+          },
+          "interest": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Interest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interest_closed_note": {
+            "type": "string"
+          },
+          "interest_open": {
+            "type": "boolean"
+          },
+          "opportunities": {
+            "items": {
+              "$ref": "#/components/schemas/Opportunity"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "options": {
+            "$ref": "#/components/schemas/FormOptions"
+          },
+          "review_permission": {
+            "type": "string"
+          },
+          "sharing_available": {
+            "type": "boolean"
+          },
+          "stage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "disclosure",
+          "disclosure_acknowledged",
+          "funding_updates",
+          "interest",
+          "interest_open",
+          "opportunities",
+          "options",
+          "review_permission",
+          "sharing_available",
+          "stage"
+        ],
+        "type": "object"
+      },
+      "FundingReadiness": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "type": "string"
+          },
+          "complete": {
+            "type": "integer"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReadinessItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "readiness_grade": {
+            "type": "string"
+          },
+          "readiness_score": {
+            "type": "integer"
+          },
+          "recommendations": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "as_of",
+          "complete",
+          "disclaimer",
+          "generated_at",
+          "items",
+          "readiness_grade",
+          "readiness_score",
+          "recommendations",
+          "summary",
+          "total"
+        ],
+        "type": "object"
+      },
+      "FundingUpdateInput": {
+        "properties": {
+          "additional_information": {
+            "type": "string"
+          },
+          "contact_email": {
+            "type": "string"
+          },
+          "contact_name": {
+            "type": "string"
+          },
+          "contact_phone": {
+            "type": "string"
+          },
+          "desired_timeframe": {
+            "type": "string"
+          },
+          "funding_purpose": {
+            "type": "string"
+          },
+          "funding_type": {
+            "type": "string"
+          },
+          "preferred_term_months": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "requested_amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "HealthAssessment": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "type": "string"
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/Band"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "calculation_version": {
+            "type": "string"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryScore"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "classification": {
+            "type": "string"
+          },
+          "classification_label": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "integer"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "min_coverage": {
+            "type": "integer"
+          },
+          "model_version": {
+            "type": "integer"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/IntelligenceMonthPoint"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "as_of",
+          "bands",
+          "calculation_version",
+          "categories",
+          "classification",
+          "classification_label",
+          "coverage",
+          "data_quality",
+          "disclaimer",
+          "generated_at",
+          "min_coverage",
+          "model_version",
+          "months",
+          "score"
+        ],
+        "type": "object"
+      },
       "Import": {
         "properties": {
           "bank_account_id": {
@@ -6999,6 +8403,163 @@
         ],
         "type": "object"
       },
+      "Incident": {
+        "properties": {
+          "actions": {
+            "type": "string"
+          },
+          "affected_businesses": {
+            "type": "integer"
+          },
+          "contained_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "detected_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "notification_due": {
+            "type": "boolean"
+          },
+          "personal_information": {
+            "type": "boolean"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "regulator_notified_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolved_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "subjects_notified_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "actions",
+          "affected_businesses",
+          "contained_at",
+          "created_at",
+          "created_by",
+          "description",
+          "detected_at",
+          "id",
+          "notification_due",
+          "personal_information",
+          "reference",
+          "regulator_notified_at",
+          "resolved_at",
+          "severity",
+          "status",
+          "subjects_notified_at",
+          "title",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "IncidentInput": {
+        "properties": {
+          "actions": {
+            "type": "string"
+          },
+          "affected_businesses": {
+            "type": "integer"
+          },
+          "contained_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "detected_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "personal_information": {
+            "type": "boolean"
+          },
+          "regulator_notified_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolved_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "subjects_notified_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "IncomeSource": {
         "properties": {
           "account_id": {
@@ -7044,6 +8605,197 @@
             "type": "boolean"
           }
         },
+        "type": "object"
+      },
+      "IntelligenceMetric": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "completeness": {
+            "$ref": "#/components/schemas/Completeness"
+          },
+          "drill": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Drill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "methodology": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "string"
+          },
+          "period": {
+            "$ref": "#/components/schemas/IntelligencePeriod"
+          },
+          "source": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "verification": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assumptions",
+          "completeness",
+          "key",
+          "label",
+          "methodology",
+          "period",
+          "source",
+          "unit",
+          "updated_at",
+          "value",
+          "verification"
+        ],
+        "type": "object"
+      },
+      "IntelligenceMonthPoint": {
+        "properties": {
+          "has_bank_movements": {
+            "type": "boolean"
+          },
+          "has_records": {
+            "type": "boolean"
+          },
+          "month": {
+            "format": "date",
+            "type": "string"
+          },
+          "net_cash_movement_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "net_profit_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "operating_cash_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "operating_expenses_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "revenue_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "has_bank_movements",
+          "has_records",
+          "month",
+          "net_cash_movement_cents",
+          "net_profit_cents",
+          "operating_cash_cents",
+          "operating_expenses_cents",
+          "revenue_cents"
+        ],
+        "type": "object"
+      },
+      "IntelligencePeriod": {
+        "properties": {
+          "from": {
+            "format": "date",
+            "type": "string"
+          },
+          "to": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "IntelligenceSummary": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "type": "string"
+          },
+          "calculation_version": {
+            "type": "string"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/MetricGroup"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/IntelligenceMonthPoint"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "window": {
+            "$ref": "#/components/schemas/IntelligencePeriod"
+          }
+        },
+        "required": [
+          "as_of",
+          "calculation_version",
+          "data_quality",
+          "generated_at",
+          "groups",
+          "months",
+          "window"
+        ],
         "type": "object"
       },
       "Interaction": {
@@ -7173,6 +8925,187 @@
           "interaction",
           "task_id"
         ],
+        "type": "object"
+      },
+      "Interest": {
+        "properties": {
+          "additional_information": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "type": "string"
+          },
+          "contact_name": {
+            "type": "string"
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "desired_timeframe": {
+            "type": "string"
+          },
+          "editable": {
+            "type": "boolean"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "funding_purpose": {
+            "type": "string"
+          },
+          "funding_type": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "industry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preferred_term_months": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "requested_amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "review_permission": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_label": {
+            "type": "string"
+          },
+          "submitted_by": {
+            "type": "string"
+          },
+          "summary_taken_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "withdrawn_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "additional_information",
+          "contact_email",
+          "contact_name",
+          "contact_phone",
+          "created_at",
+          "desired_timeframe",
+          "editable",
+          "funding_purpose",
+          "funding_type",
+          "id",
+          "industry",
+          "preferred_term_months",
+          "reference",
+          "requested_amount_cents",
+          "review_permission",
+          "status",
+          "status_label",
+          "submitted_by",
+          "summary_taken_at",
+          "updated_at",
+          "withdrawn_at"
+        ],
+        "type": "object"
+      },
+      "InterestInput": {
+        "properties": {
+          "additional_information": {
+            "type": "string"
+          },
+          "allow_review": {
+            "type": "boolean"
+          },
+          "consent_to_keep": {
+            "type": "boolean"
+          },
+          "contact_email": {
+            "type": "string"
+          },
+          "contact_name": {
+            "type": "string"
+          },
+          "contact_phone": {
+            "type": "string"
+          },
+          "desired_timeframe": {
+            "type": "string"
+          },
+          "disclosure_document_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "funding_purpose": {
+            "type": "string"
+          },
+          "funding_type": {
+            "type": "string"
+          },
+          "funding_updates": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "preferred_term_months": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "requested_amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
         "type": "object"
       },
       "InventoryItem": {
@@ -8289,6 +10222,40 @@
         ],
         "type": "object"
       },
+      "LedgerPeriod": {
+        "properties": {
+          "closed_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "closed_at",
+          "end_date",
+          "id",
+          "start_date",
+          "status"
+        ],
+        "type": "object"
+      },
       "LedgerResult": {
         "properties": {
           "closing_balance_cents": {
@@ -9035,51 +11002,28 @@
         ],
         "type": "object"
       },
-      "Metric": {
+      "MetricGroup": {
         "properties": {
-          "drill": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Drill"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "hint": {
-            "type": "string"
-          },
           "key": {
             "type": "string"
           },
           "label": {
             "type": "string"
           },
-          "previous": {
-            "format": "int64",
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/IntelligenceMetric"
+            },
             "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "unit": {
-            "type": "string"
-          },
-          "value": {
-            "format": "int64",
-            "type": [
-              "integer",
+              "array",
               "null"
             ]
           }
         },
         "required": [
-          "drill",
           "key",
           "label",
-          "unit",
-          "value"
+          "metrics"
         ],
         "type": "object"
       },
@@ -9166,6 +11110,32 @@
         },
         "type": "object"
       },
+      "ModelInput": {
+        "properties": {
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/BandInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "min_coverage": {
+            "type": "integer"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "MoneyAccount": {
         "properties": {
           "account_type": {
@@ -9209,64 +11179,6 @@
           "last_entry_date",
           "ledger_account_id",
           "name"
-        ],
-        "type": "object"
-      },
-      "MonthPoint": {
-        "properties": {
-          "cash_in_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "cash_out_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "closing_cash_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "drill": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Drill"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "expenses_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "month": {
-            "type": "string"
-          },
-          "net_profit_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "revenue_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "cash_in_cents",
-          "cash_out_cents",
-          "closing_cash_cents",
-          "drill",
-          "expenses_cents",
-          "month",
-          "net_profit_cents",
-          "revenue_cents"
         ],
         "type": "object"
       },
@@ -9623,6 +11535,201 @@
               "array",
               "null"
             ]
+          }
+        },
+        "type": "object"
+      },
+      "Opportunity": {
+        "properties": {
+          "application_method": {
+            "type": "string"
+          },
+          "application_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "eligibility": {},
+          "end_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fees_info": {
+            "type": "string"
+          },
+          "funding_type": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "interest_rate_info": {
+            "type": "string"
+          },
+          "max_amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "min_amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "provider_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "repayment_info": {
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "application_method",
+          "application_url",
+          "created_at",
+          "description",
+          "eligibility",
+          "end_date",
+          "fees_info",
+          "funding_type",
+          "id",
+          "interest_rate_info",
+          "max_amount_cents",
+          "min_amount_cents",
+          "provider_id",
+          "provider_name",
+          "repayment_info",
+          "start_date",
+          "status",
+          "title",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "OpportunityInput": {
+        "properties": {
+          "application_method": {
+            "type": "string"
+          },
+          "application_url": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "eligibility": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "end_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fees_info": {
+            "type": "string"
+          },
+          "funding_type": {
+            "type": "string"
+          },
+          "interest_rate_info": {
+            "type": "string"
+          },
+          "max_amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "min_amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "provider_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "repayment_info": {
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "OpportunityStatusInput": {
+        "properties": {
+          "status": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -10356,7 +12463,7 @@
           },
           "finance": {
             "items": {
-              "$ref": "#/components/schemas/Metric"
+              "$ref": "#/components/schemas/ReportsMetric"
             },
             "type": [
               "array",
@@ -10407,7 +12514,7 @@
           "aged_payables": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/Ageing"
+                "$ref": "#/components/schemas/ReportsAgeing"
               },
               {
                 "type": "null"
@@ -10417,7 +12524,7 @@
           "aged_receivables": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/Ageing"
+                "$ref": "#/components/schemas/ReportsAgeing"
               },
               {
                 "type": "null"
@@ -10541,6 +12648,162 @@
           "id",
           "period_end",
           "uploaded_at"
+        ],
+        "type": "object"
+      },
+      "Package": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "type": "string"
+          },
+          "authorisation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PackageAuthorisation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bank_reconciliation_status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DataQuality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "business_profile": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BusinessProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cash_flow": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CashFlowSection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "financial_health": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HealthAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "financial_statements": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Statements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "funding_readiness": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FundingReadiness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "generated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "receivables_payables": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FundingAgeing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "type": "string"
+          },
+          "verification_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "as_of",
+          "categories",
+          "generated_at",
+          "schema",
+          "verification_notes"
+        ],
+        "type": "object"
+      },
+      "PackageAuthorisation": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "categories",
+          "expires_at",
+          "id",
+          "purpose",
+          "recipient"
         ],
         "type": "object"
       },
@@ -10820,37 +13083,102 @@
         },
         "type": "object"
       },
-      "Period": {
+      "PermissionInput": {
         "properties": {
-          "closed_at": {
-            "format": "date-time",
+          "granted": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "PermissionRecord": {
+        "properties": {
+          "business_id": {
+            "format": "uuid",
             "type": [
               "string",
               "null"
             ]
           },
-          "end_date": {
-            "format": "date",
+          "business_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "collection_method": {
             "type": "string"
+          },
+          "decided_by": {
+            "type": "string"
+          },
+          "decided_by_email": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "document_version": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id": {
             "format": "uuid",
             "type": "string"
           },
-          "start_date": {
-            "format": "date",
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purpose_code": {
+            "type": "string"
+          },
+          "purpose_name": {
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
             "type": "string"
           },
           "status": {
             "type": "string"
+          },
+          "user_agent": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
-          "closed_at",
-          "end_date",
+          "business_id",
+          "business_name",
+          "collection_method",
+          "decided_by",
+          "decided_by_email",
+          "document_type",
+          "document_version",
           "id",
-          "start_date",
-          "status"
+          "ip",
+          "note",
+          "purpose_code",
+          "purpose_name",
+          "recorded_at",
+          "status",
+          "user_agent"
         ],
         "type": "object"
       },
@@ -10910,6 +13238,178 @@
           "entry_number",
           "journal_entry_id"
         ],
+        "type": "object"
+      },
+      "PrivacyDocument": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "effective_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "legal_reviewed": {
+            "type": "boolean"
+          },
+          "material": {
+            "type": "boolean"
+          },
+          "published_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "document_type",
+          "effective_at",
+          "id",
+          "legal_reviewed",
+          "material",
+          "published_at",
+          "status",
+          "summary",
+          "title",
+          "updated_at",
+          "version"
+        ],
+        "type": "object"
+      },
+      "PrivacyRequest": {
+        "properties": {
+          "action_taken": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assigned_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "business_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "business_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "completed_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "due_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "received_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "user_email": {
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "user_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action_taken",
+          "assigned_to",
+          "business_id",
+          "business_name",
+          "completed_at",
+          "detail",
+          "due_at",
+          "id",
+          "kind",
+          "overdue",
+          "received_at",
+          "reference",
+          "status",
+          "user_email",
+          "user_id",
+          "user_name"
+        ],
+        "type": "object"
+      },
+      "PrivacyRequestInput": {
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "ProcurementReceipt": {
@@ -11072,6 +13572,72 @@
           "requested_by_name",
           "status"
         ],
+        "type": "object"
+      },
+      "ProcurementRequestInput": {
+        "properties": {
+          "cost_centre_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "justification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "items": {
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "estimated_unit_cents": {
+                  "description": "Amount in cents (ZAR)",
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "product_id": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantity": {
+                  "description": "Decimal quantity, up to 4 places",
+                  "pattern": "^-?\\d+(\\.\\d{1,4})?$",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "needed_by": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "project_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "ProcurementSummary": {
@@ -12016,6 +14582,340 @@
         ],
         "type": "object"
       },
+      "Provider": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "contact": {},
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "integration_status": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "opportunities": {
+            "type": "integer"
+          },
+          "provider_type": {
+            "type": "string"
+          },
+          "registration_number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regulatory_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regulatory_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sharing_approved_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sharing_requested_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sharing_status": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "verification_status": {
+            "type": "string"
+          },
+          "verified_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active",
+          "contact",
+          "created_at",
+          "id",
+          "integration_status",
+          "name",
+          "notes",
+          "opportunities",
+          "provider_type",
+          "registration_number",
+          "regulatory_reference",
+          "regulatory_status",
+          "sharing_approved_by",
+          "sharing_requested_by",
+          "sharing_status",
+          "updated_at",
+          "verification_status",
+          "verified_at",
+          "verified_by",
+          "website"
+        ],
+        "type": "object"
+      },
+      "ProviderInput": {
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "contact": {},
+          "integration_status": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "provider_type": {
+            "type": "string"
+          },
+          "registration_number": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PublishResult": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/PrivacyDocument"
+          },
+          "notified": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "document",
+          "notified"
+        ],
+        "type": "object"
+      },
+      "Purpose": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "basis_note": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "lawful_basis": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "requires_document": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "basis_note",
+          "code",
+          "description",
+          "id",
+          "kind",
+          "lawful_basis",
+          "name",
+          "optional",
+          "requires_document",
+          "scope",
+          "sort_order"
+        ],
+        "type": "object"
+      },
+      "PurposeState": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "basis_note": {
+            "type": "string"
+          },
+          "changeable": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decided_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "document_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "last_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lawful_basis": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "requires_document": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "active",
+          "basis_note",
+          "changeable",
+          "code",
+          "decided_at",
+          "decided_by",
+          "description",
+          "document_version",
+          "id",
+          "kind",
+          "last_status",
+          "lawful_basis",
+          "name",
+          "optional",
+          "requires_document",
+          "scope",
+          "sort_order",
+          "state"
+        ],
+        "type": "object"
+      },
+      "PurposeUpdate": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "basis_note": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "lawful_basis": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "PushCustomer": {
         "properties": {
           "email": {
@@ -12575,6 +15475,35 @@
         ],
         "type": "object"
       },
+      "ReadinessItem": {
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "result",
+          "status"
+        ],
+        "type": "object"
+      },
       "ReadinessStored": {
         "properties": {
           "assessed_at": {
@@ -12656,6 +15585,37 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "Recipient": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "integration_status": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider_type": {
+            "type": "string"
+          },
+          "regulatory_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "integration_status",
+          "name",
+          "provider_type",
+          "regulatory_status"
+        ],
         "type": "object"
       },
       "ReconcileInput": {
@@ -12981,11 +15941,33 @@
       },
       "RegisterInput": {
         "properties": {
+          "accept_terms": {
+            "type": "boolean"
+          },
+          "acknowledge_future_services": {
+            "type": "boolean"
+          },
+          "acknowledge_privacy": {
+            "type": "boolean"
+          },
+          "document_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "email": {
             "type": "string"
           },
           "full_name": {
             "type": "string"
+          },
+          "marketing_opt_in": {
+            "type": "boolean"
           },
           "password": {
             "type": "string"
@@ -13210,6 +16192,63 @@
         },
         "type": "object"
       },
+      "ReportsAgeing": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "type": "string"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/AgeingContact"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "control_account_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "control_drill": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Drill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "difference_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Buckets"
+          },
+          "weighted_days_overdue": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "as_of",
+          "contacts",
+          "control_account_cents",
+          "control_drill",
+          "difference_cents",
+          "kind",
+          "totals",
+          "weighted_days_overdue"
+        ],
+        "type": "object"
+      },
       "ReportsLine": {
         "properties": {
           "account_id": {
@@ -13245,6 +16284,112 @@
           "amount_cents",
           "drill",
           "name"
+        ],
+        "type": "object"
+      },
+      "ReportsMetric": {
+        "properties": {
+          "drill": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Drill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hint": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "previous": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "value": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "drill",
+          "key",
+          "label",
+          "unit",
+          "value"
+        ],
+        "type": "object"
+      },
+      "ReportsMonthPoint": {
+        "properties": {
+          "cash_in_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "cash_out_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "closing_cash_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "drill": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Drill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expenses_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "month": {
+            "type": "string"
+          },
+          "net_profit_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "revenue_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cash_in_cents",
+          "cash_out_cents",
+          "closing_cash_cents",
+          "drill",
+          "expenses_cents",
+          "month",
+          "net_profit_cents",
+          "revenue_cents"
         ],
         "type": "object"
       },
@@ -13290,72 +16435,6 @@
         ],
         "type": "object"
       },
-      "RequestInput": {
-        "properties": {
-          "cost_centre_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "justification": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "lines": {
-            "items": {
-              "properties": {
-                "description": {
-                  "type": "string"
-                },
-                "estimated_unit_cents": {
-                  "description": "Amount in cents (ZAR)",
-                  "format": "int64",
-                  "type": [
-                    "integer",
-                    "null"
-                  ]
-                },
-                "product_id": {
-                  "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "quantity": {
-                  "description": "Decimal quantity, up to 4 places",
-                  "pattern": "^-?\\d+(\\.\\d{1,4})?$",
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "needed_by": {
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "project_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
       "RequestLine": {
         "properties": {
           "description": {
@@ -13399,6 +16478,23 @@
         ],
         "type": "object"
       },
+      "RequestUpdate": {
+        "properties": {
+          "action_taken": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assign_to_me": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ResetInput": {
         "properties": {
           "password": {
@@ -13408,6 +16504,126 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "RetentionInput": {
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "end_of_period": {
+            "type": "string"
+          },
+          "retention": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RetentionRule": {
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "end_of_period": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "retention": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "basis",
+          "category",
+          "end_of_period",
+          "id",
+          "retention",
+          "sort_order"
+        ],
+        "type": "object"
+      },
+      "ReviewInput": {
+        "properties": {
+          "allow": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ReviewSummary": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "type": "string"
+          },
+          "calculation_version": {
+            "type": "string"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryCategory"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "classification": {
+            "type": "string"
+          },
+          "classification_label": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "integer"
+          },
+          "data_quality": {
+            "$ref": "#/components/schemas/DataQuality"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "model_version": {
+            "type": "integer"
+          },
+          "readiness": {
+            "$ref": "#/components/schemas/SummaryReadiness"
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "taken_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "as_of",
+          "calculation_version",
+          "categories",
+          "classification",
+          "classification_label",
+          "coverage",
+          "data_quality",
+          "disclaimer",
+          "model_version",
+          "readiness",
+          "score",
+          "taken_at"
+        ],
         "type": "object"
       },
       "RoleGrants": {
@@ -13759,6 +16975,77 @@
         },
         "type": "object"
       },
+      "ScoreModel": {
+        "properties": {
+          "activated_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bands": {},
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "min_coverage": {
+            "type": "integer"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "weights": {}
+        },
+        "required": [
+          "activated_at",
+          "bands",
+          "created_at",
+          "min_coverage",
+          "notes",
+          "status",
+          "version",
+          "weights"
+        ],
+        "type": "object"
+      },
+      "ScoreModels": {
+        "properties": {
+          "calculation_version": {
+            "type": "string"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryRule"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreModel"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "calculation_version",
+          "categories",
+          "data"
+        ],
+        "type": "object"
+      },
       "SecurityEvent": {
         "properties": {
           "created_at": {
@@ -13966,6 +17253,14 @@
         },
         "type": "object"
       },
+      "SharingInput": {
+        "properties": {
+          "action": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "Snapshot": {
         "properties": {
           "generated_at": {
@@ -14162,6 +17457,46 @@
           },
           "template_id": {
             "format": "uuid",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Statements": {
+        "properties": {
+          "balance_sheet": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BalanceSheet"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profit_and_loss_12_months": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProfitAndLoss"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "balance_sheet",
+          "profit_and_loss_12_months"
+        ],
+        "type": "object"
+      },
+      "StatusInput": {
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "status": {
             "type": "string"
           }
         },
@@ -14795,6 +18130,61 @@
         ],
         "type": "object"
       },
+      "StoredAssessment": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "type": "string"
+          },
+          "calculation_version": {
+            "type": "string"
+          },
+          "classification": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "model_version": {
+            "type": "integer"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "recorded_by": {
+            "type": "string"
+          },
+          "result": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HealthAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "as_of",
+          "calculation_version",
+          "classification",
+          "id",
+          "model_version",
+          "recorded_at",
+          "recorded_by",
+          "score"
+        ],
+        "type": "object"
+      },
       "StoresUpdateInput": {
         "properties": {
           "access_token": {
@@ -14925,6 +18315,51 @@
           "categories",
           "documents",
           "ledger_matches"
+        ],
+        "type": "object"
+      },
+      "SummaryCategory": {
+        "properties": {
+          "evidence": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "evidence",
+          "key",
+          "label",
+          "score"
+        ],
+        "type": "object"
+      },
+      "SummaryReadiness": {
+        "properties": {
+          "complete": {
+            "type": "integer"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "complete",
+          "summary",
+          "total"
         ],
         "type": "object"
       },
@@ -15329,6 +18764,14 @@
               "string",
               "null"
             ]
+          }
+        },
+        "type": "object"
+      },
+      "SuspendInput": {
+        "properties": {
+          "reason": {
+            "type": "string"
           }
         },
         "type": "object"
@@ -16924,6 +20367,17 @@
         ],
         "type": "object"
       },
+      "VerifyInput": {
+        "properties": {
+          "regulatory_reference": {
+            "type": "string"
+          },
+          "regulatory_status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "WorkItem": {
         "properties": {
           "context": {
@@ -17548,6 +21002,1426 @@
         "summary": "Update member",
         "tags": [
           "console"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/disclosures": {
+      "get": {
+        "operationId": "fundingAdminDisclosures",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/AdminDisclosure"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin disclosures",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/interests": {
+      "get": {
+        "operationId": "fundingAdminInterests",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "funding_type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "industry",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/AdminInterest"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin interests",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/interests/export": {
+      "get": {
+        "operationId": "fundingAdminExport",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "funding_type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "industry",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin export",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/interests/{interestID}": {
+      "get": {
+        "operationId": "fundingAdminInterest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminInterest"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin interest",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/interests/{interestID}/status": {
+      "post": {
+        "operationId": "fundingAdminSetStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin set status",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/opportunities": {
+      "get": {
+        "operationId": "fundingAdminOpportunities",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Opportunity"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin opportunities",
+        "tags": [
+          "funding"
+        ]
+      },
+      "post": {
+        "operationId": "fundingAdminCreateOpportunity",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpportunityInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Opportunity"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin create opportunity",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/opportunities/{opportunityID}": {
+      "patch": {
+        "operationId": "fundingAdminUpdateOpportunity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "opportunityID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpportunityInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Opportunity"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin update opportunity",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/opportunities/{opportunityID}/notify": {
+      "post": {
+        "operationId": "fundingAdminNotifyOpportunity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "opportunityID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin notify opportunity",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/opportunities/{opportunityID}/status": {
+      "post": {
+        "operationId": "fundingAdminOpportunityStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "opportunityID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpportunityStatusInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Opportunity"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin opportunity status",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/overview": {
+      "get": {
+        "operationId": "fundingAdminOverview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin overview",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/providers": {
+      "get": {
+        "operationId": "fundingAdminProviders",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Provider"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin providers",
+        "tags": [
+          "funding"
+        ]
+      },
+      "post": {
+        "operationId": "fundingAdminCreateProvider",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin create provider",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/providers/{providerID}": {
+      "patch": {
+        "operationId": "fundingAdminUpdateProvider",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "providerID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin update provider",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/providers/{providerID}/sharing": {
+      "post": {
+        "operationId": "fundingAdminSharing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "providerID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin sharing",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/providers/{providerID}/suspend": {
+      "post": {
+        "operationId": "fundingAdminSuspendProvider",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "providerID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin suspend provider",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/funding/providers/{providerID}/verify": {
+      "post": {
+        "operationId": "fundingAdminVerifyProvider",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "providerID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Provider"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin verify provider",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/consents": {
+      "get": {
+        "operationId": "privacyAdminConsents",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "email",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentEvidence"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin consents",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/documents": {
+      "get": {
+        "operationId": "privacyAdminDocuments",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/PrivacyDocument"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin documents",
+        "tags": [
+          "privacy"
+        ]
+      },
+      "post": {
+        "operationId": "privacyAdminCreateDocument",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyDocument"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin create document",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/documents/{documentID}": {
+      "delete": {
+        "operationId": "privacyAdminDeleteDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "documentID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin delete document",
+        "tags": [
+          "privacy"
+        ]
+      },
+      "get": {
+        "operationId": "privacyAdminDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "documentID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyDocument"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin document",
+        "tags": [
+          "privacy"
+        ]
+      },
+      "patch": {
+        "operationId": "privacyAdminUpdateDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "documentID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyDocument"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin update document",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/documents/{documentID}/publish": {
+      "post": {
+        "operationId": "privacyAdminPublish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "documentID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin publish",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/incidents": {
+      "get": {
+        "operationId": "privacyAdminIncidents",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Incident"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin incidents",
+        "tags": [
+          "privacy"
+        ]
+      },
+      "post": {
+        "operationId": "privacyAdminCreateIncident",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Incident"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin create incident",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/incidents/{incidentID}": {
+      "patch": {
+        "operationId": "privacyAdminUpdateIncident",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incidentID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Incident"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin update incident",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/purposes": {
+      "get": {
+        "operationId": "privacyAdminPurposes",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Purpose"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin purposes",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/purposes/{purposeID}": {
+      "patch": {
+        "operationId": "privacyAdminUpdatePurpose",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "purposeID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurposeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Purpose"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin update purpose",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/requests": {
+      "get": {
+        "operationId": "privacyAdminRequests",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/PrivacyRequest"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin requests",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/requests/{requestID}": {
+      "patch": {
+        "operationId": "privacyAdminUpdateRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRequest"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin update request",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/retention": {
+      "get": {
+        "operationId": "privacyAdminRetention",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/RetentionRule"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin retention",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/retention/{ruleID}": {
+      "patch": {
+        "operationId": "privacyAdminUpdateRetention",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ruleID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionRule"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin update retention",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/score-models": {
+      "get": {
+        "operationId": "intelligenceAdminModels",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreModels"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin models",
+        "tags": [
+          "intelligence"
+        ]
+      },
+      "post": {
+        "operationId": "intelligenceAdminCreateModel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreModel"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin create model",
+        "tags": [
+          "intelligence"
+        ]
+      }
+    },
+    "/api/v1/admin/governance/score-models/{version}/activate": {
+      "post": {
+        "operationId": "intelligenceAdminActivateModel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreModel"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Admin activate model",
+        "tags": [
+          "intelligence"
         ]
       }
     },
@@ -18237,7 +23111,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/Period"
+                        "$ref": "#/components/schemas/LedgerPeriod"
                       },
                       "type": [
                         "array",
@@ -18297,7 +23171,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Period"
+                  "$ref": "#/components/schemas/LedgerPeriod"
                 }
               }
             },
@@ -18355,7 +23229,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Period"
+                  "$ref": "#/components/schemas/LedgerPeriod"
                 }
               }
             },
@@ -20179,6 +25053,54 @@
         ]
       }
     },
+    "/api/v1/businesses/{businessID}/cash-flow": {
+      "get": {
+        "description": "Requires permission: intelligence.view.",
+        "operationId": "intelligenceCashFlow",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntelligenceSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Cash flow",
+        "tags": [
+          "intelligence"
+        ],
+        "x-permissions": [
+          "intelligence.view"
+        ]
+      }
+    },
     "/api/v1/businesses/{businessID}/comments": {
       "get": {
         "operationId": "activityListComments",
@@ -21365,7 +26287,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/Document"
+                        "$ref": "#/components/schemas/DocumentsDocument"
                       },
                       "type": [
                         "array",
@@ -21444,7 +26366,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Document"
+                  "$ref": "#/components/schemas/DocumentsDocument"
                 }
               }
             },
@@ -21592,7 +26514,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Document"
+                  "$ref": "#/components/schemas/DocumentsDocument"
                 }
               }
             },
@@ -21650,7 +26572,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Document"
+                  "$ref": "#/components/schemas/DocumentsDocument"
                 }
               }
             },
@@ -21934,6 +26856,233 @@
         ],
         "x-permissions": [
           "team.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/financial-health": {
+      "get": {
+        "description": "Requires permission: intelligence.view.",
+        "operationId": "intelligenceHealth",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthAssessment"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "intelligence"
+        ],
+        "x-permissions": [
+          "intelligence.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/financial-health/assessments": {
+      "get": {
+        "description": "Requires permission: intelligence.view.",
+        "operationId": "intelligenceAssessments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/StoredAssessment"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Assessments",
+        "tags": [
+          "intelligence"
+        ],
+        "x-permissions": [
+          "intelligence.view"
+        ]
+      },
+      "post": {
+        "description": "Requires permission: intelligence.manage.",
+        "operationId": "intelligenceRecordAssessment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredAssessment"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Record assessment",
+        "tags": [
+          "intelligence"
+        ],
+        "x-permissions": [
+          "intelligence.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/financial-health/assessments/{assessmentID}": {
+      "get": {
+        "description": "Requires permission: intelligence.view.",
+        "operationId": "intelligenceAssessment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "assessmentID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredAssessment"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Assessment",
+        "tags": [
+          "intelligence"
+        ],
+        "x-permissions": [
+          "intelligence.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/financial-summary": {
+      "get": {
+        "description": "Requires permission: intelligence.view.",
+        "operationId": "intelligenceSummary",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Summary",
+        "tags": [
+          "intelligence"
+        ],
+        "x-permissions": [
+          "intelligence.view"
         ]
       }
     },
@@ -22437,6 +27586,802 @@
         ],
         "x-permissions": [
           "forecasts.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding": {
+      "get": {
+        "description": "Requires permission: funding.view.",
+        "operationId": "fundingOverview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingOverview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding-readiness": {
+      "get": {
+        "description": "Requires permission: intelligence.view.",
+        "operationId": "intelligenceReadiness",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingReadiness"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Readiness",
+        "tags": [
+          "intelligence"
+        ],
+        "x-permissions": [
+          "intelligence.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/authorisations": {
+      "get": {
+        "description": "Requires permission: funding.view.",
+        "operationId": "fundingAuthorisations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Authorisation"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Authorisations",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.view"
+        ]
+      },
+      "post": {
+        "description": "Requires permission: funding.manage.",
+        "operationId": "fundingAuthorise",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorisationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Authorise",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/authorisations/{authorisationID}/disclose": {
+      "post": {
+        "description": "Requires permission: funding.manage.",
+        "operationId": "fundingDisclose",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "authorisationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscloseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Disclose",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/authorisations/{authorisationID}/withdraw": {
+      "post": {
+        "description": "Requires permission: funding.manage.",
+        "operationId": "fundingWithdrawAuthorisation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "authorisationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorisation"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Withdraw authorisation",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/disclosures": {
+      "get": {
+        "description": "Requires permission: funding.view.",
+        "operationId": "fundingDisclosures",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/DisclosureLog"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Disclosures",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/interests": {
+      "get": {
+        "description": "Requires permission: funding.view.",
+        "operationId": "fundingInterests",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Interest"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Interests",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.view"
+        ]
+      },
+      "post": {
+        "description": "Requires permission: funding.manage.",
+        "operationId": "fundingCreateInterest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create interest",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/interests/{interestID}": {
+      "get": {
+        "description": "Requires permission: funding.view.",
+        "operationId": "fundingInterest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "interestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Interest"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Interest",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.view"
+        ]
+      },
+      "patch": {
+        "description": "Requires permission: funding.manage.",
+        "operationId": "fundingUpdateInterest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "interestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundingUpdateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Interest"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Update interest",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/interests/{interestID}/review": {
+      "put": {
+        "description": "Requires permission: funding.manage.",
+        "operationId": "fundingSetReview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "interestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Interest"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Set review",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/interests/{interestID}/withdraw": {
+      "post": {
+        "description": "Requires permission: funding.manage.",
+        "operationId": "fundingWithdrawInterest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "interestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Interest"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Withdraw interest",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/opportunities": {
+      "get": {
+        "description": "Requires permission: funding.view.",
+        "operationId": "fundingOpportunities",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Opportunity"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Opportunities",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/package-preview": {
+      "get": {
+        "description": "Requires permission: funding.view, intelligence.view.",
+        "operationId": "fundingPreview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categories",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Package"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Preview",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.view",
+          "intelligence.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/funding/recipients": {
+      "get": {
+        "description": "Requires permission: funding.view.",
+        "operationId": "fundingRecipients",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/Recipient"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Recipients",
+        "tags": [
+          "funding"
+        ],
+        "x-permissions": [
+          "funding.view"
         ]
       }
     },
@@ -24534,6 +30479,38 @@
         ]
       }
     },
+    "/api/v1/businesses/{businessID}/liabilities": {
+      "get": {
+        "description": "Requires permission: intelligence.view.",
+        "operationId": "intelligenceLiabilities",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Liabilities",
+        "tags": [
+          "intelligence"
+        ],
+        "x-permissions": [
+          "intelligence.view"
+        ]
+      }
+    },
     "/api/v1/businesses/{businessID}/members": {
       "get": {
         "description": "Requires permission: members.view.",
@@ -25581,6 +31558,141 @@
         ]
       }
     },
+    "/api/v1/businesses/{businessID}/privacy": {
+      "get": {
+        "description": "Requires permission: dashboard.view.",
+        "operationId": "privacyBusiness",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessPrivacy"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Business",
+        "tags": [
+          "privacy"
+        ],
+        "x-permissions": [
+          "dashboard.view"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/privacy/permissions/{purpose}": {
+      "put": {
+        "description": "Requires permission: privacy.manage.",
+        "operationId": "privacySetBusinessPermission",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "purpose",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermissionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurposeState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Set business permission",
+        "tags": [
+          "privacy"
+        ],
+        "x-permissions": [
+          "privacy.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/privacy/requests": {
+      "post": {
+        "operationId": "privacyCreateBusinessRequest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyRequestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create business request",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
     "/api/v1/businesses/{businessID}/procurement/compare": {
       "get": {
         "description": "Requires permission: procurement.view.",
@@ -25851,6 +31963,54 @@
         ],
         "x-permissions": [
           "operations.manage"
+        ]
+      }
+    },
+    "/api/v1/businesses/{businessID}/profitability": {
+      "get": {
+        "description": "Requires permission: intelligence.view.",
+        "operationId": "intelligenceProfitability",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "businessID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntelligenceSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Profitability",
+        "tags": [
+          "intelligence"
+        ],
+        "x-permissions": [
+          "intelligence.view"
         ]
       }
     },
@@ -26730,7 +32890,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RequestInput"
+                "$ref": "#/components/schemas/ProcurementRequestInput"
               }
             }
           },
@@ -27553,7 +33713,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Ageing"
+                  "$ref": "#/components/schemas/ReportsAgeing"
                 }
               }
             },
@@ -27601,7 +33761,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Ageing"
+                  "$ref": "#/components/schemas/ReportsAgeing"
                 }
               }
             },
@@ -31967,6 +38127,30 @@
         ]
       }
     },
+    "/api/v1/features": {
+      "get": {
+        "operationId": "privacyFeatures",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Features"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Features",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
     "/api/v1/invitations/accept": {
       "post": {
         "operationId": "businessAccept",
@@ -32003,6 +38187,91 @@
         "summary": "Accept invitation",
         "tags": [
           "business"
+        ]
+      }
+    },
+    "/api/v1/legal": {
+      "get": {
+        "operationId": "privacyLegal",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Legal",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/legal/{documentType}": {
+      "get": {
+        "operationId": "privacyLegalDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "documentType",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Legal document",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/legal/{documentType}/versions/{version}": {
+      "get": {
+        "operationId": "privacyLegalVersion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "documentType",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [],
+        "summary": "Legal version",
+        "tags": [
+          "privacy"
         ]
       }
     },
@@ -32392,6 +38661,174 @@
         ]
       }
     },
+    "/api/v1/me/privacy": {
+      "get": {
+        "operationId": "privacyAccount",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountPrivacy"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Account",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/me/privacy/acknowledge": {
+      "post": {
+        "operationId": "privacyAcknowledge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcknowledgeInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountPrivacy"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Acknowledge",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/me/privacy/permissions/{purpose}": {
+      "put": {
+        "operationId": "privacySetAccountPermission",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "purpose",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermissionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurposeState"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Set account permission",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/me/privacy/records": {
+      "get": {
+        "operationId": "privacyRecords",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/PermissionRecord"
+                      },
+                      "type": [
+                        "array",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Records",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
+    "/api/v1/me/privacy/requests": {
+      "post": {
+        "operationId": "privacyCreateRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyRequestInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Create request",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
     "/api/v1/me/sessions": {
       "get": {
         "operationId": "identitySessions",
@@ -32690,6 +39127,18 @@
     {
       "description": "Funding readiness score, assessments and the lender pack",
       "name": "readiness"
+    },
+    {
+      "description": "Legal documents, permission records, privacy requests and the Information Officer's governance tools",
+      "name": "privacy"
+    },
+    {
+      "description": "Financial intelligence: metrics with their data quality, the financial health assessment and funding readiness",
+      "name": "intelligence"
+    },
+    {
+      "description": "Funding interest, opportunities, sharing authorisations, the disclosure gate and the funding desk",
+      "name": "funding"
     },
     {
       "description": "Health probes and this document",

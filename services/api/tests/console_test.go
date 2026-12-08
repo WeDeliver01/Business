@@ -78,7 +78,7 @@ func TestPlatformConsole(t *testing.T) {
 
 	admin := env.Client()
 	adminEmail := "ops@example.co.za"
-	admin.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": adminEmail, "password": "correct horse battery staple", "full_name": "Platform Ops"}, nil)
+	admin.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": adminEmail, "password": "correct horse battery staple", "full_name": "Platform Ops", "accept_terms": true, "acknowledge_privacy": true, "acknowledge_future_services": true}, nil)
 
 	// Before the grant the console is closed; the grant needs an existing account.
 	wantCode(t, admin, "GET", "/api/v1/admin/overview", nil, 403, "not_platform_admin")

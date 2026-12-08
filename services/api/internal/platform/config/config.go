@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -45,6 +46,53 @@ type Config struct {
 	StoreSyncInterval      time.Duration // how often connected stores are read; 0 turns scheduled syncs off
 	// Membership billing: who invoices are from and the account members pay into by EFT.
 	Billing Billing
+	// PrivacyEmail reaches the Information Officer; legal documents and privacy emails show it.
+	PrivacyEmail string
+	// Features turns on capabilities held back until their legal, commercial and technical
+	// conditions are met (see the runbook's release controls). Set only by deployment.
+	Features Features
+}
+
+// Feature names a capability that stays off until a deployment turns it on.
+type Feature string
+
+const (
+	// FundingMarketplace shows published funding opportunities to businesses. Off: the funding
+	// section is a coming-soon page with the interest form.
+	FundingMarketplace Feature = "funding_marketplace"
+	// ThirdPartySharing lets a business authorise sharing its information with a verified funder
+	// and lets an authorised package be produced for that funder.
+	ThirdPartySharing Feature = "third_party_sharing"
+	// ProviderIntegrations sends authorised packages to a funder's API.
+	ProviderIntegrations Feature = "provider_integrations"
+)
+
+// KnownFeatures are every feature, in display order.
+var KnownFeatures = []Feature{FundingMarketplace, ThirdPartySharing, ProviderIntegrations}
+
+// Features is the set of features turned on.
+type Features map[Feature]bool
+
+func (f Features) On(x Feature) bool { return f[x] }
+
+// ParseFeatures reads a comma-separated list, refusing names it does not know so a typo in a
+// release control cannot pass silently.
+func ParseFeatures(s string) (Features, error) {
+	out := Features{}
+	for _, part := range strings.Split(s, ",") {
+		name := Feature(strings.TrimSpace(part))
+		if name == "" {
+			continue
+		}
+		if !slices.Contains(KnownFeatures, name) {
+			return nil, fmt.Errorf("FEATURES: unknown feature %q", name)
+		}
+		out[name] = true
+	}
+	if out[ProviderIntegrations] && !out[ThirdPartySharing] {
+		return nil, errors.New("FEATURES: provider_integrations needs third_party_sharing")
+	}
+	return out, nil
 }
 
 // Billing is the seller on membership invoices and the bank account for EFT payments. Bank
@@ -109,6 +157,12 @@ func Load() (Config, error) {
 		BankBranchCode:    os.Getenv("BILLING_BANK_BRANCH_CODE"),
 		BankAccountType:   os.Getenv("BILLING_BANK_ACCOUNT_TYPE"),
 	}
+	c.PrivacyEmail = get("PRIVACY_EMAIL", c.Billing.Email)
+	features, err := ParseFeatures(os.Getenv("FEATURES"))
+	if err != nil {
+		return c, err
+	}
+	c.Features = features
 	c.StoreAllowPrivateHosts = get("STORE_ALLOW_PRIVATE_HOSTS", "false") == "true"
 	if c.StoreAllowPrivateHosts && c.Production() {
 		return c, errors.New("STORE_ALLOW_PRIVATE_HOSTS must not be set in production")
