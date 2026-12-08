@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    "lib": ["ES2023", "DOM"]
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"],
+  "references": [
+    { "path": "../../packages/contracts" },
+    { "path": "../../packages/database" },
+    { "path": "../../packages/intelligence" },
+    { "path": "../../packages/memory" },
+    { "path": "../../packages/observability" },
+    { "path": "../../packages/orchestration" },
+    { "path": "../../packages/platform" },
+    { "path": "../../packages/policy" },
+    { "path": "../../packages/simulation" },
+    { "path": "../../packages/tools" },
+    { "path": "../../packages/agent-runtime" },
+    { "path": "../../packages/sandbox" }
+  ]
+}

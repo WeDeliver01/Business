@@ -4,7 +4,13 @@ import { join } from "node:path";
 import { assertCommandAllowed } from "./commands.js";
 import type { ExecutionDriver } from "./drivers.js";
 import { Workspace } from "./workspace.js";
-import { CreateSandboxRequest, SandboxError, type ExecResult, type SandboxApi, type SandboxInfo } from "./types.js";
+import {
+  CreateSandboxRequest,
+  SandboxError,
+  type ExecResult,
+  type SandboxApi,
+  type SandboxInfo,
+} from "./types.js";
 
 interface SandboxRecord extends SandboxInfo {
   tenantId: string;
@@ -37,7 +43,9 @@ export class SandboxController implements SandboxApi {
     await mkdir(this.root, { recursive: true });
     for (const name of await readdir(this.root)) {
       try {
-        const meta = JSON.parse(await readFile(join(this.root, name, "sandbox.json"), "utf8")) as SandboxRecord;
+        const meta = JSON.parse(
+          await readFile(join(this.root, name, "sandbox.json"), "utf8"),
+        ) as SandboxRecord;
         this.records.set(meta.id, meta);
       } catch {
         /* not a sandbox directory */
@@ -61,7 +69,13 @@ export class SandboxController implements SandboxApi {
     const ws = this.ws(id);
     let sha: string;
     try {
-      sha = await ws.clone(req.repository.url, req.repository.ref, req.repository.commitSha, req.branch, req.repository.token);
+      sha = await ws.clone(
+        req.repository.url,
+        req.repository.ref,
+        req.repository.commitSha,
+        req.branch,
+        req.repository.token,
+      );
     } catch (err) {
       await ws.destroy();
       throw new SandboxError("failed", `Checkout failed: ${(err as Error).message.split("\n")[0]}`);
@@ -88,7 +102,16 @@ export class SandboxController implements SandboxApi {
   }
 
   private publicInfo(r: SandboxRecord): SandboxInfo {
-    return { id: r.id, driver: r.driver, image: r.image, commitSha: r.commitSha, branch: r.branch, network: r.network, limits: r.limits, createdAt: r.createdAt };
+    return {
+      id: r.id,
+      driver: r.driver,
+      image: r.image,
+      commitSha: r.commitSha,
+      branch: r.branch,
+      network: r.network,
+      limits: r.limits,
+      createdAt: r.createdAt,
+    };
   }
 
   async info(id: string): Promise<SandboxInfo> {

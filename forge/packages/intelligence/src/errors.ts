@@ -13,7 +13,12 @@ export type ModelErrorCode =
   | "escalation_exhausted"
   | "circuit_open";
 
-const RETRYABLE: ReadonlySet<ModelErrorCode> = new Set(["rate_limited", "provider_unavailable", "timeout", "network"]);
+const RETRYABLE: ReadonlySet<ModelErrorCode> = new Set([
+  "rate_limited",
+  "provider_unavailable",
+  "timeout",
+  "network",
+]);
 
 /** Normalised provider error. Retryable errors are transient; the rest need a different request or a human. */
 export class ModelError extends Error {

@@ -13,7 +13,11 @@ export interface RecordEventInput {
 }
 
 /** Appends to the event history inside the caller's transaction, so the event commits with the change. */
-export async function recordEvent(tx: TenantTx, tenantId: string, input: RecordEventInput): Promise<EventEnvelope> {
+export async function recordEvent(
+  tx: TenantTx,
+  tenantId: string,
+  input: RecordEventInput,
+): Promise<EventEnvelope> {
   const row = {
     id: newId(),
     tenantId,

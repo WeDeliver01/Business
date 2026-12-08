@@ -8,14 +8,19 @@ import { defineTool, type ToolContext } from "../types.js";
 const MAX_OUTPUT_CHARS = 40_000;
 
 function clip(s: string): string {
-  return s.length > MAX_OUTPUT_CHARS ? `[first ${s.length - MAX_OUTPUT_CHARS} chars omitted]\n${s.slice(-MAX_OUTPUT_CHARS)}` : s;
+  return s.length > MAX_OUTPUT_CHARS
+    ? `[first ${s.length - MAX_OUTPUT_CHARS} chars omitted]\n${s.slice(-MAX_OUTPUT_CHARS)}`
+    : s;
 }
 
 export const run = defineTool({
   policy: { name: "dev.run", family: "development", sideEffect: "workspace", baseRisk: "moderate" },
   description:
     "Run an allowed command in the isolated sandbox (no network by default). Shell chaining, redirection and substitution are refused.",
-  args: z.object({ command: z.string().min(1).max(2000), timeoutMs: z.number().int().min(1000).max(1_800_000).optional() }),
+  args: z.object({
+    command: z.string().min(1).max(2000),
+    timeoutMs: z.number().int().min(1000).max(1_800_000).optional(),
+  }),
   mutatesWorkspace: true,
   needsSandbox: true,
   async execute(ctx, args) {
@@ -43,7 +48,11 @@ export interface TestRunRecord {
 }
 
 /** Runs the project's test command and records the result. Counting is deterministic, not model-read. */
-export async function runProjectTests(db: Database, ctx: ToolContext, command?: string): Promise<TestRunRecord> {
+export async function runProjectTests(
+  db: Database,
+  ctx: ToolContext,
+  command?: string,
+): Promise<TestRunRecord> {
   const cmd = command ?? ctx.project.testCommand;
   if (!cmd) throw new Error("The project has no test command configured");
   const info = await ctx.sandbox.info(ctx.sandboxId!);
@@ -51,8 +60,18 @@ export async function runProjectTests(db: Database, ctx: ToolContext, command?: 
   const output = `${r.stdout}\n${r.stderr}`;
   const parsed = parseTestOutput(output, r.exitCode);
   const status = r.timedOut ? "error" : r.exitCode === 0 && parsed.failed === 0 ? "passed" : "failed";
-  const record: TestRunRecord = { id: newId(), status, ...parsed, exitCode: r.exitCode, durationMs: r.durationMs, output };
-  const fingerprint = createHash("sha256").update(`${info.image}|${info.driver}|${JSON.stringify(info.limits)}`).digest("hex").slice(0, 16);
+  const record: TestRunRecord = {
+    id: newId(),
+    status,
+    ...parsed,
+    exitCode: r.exitCode,
+    durationMs: r.durationMs,
+    output,
+  };
+  const fingerprint = createHash("sha256")
+    .update(`${info.image}|${info.driver}|${JSON.stringify(info.limits)}`)
+    .digest("hex")
+    .slice(0, 16);
   await withTenant(db, { tenantId: ctx.tenantId }, async (tx) => {
     await tx.insert(testRuns).values({
       id: record.id,
@@ -78,7 +97,14 @@ export async function runProjectTests(db: Database, ctx: ToolContext, command?: 
       projectId: ctx.project.id,
       workflowId: ctx.workflowId,
       taskId: ctx.taskId,
-      data: { testRunId: record.id, status, passed: parsed.passed, failed: parsed.failed, skipped: parsed.skipped, framework: parsed.framework },
+      data: {
+        testRunId: record.id,
+        status,
+        passed: parsed.passed,
+        failed: parsed.failed,
+        skipped: parsed.skipped,
+        framework: parsed.framework,
+      },
     });
   });
   return record;
@@ -87,7 +113,8 @@ export async function runProjectTests(db: Database, ctx: ToolContext, command?: 
 export function runTestsTool(db: Database) {
   return defineTool({
     policy: { name: "dev.run_tests", family: "development", sideEffect: "workspace", baseRisk: "low" },
-    description: "Run the project's configured test command and get structured pass/fail counts and failing test names.",
+    description:
+      "Run the project's configured test command and get structured pass/fail counts and failing test names.",
     args: z.object({}),
     needsSandbox: true,
     mutatesWorkspace: false,

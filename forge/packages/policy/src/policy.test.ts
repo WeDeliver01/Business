@@ -30,9 +30,24 @@ const ctx: ToolCallContext = {
   touchedPaths: [],
   grantedApprovals: [],
 };
-const read: ToolPolicyInfo = { name: "repo.read_file", family: "repository", sideEffect: "none", baseRisk: "low" };
-const write: ToolPolicyInfo = { name: "repo.write_file", family: "repository", sideEffect: "workspace", baseRisk: "moderate" };
-const pr: ToolPolicyInfo = { name: "repo.open_pull_request", family: "repository", sideEffect: "external_write", baseRisk: "moderate" };
+const read: ToolPolicyInfo = {
+  name: "repo.read_file",
+  family: "repository",
+  sideEffect: "none",
+  baseRisk: "low",
+};
+const write: ToolPolicyInfo = {
+  name: "repo.write_file",
+  family: "repository",
+  sideEffect: "workspace",
+  baseRisk: "moderate",
+};
+const pr: ToolPolicyInfo = {
+  name: "repo.open_pull_request",
+  family: "repository",
+  sideEffect: "external_write",
+  baseRisk: "moderate",
+};
 
 describe("tool authorisation", () => {
   it("allows a granted read", () => {
@@ -50,8 +65,16 @@ describe("tool authorisation", () => {
   it("requires approval for a high-risk workspace write and allows it once approved", () => {
     const touching = { ...ctx, touchedPaths: ["src/auth/session.ts"] };
     const d = authorizeToolCall(agent, write, touching);
-    expect(d).toMatchObject({ allowed: false, requiresApproval: true, risk: "high", approvalKey: "repo.write_file:task1" });
-    const approved = authorizeToolCall(agent, write, { ...touching, grantedApprovals: ["repo.write_file:task1"] });
+    expect(d).toMatchObject({
+      allowed: false,
+      requiresApproval: true,
+      risk: "high",
+      approvalKey: "repo.write_file:task1",
+    });
+    const approved = authorizeToolCall(agent, write, {
+      ...touching,
+      grantedApprovals: ["repo.write_file:task1"],
+    });
     expect(approved.allowed).toBe(true);
   });
   it("treats project-declared sensitive paths as high risk", () => {
@@ -60,9 +83,14 @@ describe("tool authorisation", () => {
   });
   it("never lets agents edit FORGE's own policy code", () => {
     const owner: AgentGrant = { ...agent, permissionLevel: "execute" };
-    const d = authorizeToolCall(owner, write, { ...ctx, touchedPaths: ["packages/policy/src/tool-policy.ts"] }, {
-      isControlPlaneProject: true,
-    });
+    const d = authorizeToolCall(
+      owner,
+      write,
+      { ...ctx, touchedPaths: ["packages/policy/src/tool-policy.ts"] },
+      {
+        isControlPlaneProject: true,
+      },
+    );
     expect(d.rule).toBe("control_plane.protected");
   });
   it("refuses projects above the agent's data clearance", () => {
@@ -73,15 +101,32 @@ describe("tool authorisation", () => {
 
 describe("governance", () => {
   it("refuses permission changes from agents and non-admins", () => {
-    expect(() => assertPermissionChangeAllowed({ actorType: "agent", from: "observe", to: "execute" })).toThrow();
     expect(() =>
-      assertPermissionChangeAllowed({ actorType: "user", actorRole: "engineer", from: "observe", to: "propose" }),
+      assertPermissionChangeAllowed({ actorType: "agent", from: "observe", to: "execute" }),
     ).toThrow();
     expect(() =>
-      assertPermissionChangeAllowed({ actorType: "user", actorRole: "admin", from: "observe", to: "execute" }),
+      assertPermissionChangeAllowed({
+        actorType: "user",
+        actorRole: "engineer",
+        from: "observe",
+        to: "propose",
+      }),
+    ).toThrow();
+    expect(() =>
+      assertPermissionChangeAllowed({
+        actorType: "user",
+        actorRole: "admin",
+        from: "observe",
+        to: "execute",
+      }),
     ).toThrow(/owner/);
     expect(() =>
-      assertPermissionChangeAllowed({ actorType: "user", actorRole: "owner", from: "observe", to: "execute" }),
+      assertPermissionChangeAllowed({
+        actorType: "user",
+        actorRole: "owner",
+        from: "observe",
+        to: "execute",
+      }),
     ).not.toThrow();
   });
   it("requires an independent reviewer", () => {

@@ -9,7 +9,13 @@ import { GatewayStore, HashingEmbedder, IntelligenceGateway, ScriptedAdapter } f
 import { MemoryService } from "@forge/memory";
 import { ProcessDriver, SandboxController, type SandboxApi } from "@forge/sandbox";
 import { createDefaultRegistry, ToolGateway, type ToolContext } from "@forge/tools";
-import { AgentRuntime, createDemoScript, loadAgent, saveAgentVersion, seedWorkforce } from "@forge/agent-runtime";
+import {
+  AgentRuntime,
+  createDemoScript,
+  loadAgent,
+  saveAgentVersion,
+  seedWorkforce,
+} from "@forge/agent-runtime";
 import { PolicyViolation } from "@forge/policy";
 import { createTestDatabase, REDIS_URL, type TestDatabase } from "./harness.js";
 import { seedProject, seedTask, seedTenant } from "./fixtures.js";
@@ -26,7 +32,14 @@ let runtime: AgentRuntime;
 let repo: { path: string; sha: string };
 
 function grant(a: AgentDefinition): ToolContext["agent"] {
-  return { agentId: a.id, name: a.name, permissionLevel: a.permissionLevel, allowedTools: a.allowedTools, deniedTools: a.deniedTools, maxDataClassification: a.maxDataClassification };
+  return {
+    agentId: a.id,
+    name: a.name,
+    permissionLevel: a.permissionLevel,
+    allowedTools: a.allowedTools,
+    deniedTools: a.deniedTools,
+    maxDataClassification: a.maxDataClassification,
+  };
 }
 
 async function setup(agent: AgentDefinition, taskId: string, sandboxId: string, workflowId: string) {
@@ -36,7 +49,8 @@ async function setup(agent: AgentDefinition, taskId: string, sandboxId: string, 
     workflowId,
     taskId,
     title: "Speed up the financial summary",
-    objective: "The financial summary endpoint is slow for large ledgers. Make summarise() linear without changing its output.",
+    objective:
+      "The financial summary endpoint is slow for large ledgers. Make summarise() linear without changing its output.",
     acceptanceCriteria: ["Output is unchanged for existing tests", "Runs in linear time"],
     riskLevel: "moderate",
     inputs: [],
@@ -52,7 +66,15 @@ async function setup(agent: AgentDefinition, taskId: string, sandboxId: string, 
     agent: grant(agent),
     sandbox,
     sandboxId,
-    project: { id: projectId, dataClassification: "internal", sensitivePaths: [], isControlPlane: false, testCommand: "node --test", lintCommand: null, buildCommand: null },
+    project: {
+      id: projectId,
+      dataClassification: "internal",
+      sensitivePaths: [],
+      isControlPlane: false,
+      testCommand: "node --test",
+      lintCommand: null,
+      buildCommand: null,
+    },
   };
   return { envelope, toolContext };
 }
@@ -69,9 +91,22 @@ beforeAll(async () => {
   await controller.load();
   sandbox = controller as unknown as SandboxApi;
   scripted = new ScriptedAdapter(createDemoScript());
-  const intelligence = new IntelligenceGateway({ adapters: [scripted], store: new GatewayStore(t.app.db, 0), redis, embedder: new HashingEmbedder(), providerClearance: { scripted: "confidential" }, retrySleep: async () => undefined });
+  const intelligence = new IntelligenceGateway({
+    adapters: [scripted],
+    store: new GatewayStore(t.app.db, 0),
+    redis,
+    embedder: new HashingEmbedder(),
+    providerClearance: { scripted: "confidential" },
+    retrySleep: async () => undefined,
+  });
   const registry = createDefaultRegistry(t.app.db);
-  runtime = new AgentRuntime(t.app.db, intelligence, new ToolGateway(t.app.db, registry, redis), registry, new MemoryService(t.app.db, new HashingEmbedder()));
+  runtime = new AgentRuntime(
+    t.app.db,
+    intelligence,
+    new ToolGateway(t.app.db, registry, redis),
+    registry,
+    new MemoryService(t.app.db, new HashingEmbedder()),
+  );
 });
 
 afterAll(async () => {
@@ -88,19 +123,37 @@ describe("agent runtime", () => {
   it("plans, implements and independently reviews a change on the scripted provider", async () => {
     const { taskId, workflowId } = await seedTask(t.app.db, tenantId, projectId, 5, 20);
     const sbx = await sandbox.create({
-      tenantId, projectId, taskId,
+      tenantId,
+      projectId,
+      taskId,
       repository: { url: repo.path, commitSha: repo.sha, ref: "HEAD" },
-      branch: `forge/${taskId}`, image: "forge-sandbox:latest", network: "none", allowedCommands: ["node --test"],
-      limits: { cpus: 1, memoryMb: 512, pids: 128, diskMb: 512, commandTimeoutMs: 60_000, maxOutputBytes: 200_000 },
+      branch: `forge/${taskId}`,
+      image: "forge-sandbox:latest",
+      network: "none",
+      allowedCommands: ["node --test"],
+      limits: {
+        cpus: 1,
+        memoryMb: 512,
+        pids: 128,
+        diskMb: 512,
+        commandTimeoutMs: 60_000,
+        maxOutputBytes: 200_000,
+      },
     });
 
     const director = workforce.get("project-director")!;
-    const plan = await runtime.run({ agent: director, ...(await setup(director, taskId, sbx.id, workflowId!)) });
+    const plan = await runtime.run({
+      agent: director,
+      ...(await setup(director, taskId, sbx.id, workflowId!)),
+    });
     expect(plan.result.outcome).toBe("completed");
     expect(plan.result.plan.map((p) => p.role)).toEqual(["backend-engineer", "qa-engineer"]);
 
     const engineer = workforce.get("backend-engineer")!;
-    const impl = await runtime.run({ agent: engineer, ...(await setup(engineer, taskId, sbx.id, workflowId!)) });
+    const impl = await runtime.run({
+      agent: engineer,
+      ...(await setup(engineer, taskId, sbx.id, workflowId!)),
+    });
     expect(impl.result.outcome).toBe("completed");
     expect(impl.result.summary).toMatch(/single pass/);
     expect(impl.models).toEqual(["scripted/scripted-medium"]);
@@ -108,10 +161,15 @@ describe("agent runtime", () => {
     expect(changed.content).toContain("new Map()");
 
     const reviewer = workforce.get("code-reviewer")!;
-    const review = await runtime.run({ agent: reviewer, ...(await setup(reviewer, taskId, sbx.id, workflowId!)) });
+    const review = await runtime.run({
+      agent: reviewer,
+      ...(await setup(reviewer, taskId, sbx.id, workflowId!)),
+    });
     expect(review.result.verdict).toBe("approve");
 
-    const runs = await withTenant(t.app.db, { tenantId }, (tx) => tx.select().from(agentRuns).where(eq(agentRuns.taskId, taskId)));
+    const runs = await withTenant(t.app.db, { tenantId }, (tx) =>
+      tx.select().from(agentRuns).where(eq(agentRuns.taskId, taskId)),
+    );
     expect(runs).toHaveLength(3);
     expect(runs.every((r) => r.status === "completed")).toBe(true);
   });
@@ -122,13 +180,30 @@ describe("agent runtime", () => {
     scripted.setScript((req, model) => {
       n++;
       if (n <= 2) return { toolCalls: [{ name: "submit_result", arguments: { outcome: "completed" } }] };
-      return { toolCalls: [{ name: "submit_result", arguments: { outcome: "completed", summary: `fixed on ${model}`, confidence: 0.7, verdict: req.metadata?.role === "code-reviewer" ? "approve" : undefined } }] };
+      return {
+        toolCalls: [
+          {
+            name: "submit_result",
+            arguments: {
+              outcome: "completed",
+              summary: `fixed on ${model}`,
+              confidence: 0.7,
+              verdict: req.metadata?.role === "code-reviewer" ? "approve" : undefined,
+            },
+          },
+        ],
+      };
     });
     const engineer = workforce.get("backend-engineer")!;
-    const out = await runtime.run({ agent: engineer, ...(await setup(engineer, taskId, "none", workflowId!)) });
+    const out = await runtime.run({
+      agent: engineer,
+      ...(await setup(engineer, taskId, "none", workflowId!)),
+    });
     expect(out.result.summary).toBe("fixed on scripted-large");
     expect(out.escalationLevel).toBe(1);
-    const rejected = await withTenant(t.app.db, { tenantId }, (tx) => tx.select().from(events).where(eq(events.eventType, "agent.output.rejected")));
+    const rejected = await withTenant(t.app.db, { tenantId }, (tx) =>
+      tx.select().from(events).where(eq(events.eventType, "agent.output.rejected")),
+    );
     expect(rejected.length).toBeGreaterThanOrEqual(2);
     scripted.setScript(createDemoScript());
   });
@@ -146,7 +221,9 @@ describe("agent runtime", () => {
   it("refuses permission changes made by an agent and versions changes made by an owner", async () => {
     const qa = workforce.get("qa-engineer")!;
     await expect(
-      withTenant(t.app.db, { tenantId }, (tx) => saveAgentVersion(tx, tenantId, { ...qa, permissionLevel: "execute" }, { type: "agent", id: qa.id })),
+      withTenant(t.app.db, { tenantId }, (tx) =>
+        saveAgentVersion(tx, tenantId, { ...qa, permissionLevel: "execute" }, { type: "agent", id: qa.id }),
+      ),
     ).rejects.toBeInstanceOf(PolicyViolation);
     const v2 = await withTenant(t.app.db, { tenantId }, (tx) =>
       saveAgentVersion(tx, tenantId, { ...qa, maxSteps: 25 }, { type: "user", id: "u1", role: "admin" }),

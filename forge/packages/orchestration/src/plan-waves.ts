@@ -1,7 +1,14 @@
 import type { PlannedSubtask } from "./definitions.js";
 
 /** Roles that only read; several can share a workspace safely. */
-export const READ_ONLY_ROLES = new Set(["code-reviewer", "security-reviewer", "research-analyst", "software-architect", "project-director", "cost-analyst"]);
+export const READ_ONLY_ROLES = new Set([
+  "code-reviewer",
+  "security-reviewer",
+  "research-analyst",
+  "software-architect",
+  "project-director",
+  "cost-analyst",
+]);
 
 /**
  * Groups tasks into waves by dependency depth. Inside a wave, tasks run in parallel unless more

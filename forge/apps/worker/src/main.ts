@@ -11,10 +11,24 @@ async function main() {
   const config = loadConfig();
   const platform = await createPlatform(config, { applicationName: "forge-worker" });
   const workerId = `worker-${hostname()}-${process.pid}`;
-  log.info({ providerMode: platform.providerMode, sandboxMode: platform.sandboxMode, github: Boolean(platform.github) }, "starting worker");
-  if (platform.sandboxMode === "in-process-unisolated") log.warn("Sandboxes run without container isolation (FORGE_ALLOW_PROCESS_SANDBOX). Development only.");
+  log.info(
+    {
+      providerMode: platform.providerMode,
+      sandboxMode: platform.sandboxMode,
+      github: Boolean(platform.github),
+    },
+    "starting worker",
+  );
+  if (platform.sandboxMode === "in-process-unisolated")
+    log.warn("Sandboxes run without container isolation (FORGE_ALLOW_PROCESS_SANDBOX). Development only.");
   const { worker, connection } = await createForgeWorker({
-    deps: { db: platform.dbHandle.db, sandbox: platform.sandbox, runtime: platform.runtime, memory: platform.memory, github: platform.github },
+    deps: {
+      db: platform.dbHandle.db,
+      sandbox: platform.sandbox,
+      runtime: platform.runtime,
+      memory: platform.memory,
+      github: platform.github,
+    },
     address: config.TEMPORAL_ADDRESS,
     namespace: config.TEMPORAL_NAMESPACE,
   });

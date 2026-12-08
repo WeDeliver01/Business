@@ -16,7 +16,12 @@ export function toAnthropicMessages(messages: ModelMessage[]): MessageParam[] {
       const blocks: ContentBlockParam[] = [];
       if (m.content) blocks.push({ type: "text", text: m.content });
       for (const call of (m.toolCalls ?? []) as Array<{ id: string; name: string; arguments: unknown }>) {
-        blocks.push({ type: "tool_use", id: call.id, name: call.name, input: (call.arguments ?? {}) as Record<string, unknown> });
+        blocks.push({
+          type: "tool_use",
+          id: call.id,
+          name: call.name,
+          input: (call.arguments ?? {}) as Record<string, unknown>,
+        });
       }
       out.push({ role: "assistant", content: blocks.length ? blocks : [{ type: "text", text: "" }] });
     } else {
@@ -27,7 +32,12 @@ export function toAnthropicMessages(messages: ModelMessage[]): MessageParam[] {
         is_error: m.isError,
       };
       const last = out[out.length - 1];
-      if (last && last.role === "user" && Array.isArray(last.content) && last.content.every((b) => b.type === "tool_result")) {
+      if (
+        last &&
+        last.role === "user" &&
+        Array.isArray(last.content) &&
+        last.content.every((b) => b.type === "tool_result")
+      ) {
         (last.content as ContentBlockParam[]).push(block);
       } else {
         out.push({ role: "user", content: [block] });
@@ -57,15 +67,26 @@ export function mapAnthropicError(err: unknown): ModelError {
   if (err instanceof ModelError) return err;
   if (err instanceof Anthropic.RateLimitError) {
     const ra = Number(err.headers?.get?.("retry-after"));
-    return new ModelError("rate_limited", err.message, "anthropic", undefined, Number.isFinite(ra) ? ra * 1000 : undefined);
+    return new ModelError(
+      "rate_limited",
+      err.message,
+      "anthropic",
+      undefined,
+      Number.isFinite(ra) ? ra * 1000 : undefined,
+    );
   }
   if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
     return new ModelError("auth", err.message, "anthropic");
   }
-  if (err instanceof Anthropic.BadRequestError || err instanceof Anthropic.NotFoundError || err instanceof Anthropic.UnprocessableEntityError) {
+  if (
+    err instanceof Anthropic.BadRequestError ||
+    err instanceof Anthropic.NotFoundError ||
+    err instanceof Anthropic.UnprocessableEntityError
+  ) {
     return new ModelError("invalid_request", err.message, "anthropic");
   }
-  if (err instanceof Anthropic.APIConnectionTimeoutError) return new ModelError("timeout", err.message, "anthropic");
+  if (err instanceof Anthropic.APIConnectionTimeoutError)
+    return new ModelError("timeout", err.message, "anthropic");
   if (err instanceof Anthropic.APIConnectionError) return new ModelError("network", err.message, "anthropic");
   if (err instanceof Anthropic.APIError) {
     return new ModelError("provider_unavailable", err.message, "anthropic", { status: err.status });
@@ -84,11 +105,19 @@ export class AnthropicAdapter implements ModelProviderAdapter {
   constructor(opts: { apiKey?: string; baseURL?: string; client?: Anthropic } = {}) {
     // Retries are the gateway's job, so attempts, backoff and circuit state are counted in one place.
     this.client =
-      opts.client ?? new Anthropic({ apiKey: opts.apiKey, baseURL: opts.baseURL, maxRetries: 0, timeout: 10 * 60 * 1000 });
+      opts.client ??
+      new Anthropic({ apiKey: opts.apiKey, baseURL: opts.baseURL, maxRetries: 0, timeout: 10 * 60 * 1000 });
   }
 
   getCapabilities(): ProviderCapabilities {
-    return { provider: this.provider, toolUse: true, structuredOutput: true, promptCaching: true, streaming: true, embeddings: false };
+    return {
+      provider: this.provider,
+      toolUse: true,
+      structuredOutput: true,
+      promptCaching: true,
+      streaming: true,
+      embeddings: false,
+    };
   }
 
   async healthCheck(): Promise<ProviderHealth> {
@@ -96,7 +125,12 @@ export class AnthropicAdapter implements ModelProviderAdapter {
       await this.client.models.list({ limit: 1 });
       return { provider: this.provider, healthy: true, circuit: "closed" };
     } catch (err) {
-      return { provider: this.provider, healthy: false, circuit: "closed", detail: mapAnthropicError(err).code };
+      return {
+        provider: this.provider,
+        healthy: false,
+        circuit: "closed",
+        detail: mapAnthropicError(err).code,
+      };
     }
   }
 
@@ -138,7 +172,8 @@ export class AnthropicAdapter implements ModelProviderAdapter {
     const toolCalls: AdapterResponse["toolCalls"] = [];
     for (const block of msg.content) {
       if (block.type === "text") text += block.text;
-      else if (block.type === "tool_use") toolCalls.push({ id: block.id, name: block.name, arguments: block.input });
+      else if (block.type === "tool_use")
+        toolCalls.push({ id: block.id, name: block.name, arguments: block.input });
     }
     const usage = msg.usage;
     return {
@@ -159,7 +194,10 @@ export class AnthropicAdapter implements ModelProviderAdapter {
 }
 
 export function safeJson(text: string): unknown {
-  const trimmed = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+  const trimmed = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/```\s*$/, "");
   try {
     return JSON.parse(trimmed);
   } catch {

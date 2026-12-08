@@ -3,9 +3,14 @@ import { projects, tasks, tenants, withTenant, workflows, type Database } from "
 import { SCRIPTED_ROUTING, seedReferenceData, seedRoutingPolicies } from "@forge/intelligence";
 import type { TestDatabase } from "./harness.js";
 
-export async function seedTenant(t: TestDatabase, opts: { tenantId?: string; monthlyBudgetUsd?: number } = {}): Promise<string> {
+export async function seedTenant(
+  t: TestDatabase,
+  opts: { tenantId?: string; monthlyBudgetUsd?: number } = {},
+): Promise<string> {
   const tenantId = opts.tenantId ?? `t_${newId().toLowerCase()}`;
-  await t.owner.db.insert(tenants).values({ id: tenantId, slug: tenantId, name: tenantId, monthlyBudgetUsd: opts.monthlyBudgetUsd ?? 500 });
+  await t.owner.db
+    .insert(tenants)
+    .values({ id: tenantId, slug: tenantId, name: tenantId, monthlyBudgetUsd: opts.monthlyBudgetUsd ?? 500 });
   await seedReferenceData(t.owner.db);
   await seedRoutingPolicies(t.app.db, tenantId, SCRIPTED_ROUTING);
   return tenantId;
@@ -14,7 +19,12 @@ export async function seedTenant(t: TestDatabase, opts: { tenantId?: string; mon
 export async function seedProject(
   db: Database,
   tenantId: string,
-  opts: { slug?: string; monthlyBudgetUsd?: number; dataClassification?: string; sensitivePaths?: string[] } = {},
+  opts: {
+    slug?: string;
+    monthlyBudgetUsd?: number;
+    dataClassification?: string;
+    sensitivePaths?: string[];
+  } = {},
 ): Promise<string> {
   const id = newId();
   await withTenant(db, { tenantId }, (tx) =>
@@ -31,7 +41,13 @@ export async function seedProject(
   return id;
 }
 
-export async function seedTask(db: Database, tenantId: string, projectId: string, maxUsd = 5, workflowBudget?: number): Promise<{ taskId: string; workflowId: string | null }> {
+export async function seedTask(
+  db: Database,
+  tenantId: string,
+  projectId: string,
+  maxUsd = 5,
+  workflowBudget?: number,
+): Promise<{ taskId: string; workflowId: string | null }> {
   const taskId = newId();
   let workflowId: string | null = null;
   await withTenant(db, { tenantId }, async (tx) => {

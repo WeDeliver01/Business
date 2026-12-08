@@ -20,8 +20,10 @@ export function parseTestOutput(output: string, exitCode: number): ParsedTestRes
 
   // node --test (TAP reporter or spec reporter summary)
   if (/^# (pass|tests) \d+/m.test(text) || /^ℹ (pass|tests) \d+/m.test(text)) {
-    for (const m of text.matchAll(/^not ok \d+ - (.+)$/gm)) failures.push({ name: m[1]!.trim(), message: "" });
-    for (const m of text.matchAll(/^✖ (.+?) \(\d/gm)) if (!failures.some((f) => f.name === m[1])) failures.push({ name: m[1]!.trim(), message: "" });
+    for (const m of text.matchAll(/^not ok \d+ - (.+)$/gm))
+      failures.push({ name: m[1]!.trim(), message: "" });
+    for (const m of text.matchAll(/^✖ (.+?) \(\d/gm))
+      if (!failures.some((f) => f.name === m[1])) failures.push({ name: m[1]!.trim(), message: "" });
     return {
       framework: "node:test",
       passed: num(/^[#ℹ] pass (\d+)/m),
@@ -34,7 +36,8 @@ export function parseTestOutput(output: string, exitCode: number): ParsedTestRes
   const vitest = text.match(/Tests\s+(.+?)\s*\(\d+\)/);
   if (vitest) {
     const line = vitest[1]!;
-    for (const m of text.matchAll(/^\s*(?:FAIL|×)\s+(.+?)(?:\s+\d+ms)?$/gm)) failures.push({ name: m[1]!.trim(), message: "" });
+    for (const m of text.matchAll(/^\s*(?:FAIL|×)\s+(.+?)(?:\s+\d+ms)?$/gm))
+      failures.push({ name: m[1]!.trim(), message: "" });
     return {
       framework: "vitest",
       passed: Number(line.match(/(\d+) passed/)?.[1] ?? 0),
@@ -58,11 +61,14 @@ export function parseTestOutput(output: string, exitCode: number): ParsedTestRes
   // pytest
   const pytest = text.match(/^=+ (.*?(?:passed|failed|error).*?) in [\d.]+s/m);
   if (pytest) {
-    for (const m of text.matchAll(/^FAILED (\S+)(?: - (.*))?$/gm)) failures.push({ name: m[1]!, message: m[2] ?? "" });
+    for (const m of text.matchAll(/^FAILED (\S+)(?: - (.*))?$/gm))
+      failures.push({ name: m[1]!, message: m[2] ?? "" });
     return {
       framework: "pytest",
       passed: Number(pytest[1]!.match(/(\d+) passed/)?.[1] ?? 0),
-      failed: Number(pytest[1]!.match(/(\d+) failed/)?.[1] ?? 0) + Number(pytest[1]!.match(/(\d+) error/)?.[1] ?? 0),
+      failed:
+        Number(pytest[1]!.match(/(\d+) failed/)?.[1] ?? 0) +
+        Number(pytest[1]!.match(/(\d+) error/)?.[1] ?? 0),
       skipped: Number(pytest[1]!.match(/(\d+) skipped/)?.[1] ?? 0),
       failures,
     };
@@ -78,5 +84,11 @@ export function parseTestOutput(output: string, exitCode: number): ParsedTestRes
       failures,
     };
   }
-  return { framework: "unknown", passed: exitCode === 0 ? 1 : 0, failed: exitCode === 0 ? 0 : 1, skipped: 0, failures: exitCode === 0 ? [] : [{ name: "command", message: `exit code ${exitCode}` }] };
+  return {
+    framework: "unknown",
+    passed: exitCode === 0 ? 1 : 0,
+    failed: exitCode === 0 ? 0 : 1,
+    skipped: 0,
+    failures: exitCode === 0 ? [] : [{ name: "command", message: `exit code ${exitCode}` }],
+  };
 }

@@ -63,7 +63,14 @@ describe("cache eligibility", () => {
   });
   it("allows semantic reuse only for explanatory work when the agent opts in", () => {
     expect(decideCache({ ...base, cachePolicy: { semantic: true } }).semantic).toBe(true);
-    expect(decideCache({ ...base, purpose: "implement fix", contextFingerprint: "s", cachePolicy: { semantic: true } }).semantic).toBe(false);
+    expect(
+      decideCache({
+        ...base,
+        purpose: "implement fix",
+        contextFingerprint: "s",
+        cachePolicy: { semantic: true },
+      }).semantic,
+    ).toBe(false);
     expect(decideCache(base).semantic).toBe(false);
     expect(categorise("review_diff")).toBe("review");
   });
@@ -90,21 +97,42 @@ describe("routing", () => {
   });
   it("refuses deterministic work and unknown classes", () => {
     expect(() => resolveRoute({ ...base, workloadClass: "deterministic" }, [policy], up)).toThrow(ModelError);
-    expect(() => resolveRoute({ ...base, workloadClass: "routine" }, [policy], up)).toThrow(/No routing policy/);
+    expect(() => resolveRoute({ ...base, workloadClass: "routine" }, [policy], up)).toThrow(
+      /No routing policy/,
+    );
   });
   it("falls back only where the policy allows, never for security work", () => {
     const anthropicDown = { isAvailable: (p: string) => p !== "anthropic", isConfigured: () => true };
-    expect(resolveRoute(base, [policy], anthropicDown)).toMatchObject({ isFallback: true, target: { provider: "openai" } });
+    expect(resolveRoute(base, [policy], anthropicDown)).toMatchObject({
+      isFallback: true,
+      target: { provider: "openai" },
+    });
     const sec = { ...policy, workloadClass: "security_sensitive" as const };
-    expect(() => resolveRoute({ ...base, workloadClass: "security_sensitive" }, [sec], anthropicDown)).toThrow(/not available/);
+    expect(() =>
+      resolveRoute({ ...base, workloadClass: "security_sensitive" }, [sec], anthropicDown),
+    ).toThrow(/not available/);
   });
 });
 
 describe("pricing", () => {
   it("prices cache reads and writes separately and reports unknown models as null", () => {
     const p = new PricingTable(DEFAULT_PRICING);
-    expect(p.cost("anthropic", "claude-opus-5-5", { inputTokens: 1_000_000, outputTokens: 100_000, cacheReadTokens: 1_000_000, cacheWriteTokens: 0 })).toBeCloseTo(4 + 2 + 0.2);
-    expect(p.cost("openai", "unknown", { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 })).toBeNull();
+    expect(
+      p.cost("anthropic", "claude-opus-5-5", {
+        inputTokens: 1_000_000,
+        outputTokens: 100_000,
+        cacheReadTokens: 1_000_000,
+        cacheWriteTokens: 0,
+      }),
+    ).toBeCloseTo(4 + 2 + 0.2);
+    expect(
+      p.cost("openai", "unknown", {
+        inputTokens: 1,
+        outputTokens: 1,
+        cacheReadTokens: 0,
+        cacheWriteTokens: 0,
+      }),
+    ).toBeNull();
   });
 });
 
@@ -136,9 +164,12 @@ describe("resilience", () => {
     );
     expect(r).toEqual({ value: "ok", attempts: 3 });
     await expect(
-      withRetry(async () => {
-        throw new ModelError("invalid_request", "bad");
-      }, { maxAttempts: 5, baseMs: 1, maxMs: 2, sleep: async () => undefined }),
+      withRetry(
+        async () => {
+          throw new ModelError("invalid_request", "bad");
+        },
+        { maxAttempts: 5, baseMs: 1, maxMs: 2, sleep: async () => undefined },
+      ),
     ).rejects.toMatchObject({ code: "invalid_request", attempts: 1 });
   });
 });
@@ -146,25 +177,45 @@ describe("resilience", () => {
 describe("provider message mapping", () => {
   const conversation = [
     { role: "user" as const, content: "go" },
-    { role: "assistant" as const, content: "", toolCalls: [{ id: "a", name: "t1", arguments: { x: 1 } }, { id: "b", name: "t2", arguments: {} }] },
+    {
+      role: "assistant" as const,
+      content: "",
+      toolCalls: [
+        { id: "a", name: "t1", arguments: { x: 1 } },
+        { id: "b", name: "t2", arguments: {} },
+      ],
+    },
     { role: "tool" as const, toolCallId: "a", toolName: "t1", content: "one", isError: false },
     { role: "tool" as const, toolCallId: "b", toolName: "t2", content: "two", isError: true },
   ];
   it("groups parallel tool results into one Claude user turn", () => {
     const m = toAnthropicMessages(conversation);
     expect(m).toHaveLength(3);
-    expect(m[2]).toMatchObject({ role: "user", content: [{ tool_use_id: "a" }, { tool_use_id: "b", is_error: true }] });
+    expect(m[2]).toMatchObject({
+      role: "user",
+      content: [{ tool_use_id: "a" }, { tool_use_id: "b", is_error: true }],
+    });
   });
   it("maps tool calls to Responses API items", () => {
     const items = toOpenAIInput(conversation);
-    expect(items.map((i) => ("type" in i ? i.type : i.role))).toEqual(["user", "function_call", "function_call", "function_call_output", "function_call_output"]);
+    expect(items.map((i) => ("type" in i ? i.type : i.role))).toEqual([
+      "user",
+      "function_call",
+      "function_call",
+      "function_call_output",
+      "function_call_output",
+    ]);
   });
 });
 
 describe("embeddings and cipher", () => {
   it("embeds deterministically with useful similarity", async () => {
     const e = new HashingEmbedder();
-    const [a, b, c] = await e.embed(["how does user authentication work", "how does authentication work for users", "quarterly revenue forecast"]);
+    const [a, b, c] = await e.embed([
+      "how does user authentication work",
+      "how does authentication work for users",
+      "quarterly revenue forecast",
+    ]);
     expect(a).toHaveLength(256);
     expect(cosine(a!, b!)).toBeGreaterThan(cosine(a!, c!));
   });

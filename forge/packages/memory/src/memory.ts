@@ -85,11 +85,20 @@ export class MemoryService {
     private readonly embedder: Embedder,
   ) {}
 
-  async record(tenantId: string, input: CreateMemoryInput, actor: Actor, taskId?: string): Promise<MemoryView> {
+  async record(
+    tenantId: string,
+    input: CreateMemoryInput,
+    actor: Actor,
+    taskId?: string,
+  ): Promise<MemoryView> {
     if (input.status === "verified" && input.sources.length === 0) {
       throw new MemoryValidationError("A verified memory needs at least one source");
     }
-    if (input.status === "verified" && actor.type === "agent" && input.sources.every((s) => s.kind === "model")) {
+    if (
+      input.status === "verified" &&
+      actor.type === "agent" &&
+      input.sources.every((s) => s.kind === "model")
+    ) {
       throw new MemoryValidationError("Model output alone cannot verify a memory");
     }
     if (input.memoryClass === "working" && !taskId) {
@@ -112,7 +121,10 @@ export class MemoryService {
           status: input.status,
           confidence: input.confidence,
           dataClassification: input.dataClassification,
-          sources: input.sources.map((s) => ({ ...s, retrievedAt: s.retrievedAt ?? new Date().toISOString() })),
+          sources: input.sources.map((s) => ({
+            ...s,
+            retrievedAt: s.retrievedAt ?? new Date().toISOString(),
+          })),
           tags: input.tags,
           embedding,
           taskId: taskId ?? null,
@@ -134,33 +146,61 @@ export class MemoryService {
   }
 
   /** Marks a hypothesis verified once evidence corroborates it. */
-  async verify(tenantId: string, id: string, evidence: Array<{ kind: string; ref: string }>, actor: Actor): Promise<MemoryView> {
+  async verify(
+    tenantId: string,
+    id: string,
+    evidence: Array<{ kind: string; ref: string }>,
+    actor: Actor,
+  ): Promise<MemoryView> {
     if (!evidence.length) throw new MemoryValidationError("Verification needs evidence");
     return withTenant(this.db, { tenantId }, async (tx) => {
       const [current] = await tx.select().from(memoryRecords).where(eq(memoryRecords.id, id));
       if (!current) throw new MemoryValidationError("Memory not found");
-      const sources = [...current.sources, ...evidence.map((e) => ({ ...e, retrievedAt: new Date().toISOString() }))];
+      const sources = [
+        ...current.sources,
+        ...evidence.map((e) => ({ ...e, retrievedAt: new Date().toISOString() })),
+      ];
       const [updated] = await tx
         .update(memoryRecords)
-        .set({ status: "verified", sources, confidence: Math.max(current.confidence, 0.8), updatedAt: new Date() })
+        .set({
+          status: "verified",
+          sources,
+          confidence: Math.max(current.confidence, 0.8),
+          updatedAt: new Date(),
+        })
         .where(eq(memoryRecords.id, id))
         .returning();
-      await recordEvent(tx, tenantId, { eventType: "memory.recorded", actor, projectId: current.projectId, data: { memoryId: id, verified: true } });
+      await recordEvent(tx, tenantId, {
+        eventType: "memory.recorded",
+        actor,
+        projectId: current.projectId,
+        data: { memoryId: id, verified: true },
+      });
       return view(updated!);
     });
   }
 
   /** Experimental and episodic records are never overwritten: a new record supersedes the old one. */
-  async supersede(tenantId: string, oldId: string, input: CreateMemoryInput, actor: Actor): Promise<MemoryView> {
+  async supersede(
+    tenantId: string,
+    oldId: string,
+    input: CreateMemoryInput,
+    actor: Actor,
+  ): Promise<MemoryView> {
     const created = await this.record(tenantId, input, actor);
     await withTenant(this.db, { tenantId }, (tx) =>
-      tx.update(memoryRecords).set({ status: "superseded", supersededBy: created.id, updatedAt: new Date() }).where(eq(memoryRecords.id, oldId)),
+      tx
+        .update(memoryRecords)
+        .set({ status: "superseded", supersededBy: created.id, updatedAt: new Date() })
+        .where(eq(memoryRecords.id, oldId)),
     );
     return created;
   }
 
   async get(tenantId: string, id: string): Promise<MemoryView | null> {
-    const [r] = await withTenant(this.db, { tenantId }, (tx) => tx.select().from(memoryRecords).where(eq(memoryRecords.id, id)));
+    const [r] = await withTenant(this.db, { tenantId }, (tx) =>
+      tx.select().from(memoryRecords).where(eq(memoryRecords.id, id)),
+    );
     return r ? view(r) : null;
   }
 
@@ -231,7 +271,10 @@ export class MemoryService {
     return ranked.map((x) => view(x.r, x.score));
   }
 
-  async list(tenantId: string, filter: { projectId?: string; memoryClass?: string; status?: string; limit?: number }): Promise<MemoryView[]> {
+  async list(
+    tenantId: string,
+    filter: { projectId?: string; memoryClass?: string; status?: string; limit?: number },
+  ): Promise<MemoryView[]> {
     const rows = await withTenant(this.db, { tenantId }, (tx) =>
       tx
         .select()

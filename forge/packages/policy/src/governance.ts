@@ -33,7 +33,10 @@ export function assertPermissionChangeAllowed(input: {
   to: PermissionLevel;
 }): void {
   if (input.actorType !== "user") {
-    throw new PolicyViolation("permission.self_grant", "Only a human administrator can change agent permissions");
+    throw new PolicyViolation(
+      "permission.self_grant",
+      "Only a human administrator can change agent permissions",
+    );
   }
   if (input.actorRole !== "owner" && input.actorRole !== "admin") {
     throw new PolicyViolation("permission.role", "Only owners and admins can change agent permissions");

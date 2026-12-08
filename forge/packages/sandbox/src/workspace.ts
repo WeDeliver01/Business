@@ -10,17 +10,46 @@ const run = promisify(execFile);
 export async function git(cwd: string, args: string[], env: Record<string, string> = {}): Promise<string> {
   const { stdout } = await run(
     "git",
-    ["-c", "safe.directory=*", "-c", "core.hooksPath=/dev/null", "-c", "credential.helper=", "-c", "protocol.file.allow=always", "-c", "advice.detachedHead=false", ...args],
+    [
+      "-c",
+      "safe.directory=*",
+      "-c",
+      "core.hooksPath=/dev/null",
+      "-c",
+      "credential.helper=",
+      "-c",
+      "protocol.file.allow=always",
+      "-c",
+      "advice.detachedHead=false",
+      ...args,
+    ],
     {
       cwd,
-      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: cwd, GIT_TERMINAL_PROMPT: "0", GIT_CONFIG_NOSYSTEM: "1", ...env },
+      env: {
+        PATH: process.env.PATH ?? "/usr/bin:/bin",
+        HOME: cwd,
+        GIT_TERMINAL_PROMPT: "0",
+        GIT_CONFIG_NOSYSTEM: "1",
+        ...env,
+      },
       maxBuffer: 64 * 1024 * 1024,
     },
   );
   return stdout;
 }
 
-const IGNORED_DIRS = new Set([".git", "node_modules", "dist", "build", ".next", "vendor", "__pycache__", ".venv", "target", "coverage"]);
+const IGNORED_DIRS = new Set([
+  ".git",
+  "node_modules",
+  "dist",
+  "build",
+  ".next",
+  "vendor",
+  "__pycache__",
+  ".venv",
+  "target",
+  "coverage",
+]);
 
 /** A checked-out repository on the sandbox host. All paths are confined to its root. */
 export class Workspace {
@@ -30,19 +59,27 @@ export class Workspace {
     if (path.includes("\0")) throw new SandboxError("path_denied", "Invalid path");
     const target = resolve(this.root, path.replace(/^\/+/, ""));
     const rel = relative(this.root, target);
-    if (rel.startsWith("..") || rel.split(sep)[0] === ".git") throw new SandboxError("path_denied", `Path is outside the workspace: ${path}`);
+    if (rel.startsWith("..") || rel.split(sep)[0] === ".git")
+      throw new SandboxError("path_denied", `Path is outside the workspace: ${path}`);
     // Follow symlinks for existing files and refuse any that leave the workspace.
     try {
       const real = await realpath(target);
       const realRoot = await realpath(this.root);
-      if (real !== realRoot && !real.startsWith(realRoot + sep)) throw new SandboxError("path_denied", `Path escapes the workspace: ${path}`);
+      if (real !== realRoot && !real.startsWith(realRoot + sep))
+        throw new SandboxError("path_denied", `Path escapes the workspace: ${path}`);
     } catch (err) {
       if (err instanceof SandboxError) throw err;
     }
     return target;
   }
 
-  async clone(url: string, ref: string, commitSha: string | undefined, branch: string, token?: string): Promise<string> {
+  async clone(
+    url: string,
+    ref: string,
+    commitSha: string | undefined,
+    branch: string,
+    token?: string,
+  ): Promise<string> {
     await mkdir(this.root, { recursive: true });
     const env: Record<string, string> = {};
     let cloneUrl = url;
@@ -59,7 +96,11 @@ export class Workspace {
     return (await git(this.root, ["rev-parse", "HEAD"])).trim();
   }
 
-  async readFile(path: string, startLine?: number, endLine?: number): Promise<{ path: string; content: string; totalLines: number }> {
+  async readFile(
+    path: string,
+    startLine?: number,
+    endLine?: number,
+  ): Promise<{ path: string; content: string; totalLines: number }> {
     const abs = await this.resolvePath(path);
     let text: string;
     try {
@@ -118,7 +159,13 @@ export class Workspace {
       throw new SandboxError("invalid", "Invalid search pattern");
     }
     const globRe = glob
-      ? new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0000/g, ".*")}$`)
+      ? new RegExp(
+          `^${glob
+            .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+            .replace(/\*\*/g, "\u0000")
+            .replace(/\*/g, "[^/]*")
+            .replace(/\u0000/g, ".*")}$`,
+        )
       : null;
     const hits: SearchHit[] = [];
     for (const f of await this.listFiles("", 20_000)) {
@@ -144,7 +191,17 @@ export class Workspace {
 
   async commit(message: string, author: { name: string; email: string }): Promise<{ sha: string }> {
     await git(this.root, ["add", "--all"]);
-    await git(this.root, ["-c", `user.name=${author.name}`, "-c", `user.email=${author.email}`, "commit", "--quiet", "--allow-empty", "-m", message]);
+    await git(this.root, [
+      "-c",
+      `user.name=${author.name}`,
+      "-c",
+      `user.email=${author.email}`,
+      "commit",
+      "--quiet",
+      "--allow-empty",
+      "-m",
+      message,
+    ]);
     return { sha: (await git(this.root, ["rev-parse", "HEAD"])).trim() };
   }
 
@@ -154,13 +211,19 @@ export class Workspace {
     try {
       await git(this.root, ["apply", "--check", "--whitespace=nowarn", file]);
       const stats = await git(this.root, ["apply", "--numstat", file]);
-      const files = stats.split("\n").filter(Boolean).map((l) => l.split("\t")[2]!);
+      const files = stats
+        .split("\n")
+        .filter(Boolean)
+        .map((l) => l.split("\t")[2]!);
       for (const f of files) await this.resolvePath(f);
       await git(this.root, ["apply", "--whitespace=nowarn", file]);
       return { files };
     } catch (err) {
       if (err instanceof SandboxError) throw err;
-      throw new SandboxError("invalid", `Patch does not apply: ${(err as Error).message.split("\n").slice(-3).join(" ")}`);
+      throw new SandboxError(
+        "invalid",
+        `Patch does not apply: ${(err as Error).message.split("\n").slice(-3).join(" ")}`,
+      );
     } finally {
       await rm(file, { force: true });
     }

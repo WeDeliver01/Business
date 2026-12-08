@@ -5,7 +5,14 @@ import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createSandboxServer, DockerDriver, ProcessDriver, SandboxClient, SandboxController, SandboxError } from "@forge/sandbox";
+import {
+  createSandboxServer,
+  DockerDriver,
+  ProcessDriver,
+  SandboxClient,
+  SandboxController,
+  SandboxError,
+} from "@forge/sandbox";
 import { createFixtureRepo } from "./repo-fixture.js";
 
 const SECRET = "x".repeat(40);
@@ -57,7 +64,9 @@ describe("sandbox controller over HTTP", () => {
     const d = await client.diff(sbx.id);
     expect(d.files).toEqual(["src/new.js"]);
     await expect(client.readFile(sbx.id, "../../etc/passwd")).rejects.toMatchObject({ code: "path_denied" });
-    await expect(client.writeFile(sbx.id, ".git/hooks/pre-commit", "x")).rejects.toMatchObject({ code: "path_denied" });
+    await expect(client.writeFile(sbx.id, ".git/hooks/pre-commit", "x")).rejects.toMatchObject({
+      code: "path_denied",
+    });
     const { sha } = await client.commit(sbx.id, "Add x", { name: "FORGE Agent", email: "agent@forge.local" });
     expect(sha).not.toBe(repo.sha);
     await client.destroy(sbx.id);
@@ -68,8 +77,12 @@ describe("sandbox controller over HTTP", () => {
     const sbx = await client.create(baseReq());
     const ok = await client.exec(sbx.id, "node --test");
     expect(ok.exitCode).toBe(0);
-    await expect(client.exec(sbx.id, "curl http://example.com")).rejects.toMatchObject({ code: "command_denied" });
-    await expect(client.exec(sbx.id, "node --test; cat /etc/passwd")).rejects.toMatchObject({ code: "command_denied" });
+    await expect(client.exec(sbx.id, "curl http://example.com")).rejects.toMatchObject({
+      code: "command_denied",
+    });
+    await expect(client.exec(sbx.id, "node --test; cat /etc/passwd")).rejects.toMatchObject({
+      code: "command_denied",
+    });
     await expect(client.exec(sbx.id, "ls $(whoami)")).rejects.toMatchObject({ code: "command_denied" });
     await client.destroy(sbx.id);
   });
@@ -111,11 +124,28 @@ describe.skipIf(!dockerAvailable)("docker driver isolation", () => {
   });
 
   it("runs tests in a container as a non-root user with no network", async () => {
-    const sbx = await docker.create({ ...baseReq(), allowedCommands: ["node"], image: "forge-sandbox:latest", network: "none", limits: { cpus: 1, memoryMb: 512, pids: 128, diskMb: 256, commandTimeoutMs: 60_000, maxOutputBytes: 200_000 } });
+    const sbx = await docker.create({
+      ...baseReq(),
+      allowedCommands: ["node"],
+      image: "forge-sandbox:latest",
+      network: "none",
+      limits: {
+        cpus: 1,
+        memoryMb: 512,
+        pids: 128,
+        diskMb: 256,
+        commandTimeoutMs: 60_000,
+        maxOutputBytes: 200_000,
+      },
+    });
     const tests = await docker.exec(sbx.id, "node --test");
     expect(tests.exitCode).toBe(0);
     await docker.writeFile(sbx.id, "probe-uid.js", "console.log(process.getuid());\n");
-    await docker.writeFile(sbx.id, "probe-net.js", "fetch('http://1.1.1.1').then(() => console.log('reached'), () => console.log('blocked'));\n");
+    await docker.writeFile(
+      sbx.id,
+      "probe-net.js",
+      "fetch('http://1.1.1.1').then(() => console.log('reached'), () => console.log('blocked'));\n",
+    );
     await docker.writeFile(sbx.id, "probe-rootfs.cjs", "require('fs').writeFileSync('/etc/x', 'y');\n");
     expect((await docker.exec(sbx.id, "node probe-uid.js")).stdout.trim()).toBe("1000");
     expect((await docker.exec(sbx.id, "node probe-net.js")).stdout.trim()).toBe("blocked");
@@ -124,7 +154,19 @@ describe.skipIf(!dockerAvailable)("docker driver isolation", () => {
   });
 
   it("kills commands that exceed the time limit", async () => {
-    const sbx = await docker.create({ ...baseReq(), allowedCommands: ["node"], image: "forge-sandbox:latest", limits: { cpus: 1, memoryMb: 256, pids: 64, diskMb: 128, commandTimeoutMs: 2000, maxOutputBytes: 10_000 } });
+    const sbx = await docker.create({
+      ...baseReq(),
+      allowedCommands: ["node"],
+      image: "forge-sandbox:latest",
+      limits: {
+        cpus: 1,
+        memoryMb: 256,
+        pids: 64,
+        diskMb: 128,
+        commandTimeoutMs: 2000,
+        maxOutputBytes: 10_000,
+      },
+    });
     await docker.writeFile(sbx.id, "probe-sleep.js", "setTimeout(() => {}, 60000);\n");
     const r = await docker.exec(sbx.id, "node probe-sleep.js");
     expect(r.timedOut).toBe(true);

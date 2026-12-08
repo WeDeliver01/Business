@@ -17,13 +17,43 @@ export interface RepositoryProfile {
 }
 
 const LANG_BY_EXT: Record<string, string> = {
-  ts: "TypeScript", tsx: "TypeScript", js: "JavaScript", jsx: "JavaScript", mjs: "JavaScript", cjs: "JavaScript",
-  go: "Go", py: "Python", rb: "Ruby", rs: "Rust", java: "Java", kt: "Kotlin", cs: "C#", php: "PHP", sql: "SQL", swift: "Swift",
+  ts: "TypeScript",
+  tsx: "TypeScript",
+  js: "JavaScript",
+  jsx: "JavaScript",
+  mjs: "JavaScript",
+  cjs: "JavaScript",
+  go: "Go",
+  py: "Python",
+  rb: "Ruby",
+  rs: "Rust",
+  java: "Java",
+  kt: "Kotlin",
+  cs: "C#",
+  php: "PHP",
+  sql: "SQL",
+  swift: "Swift",
 };
 const FRAMEWORK_DEPS: Record<string, string> = {
-  next: "Next.js", react: "React", "@nestjs/core": "NestJS", express: "Express", fastify: "Fastify", vue: "Vue", svelte: "Svelte",
-  "drizzle-orm": "Drizzle", prisma: "Prisma", "@temporalio/client": "Temporal", vitest: "Vitest", jest: "Jest", playwright: "Playwright",
-  "@playwright/test": "Playwright", django: "Django", flask: "Flask", fastapi: "FastAPI", "github.com/go-chi/chi/v5": "chi", "github.com/gin-gonic/gin": "Gin",
+  next: "Next.js",
+  react: "React",
+  "@nestjs/core": "NestJS",
+  express: "Express",
+  fastify: "Fastify",
+  vue: "Vue",
+  svelte: "Svelte",
+  "drizzle-orm": "Drizzle",
+  prisma: "Prisma",
+  "@temporalio/client": "Temporal",
+  vitest: "Vitest",
+  jest: "Jest",
+  playwright: "Playwright",
+  "@playwright/test": "Playwright",
+  django: "Django",
+  flask: "Flask",
+  fastapi: "FastAPI",
+  "github.com/go-chi/chi/v5": "chi",
+  "github.com/gin-gonic/gin": "Gin",
 };
 
 /**
@@ -48,8 +78,15 @@ export async function profileRepository(sandbox: SandboxApi, sandboxId: string):
     const raw = await read(manifest);
     if (!raw) continue;
     try {
-      const pkg = JSON.parse(raw) as { scripts?: Record<string, string>; dependencies?: Record<string, string>; devDependencies?: Record<string, string>; packageManager?: string };
-      const pm = pkg.packageManager?.split("@")[0] ?? (paths.includes("pnpm-lock.yaml") ? "pnpm" : paths.includes("yarn.lock") ? "yarn" : "npm");
+      const pkg = JSON.parse(raw) as {
+        scripts?: Record<string, string>;
+        dependencies?: Record<string, string>;
+        devDependencies?: Record<string, string>;
+        packageManager?: string;
+      };
+      const pm =
+        pkg.packageManager?.split("@")[0] ??
+        (paths.includes("pnpm-lock.yaml") ? "pnpm" : paths.includes("yarn.lock") ? "yarn" : "npm");
       packageManagers.add(pm);
       if (manifest === "package.json" && pkg.scripts) {
         const run = pm === "npm" ? "npm run" : pm;
@@ -81,21 +118,46 @@ export async function profileRepository(sandbox: SandboxApi, sandboxId: string):
     packageManagers.add("pip");
     commands.test ??= "pytest";
     const raw = ((await read(pyManifest)) ?? "").toLowerCase();
-    for (const fw of ["django", "flask", "fastapi"]) if (raw.includes(fw)) frameworks.add(FRAMEWORK_DEPS[fw]!);
+    for (const fw of ["django", "flask", "fastapi"])
+      if (raw.includes(fw)) frameworks.add(FRAMEWORK_DEPS[fw]!);
   }
-  const testFiles = paths.filter((p) => /(^|\/)(tests?|__tests__|spec)\/|\.(test|spec)\.[jt]sx?$|_test\.(go|py)$|^test_.*\.py$/.test(p));
-  const migrationDirs = [...new Set(paths.filter((p) => /(^|\/)migrations?\//.test(p)).map((p) => p.slice(0, p.search(/migrations?\//) + p.match(/migrations?\//)![0].length)))];
-  const ciFiles = paths.filter((p) => p.startsWith(".github/workflows/") || p === ".gitlab-ci.yml" || p.startsWith(".circleci/"));
+  const testFiles = paths.filter((p) =>
+    /(^|\/)(tests?|__tests__|spec)\/|\.(test|spec)\.[jt]sx?$|_test\.(go|py)$|^test_.*\.py$/.test(p),
+  );
+  const migrationDirs = [
+    ...new Set(
+      paths
+        .filter((p) => /(^|\/)migrations?\//.test(p))
+        .map((p) => p.slice(0, p.search(/migrations?\//) + p.match(/migrations?\//)![0].length)),
+    ),
+  ];
+  const ciFiles = paths.filter(
+    (p) => p.startsWith(".github/workflows/") || p === ".gitlab-ci.yml" || p.startsWith(".circleci/"),
+  );
   const envTemplates = paths.filter((p) => /(^|\/)\.env\.(example|sample|template)$/.test(p));
   const sensitivePaths = [
     ...new Set(
       paths
         .filter((p) => /(^|\/)(auth|security|permissions?|billing|payments?)\//i.test(p))
-        .map((p) => `${p.slice(0, p.search(/(auth|security|permissions?|billing|payments?)\//i))}${p.match(/(auth|security|permissions?|billing|payments?)\//i)![0]}**`),
+        .map(
+          (p) =>
+            `${p.slice(0, p.search(/(auth|security|permissions?|billing|payments?)\//i))}${p.match(/(auth|security|permissions?|billing|payments?)\//i)![0]}**`,
+        ),
     ),
     ...migrationDirs.map((d) => `${d}**`),
   ];
-  const modules = [...new Set(paths.filter((p) => p.includes("/")).map((p) => p.split("/").slice(0, p.startsWith("packages/") || p.startsWith("apps/") || p.startsWith("services/") ? 2 : 1).join("/")))].slice(0, 100);
+  const modules = [
+    ...new Set(
+      paths
+        .filter((p) => p.includes("/"))
+        .map((p) =>
+          p
+            .split("/")
+            .slice(0, p.startsWith("packages/") || p.startsWith("apps/") || p.startsWith("services/") ? 2 : 1)
+            .join("/"),
+        ),
+    ),
+  ].slice(0, 100);
   const readme = paths.find((p) => /^readme(\.md)?$/i.test(p));
   return {
     languages,
@@ -115,11 +177,19 @@ export async function profileRepository(sandbox: SandboxApi, sandboxId: string):
 }
 
 /** Pairs test files with the source files they most likely cover, by name. */
-export function inferTestTargets(paths: string[], testFiles: string[]): Array<{ test: string; source: string }> {
+export function inferTestTargets(
+  paths: string[],
+  testFiles: string[],
+): Array<{ test: string; source: string }> {
   const sources = paths.filter((p) => !testFiles.includes(p) && /\.(ts|tsx|js|jsx|go|py)$/.test(p));
   const out: Array<{ test: string; source: string }> = [];
   for (const t of testFiles) {
-    const base = t.split("/").pop()!.replace(/\.(test|spec)\./, ".").replace(/_test\./, ".").replace(/^test_/, "");
+    const base = t
+      .split("/")
+      .pop()!
+      .replace(/\.(test|spec)\./, ".")
+      .replace(/_test\./, ".")
+      .replace(/^test_/, "");
     const match = sources.find((s) => s.split("/").pop() === base);
     if (match) out.push({ test: t, source: match });
   }

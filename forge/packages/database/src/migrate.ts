@@ -25,9 +25,9 @@ export async function migrate(connectionString: string, dir = MIGRATIONS_DIR): P
     await client.query(`CREATE TABLE IF NOT EXISTS forge_migrations (
       name text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())`);
     const done = new Map<string, string>(
-      (await client.query<{ name: string; checksum: string }>("SELECT name, checksum FROM forge_migrations")).rows.map(
-        (r) => [r.name, r.checksum],
-      ),
+      (
+        await client.query<{ name: string; checksum: string }>("SELECT name, checksum FROM forge_migrations")
+      ).rows.map((r) => [r.name, r.checksum]),
     );
     const files = readdirSync(dir)
       .filter((f) => f.endsWith(".sql"))

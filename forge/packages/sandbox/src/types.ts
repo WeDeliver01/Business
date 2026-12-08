@@ -73,7 +73,11 @@ export interface SearchHit {
 export interface SandboxApi {
   create(req: CreateSandboxRequest): Promise<SandboxInfo>;
   exec(id: string, command: string, opts?: { timeoutMs?: number }): Promise<ExecResult>;
-  readFile(id: string, path: string, opts?: { startLine?: number; endLine?: number }): Promise<{ path: string; content: string; totalLines: number }>;
+  readFile(
+    id: string,
+    path: string,
+    opts?: { startLine?: number; endLine?: number },
+  ): Promise<{ path: string; content: string; totalLines: number }>;
   writeFile(id: string, path: string, content: string): Promise<{ path: string; bytes: number }>;
   listFiles(id: string, opts?: { prefix?: string; limit?: number }): Promise<FileEntry[]>;
   search(id: string, pattern: string, opts?: { glob?: string; limit?: number }): Promise<SearchHit[]>;

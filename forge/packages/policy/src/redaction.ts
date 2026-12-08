@@ -12,7 +12,10 @@ const SECRET_PATTERNS: Array<{ name: string; re: RegExp }> = [
     name: "assignment",
     re: /\b([A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|APIKEY|PRIVATE_KEY)[A-Z0-9_]*)\s*[:=]\s*["']?([^\s"']{6,})/g,
   },
-  { name: "connection_string", re: /\b(postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/[^:\s/]+:[^@\s]+@/g },
+  {
+    name: "connection_string",
+    re: /\b(postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/[^:\s/]+:[^@\s]+@/g,
+  },
 ];
 
 export interface RedactionResult {

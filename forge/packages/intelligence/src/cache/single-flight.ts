@@ -11,10 +11,19 @@ export class SingleFlight {
 
   constructor(
     private readonly redis: Redis | null,
-    private readonly opts: { lockMs: number; waitMs: number; pollMs: number } = { lockMs: 120_000, waitMs: 60_000, pollMs: 150 },
+    private readonly opts: { lockMs: number; waitMs: number; pollMs: number } = {
+      lockMs: 120_000,
+      waitMs: 60_000,
+      pollMs: 150,
+    },
   ) {}
 
-  async run<T>(key: string, lockKeyName: string, readCached: () => Promise<T | null>, fn: () => Promise<T>): Promise<{ value: T; shared: boolean }> {
+  async run<T>(
+    key: string,
+    lockKeyName: string,
+    readCached: () => Promise<T | null>,
+    fn: () => Promise<T>,
+  ): Promise<{ value: T; shared: boolean }> {
     const local = this.inflight.get(key) as Promise<T> | undefined;
     if (local) return { value: await local, shared: true };
 

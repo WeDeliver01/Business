@@ -19,7 +19,8 @@ export class ValueCipher {
   private readonly key: Buffer | null;
   constructor(keyBase64?: string) {
     this.key = keyBase64 ? Buffer.from(keyBase64, "base64") : null;
-    if (this.key && this.key.length !== 32) throw new Error("FORGE_CACHE_KEY must be 32 bytes, base64 encoded");
+    if (this.key && this.key.length !== 32)
+      throw new Error("FORGE_CACHE_KEY must be 32 bytes, base64 encoded");
   }
   seal(plain: string): string {
     if (!this.key) return `p:${plain}`;

@@ -31,7 +31,14 @@ export function quantile(sorted: number[], q: number): number {
   return sorted[lo]! + (sorted[hi]! - sorted[lo]!) * (pos - lo);
 }
 
-export function summarise(values: number[]): { mean: number; p50: number; p90: number; p99: number; min: number; max: number } {
+export function summarise(values: number[]): {
+  mean: number;
+  p50: number;
+  p90: number;
+  p99: number;
+  min: number;
+  max: number;
+} {
   const s = [...values].sort((a, b) => a - b);
   const round = (x: number) => Math.round(x * 1000) / 1000;
   return {

@@ -121,7 +121,9 @@ export const CreateDefectInput = z.object({
   confidence: z.number().min(0).max(1).default(0.5),
   reproductionSteps: z.array(z.string()).min(1),
   affectedVersion: z.string().default(""),
-  evidence: z.array(z.object({ kind: z.string(), ref: z.string(), detail: z.string().optional() })).default([]),
+  evidence: z
+    .array(z.object({ kind: z.string(), ref: z.string(), detail: z.string().optional() }))
+    .default([]),
   signalFingerprint: z.string().max(200).optional(),
 });
 export type CreateDefectInput = z.infer<typeof CreateDefectInput>;
@@ -134,7 +136,13 @@ export const RoutingRouteInput = z.object({
 
 export const RoutingPolicyInput = z.object({
   name: z.string().min(3).max(120),
-  workloadClass: z.enum(["deterministic", "routine", "standard_coding", "complex_reasoning", "security_sensitive"]),
+  workloadClass: z.enum([
+    "deterministic",
+    "routine",
+    "standard_coding",
+    "complex_reasoning",
+    "security_sensitive",
+  ]),
   /** Route by escalation tier: index 0 is the default, later entries are used on escalation. */
   tiers: z.array(RoutingRouteInput).min(1).max(6),
   /** Allowed fallbacks if a provider is unavailable. Empty means no silent fallback. */
@@ -151,7 +159,9 @@ export const CreateMemoryInput = z.object({
   content: z.string().min(1).max(50000),
   status: z.enum(["hypothesis", "verified"]).default("hypothesis"),
   confidence: z.number().min(0).max(1).default(0.5),
-  sources: z.array(z.object({ kind: z.string(), ref: z.string(), retrievedAt: z.string().optional() })).default([]),
+  sources: z
+    .array(z.object({ kind: z.string(), ref: z.string(), retrievedAt: z.string().optional() }))
+    .default([]),
   dataClassification: DataClassification.default("internal"),
   reviewBy: z.string().datetime().optional(),
   tags: z.array(z.string()).default([]),

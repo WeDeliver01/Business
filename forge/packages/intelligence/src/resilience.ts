@@ -95,7 +95,10 @@ export async function withRetry<T>(
     try {
       return { value: await fn(attempt), attempts: attempt };
     } catch (err) {
-      const e = err instanceof ModelError ? err : new ModelError("provider_unavailable", String((err as Error)?.message ?? err));
+      const e =
+        err instanceof ModelError
+          ? err
+          : new ModelError("provider_unavailable", String((err as Error)?.message ?? err));
       if (!e.retryable || attempt >= opts.maxAttempts) {
         (e as ModelError & { attempts?: number }).attempts = attempt;
         throw e;

@@ -41,5 +41,10 @@ export const DEFAULT_ROUTING: RoutingPolicyInput[] = [
 export const SCRIPTED_ROUTING: RoutingPolicyInput[] = DEFAULT_ROUTING.map((p) => ({
   ...p,
   name: `${p.name} (scripted demo)`,
-  tiers: p.tiers.map((_t, i) => ({ provider: "scripted", model: ["scripted-small", "scripted-medium", "scripted-large"][Math.min(i + (p.workloadClass === "routine" ? 0 : 1), 2)]! })),
+  tiers: p.tiers.map((_t, i) => ({
+    provider: "scripted",
+    model: ["scripted-small", "scripted-medium", "scripted-large"][
+      Math.min(i + (p.workloadClass === "routine" ? 0 : 1), 2)
+    ]!,
+  })),
 }));

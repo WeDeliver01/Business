@@ -93,7 +93,12 @@ export class GatewayStore {
       tx
         .select()
         .from(routingPolicies)
-        .where(and(lte(routingPolicies.effectiveFrom, now), sql`(${routingPolicies.effectiveTo} IS NULL OR ${routingPolicies.effectiveTo} > now())`))
+        .where(
+          and(
+            lte(routingPolicies.effectiveFrom, now),
+            sql`(${routingPolicies.effectiveTo} IS NULL OR ${routingPolicies.effectiveTo} > now())`,
+          ),
+        )
         .orderBy(desc(routingPolicies.effectiveFrom)),
     );
     const policies: RoutingPolicy[] = rows.map((r) => ({
@@ -123,7 +128,10 @@ export class GatewayStore {
       .limit(1);
     let snapshot: PricingSnapshot = DEFAULT_PRICING;
     if (version) {
-      const prices = await this.db.select().from(modelPrices).where(eq(modelPrices.pricingVersionId, version.id));
+      const prices = await this.db
+        .select()
+        .from(modelPrices)
+        .where(eq(modelPrices.pricingVersionId, version.id));
       snapshot = { version: version.version, prices };
     }
     this.pricing = { at: Date.now(), snapshot };
@@ -136,13 +144,21 @@ export class GatewayStore {
    */
   async reserve(scope: BudgetScope, requestId: string, amountUsd: number): Promise<ReservationResult> {
     return withTenant(this.db, { tenantId: scope.tenantId }, async (tx) => {
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`budget:${scope.tenantId}:${scope.projectId}`}))`);
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext(${`budget:${scope.tenantId}:${scope.projectId}`}))`,
+      );
       const warnings: ReservationResult["warnings"] = [];
       const since = monthStart();
-      const check = (name: "task" | "workflow" | "project" | "tenant", limit: number, committed: number, soft = 80) => {
+      const check = (
+        name: "task" | "workflow" | "project" | "tenant",
+        limit: number,
+        committed: number,
+        soft = 80,
+      ) => {
         if (committed + amountUsd > limit) throw new BudgetExceededError(name, limit, committed, amountUsd);
         const pct = ((committed + amountUsd) / limit) * 100;
-        if (limit > 0 && pct >= soft && (committed / limit) * 100 < soft) warnings.push({ scope: name, usedPct: Math.round(pct) });
+        if (limit > 0 && pct >= soft && (committed / limit) * 100 < soft)
+          warnings.push({ scope: name, usedPct: Math.round(pct) });
       };
       const held = async (cond: ReturnType<typeof eq>) => {
         const [r] = await tx
@@ -159,27 +175,43 @@ export class GatewayStore {
         return Number(r?.v ?? 0);
       };
       if (scope.taskId) {
-        const [task] = await tx.select({ budget: tasks.budget }).from(tasks).where(eq(tasks.id, scope.taskId));
+        const [task] = await tx
+          .select({ budget: tasks.budget })
+          .from(tasks)
+          .where(eq(tasks.id, scope.taskId));
         if (task) {
-          check("task", task.budget.maxUsd, (await spent(eq(costLedger.taskId, scope.taskId))) + (await held(eq(budgetReservations.taskId, scope.taskId))));
+          check(
+            "task",
+            task.budget.maxUsd,
+            (await spent(eq(costLedger.taskId, scope.taskId))) +
+              (await held(eq(budgetReservations.taskId, scope.taskId))),
+          );
         }
       }
       if (scope.workflowId) {
-        const [wf] = await tx.select({ budget: workflows.budgetUsd }).from(workflows).where(eq(workflows.id, scope.workflowId));
+        const [wf] = await tx
+          .select({ budget: workflows.budgetUsd })
+          .from(workflows)
+          .where(eq(workflows.id, scope.workflowId));
         if (wf) {
           check(
             "workflow",
             wf.budget,
-            (await spent(eq(costLedger.workflowId, scope.workflowId))) + (await held(eq(budgetReservations.workflowId, scope.workflowId))),
+            (await spent(eq(costLedger.workflowId, scope.workflowId))) +
+              (await held(eq(budgetReservations.workflowId, scope.workflowId))),
           );
         }
       }
-      const [project] = await tx.select({ budget: projects.monthlyBudgetUsd }).from(projects).where(eq(projects.id, scope.projectId));
+      const [project] = await tx
+        .select({ budget: projects.monthlyBudgetUsd })
+        .from(projects)
+        .where(eq(projects.id, scope.projectId));
       if (project) {
         check(
           "project",
           project.budget,
-          (await spent(eq(costLedger.projectId, scope.projectId), since)) + (await held(eq(budgetReservations.projectId, scope.projectId))),
+          (await spent(eq(costLedger.projectId, scope.projectId), since)) +
+            (await held(eq(budgetReservations.projectId, scope.projectId))),
         );
       }
       const [tenant] = await tx
@@ -190,7 +222,8 @@ export class GatewayStore {
         check(
           "tenant",
           tenant.budget,
-          (await spent(eq(costLedger.tenantId, scope.tenantId), since)) + (await held(eq(budgetReservations.tenantId, scope.tenantId))),
+          (await spent(eq(costLedger.tenantId, scope.tenantId), since)) +
+            (await held(eq(budgetReservations.tenantId, scope.tenantId))),
           tenant.soft,
         );
       }
@@ -208,7 +241,12 @@ export class GatewayStore {
   }
 
   /** Releases the hold and records the actual cost as an immutable ledger entry. */
-  async settle(scope: BudgetScope, requestId: string, actualUsd: number | null, modelRequestId: string): Promise<void> {
+  async settle(
+    scope: BudgetScope,
+    requestId: string,
+    actualUsd: number | null,
+    modelRequestId: string,
+  ): Promise<void> {
     await withTenant(this.db, { tenantId: scope.tenantId }, async (tx) => {
       await tx
         .update(budgetReservations)
@@ -227,10 +265,16 @@ export class GatewayStore {
         amountUsd: actualUsd,
       });
       if (scope.taskId) {
-        await tx.update(tasks).set({ spentUsd: sql`${tasks.spentUsd} + ${actualUsd}` }).where(eq(tasks.id, scope.taskId));
+        await tx
+          .update(tasks)
+          .set({ spentUsd: sql`${tasks.spentUsd} + ${actualUsd}` })
+          .where(eq(tasks.id, scope.taskId));
       }
       if (scope.workflowId) {
-        await tx.update(workflows).set({ spentUsd: sql`${workflows.spentUsd} + ${actualUsd}` }).where(eq(workflows.id, scope.workflowId));
+        await tx
+          .update(workflows)
+          .set({ spentUsd: sql`${workflows.spentUsd} + ${actualUsd}` })
+          .where(eq(workflows.id, scope.workflowId));
       }
     });
   }
@@ -278,7 +322,12 @@ export class GatewayStore {
         attempts: r.attempts,
       });
       await recordEvent(tx, r.tenantId, {
-        eventType: r.status === "failed" ? "model.request.failed" : r.cacheHit ? "model.cache.hit" : "model.request.completed",
+        eventType:
+          r.status === "failed"
+            ? "model.request.failed"
+            : r.cacheHit
+              ? "model.cache.hit"
+              : "model.request.completed",
         actor,
         projectId: r.projectId,
         workflowId: r.workflowId ?? null,
@@ -307,7 +356,12 @@ export class GatewayStore {
         projectId: scope.projectId,
         workflowId: scope.workflowId ?? null,
         taskId: scope.taskId ?? null,
-        data: { scope: err.scope, limitUsd: err.limitUsd, committedUsd: err.committedUsd, requestedUsd: err.requestedUsd },
+        data: {
+          scope: err.scope,
+          limitUsd: err.limitUsd,
+          committedUsd: err.committedUsd,
+          requestedUsd: err.requestedUsd,
+        },
       }),
     );
   }
@@ -344,7 +398,10 @@ export class GatewayStore {
     const best = rows[0];
     if (!best || Number(best.similarity) < threshold) return null;
     await withTenant(this.db, { tenantId }, (tx) =>
-      tx.update(semanticCacheEntries).set({ hits: sql`${semanticCacheEntries.hits} + 1` }).where(eq(semanticCacheEntries.id, best.id)),
+      tx
+        .update(semanticCacheEntries)
+        .set({ hits: sql`${semanticCacheEntries.hits} + 1` })
+        .where(eq(semanticCacheEntries.id, best.id)),
     );
     return { ...best, similarity: Number(best.similarity) };
   }
@@ -381,7 +438,11 @@ export class GatewayStore {
     await withTenant(this.db, { tenantId }, (tx) =>
       tx
         .update(semanticCacheEntries)
-        .set(valid ? { validated: true } : { invalidatedAt: new Date(), invalidationReason: "failed downstream validation" })
+        .set(
+          valid
+            ? { validated: true }
+            : { invalidatedAt: new Date(), invalidationReason: "failed downstream validation" },
+        )
         .where(eq(semanticCacheEntries.sourceRequestId, sourceRequestId)),
     );
   }
@@ -391,7 +452,12 @@ export class GatewayStore {
       tx
         .update(semanticCacheEntries)
         .set({ invalidatedAt: new Date(), invalidationReason: reason })
-        .where(and(eq(semanticCacheEntries.projectId, projectId), sql`${semanticCacheEntries.invalidatedAt} IS NULL`))
+        .where(
+          and(
+            eq(semanticCacheEntries.projectId, projectId),
+            sql`${semanticCacheEntries.invalidatedAt} IS NULL`,
+          ),
+        )
         .returning({ id: semanticCacheEntries.id }),
     );
     return rows.length;

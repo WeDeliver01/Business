@@ -104,12 +104,22 @@ export interface PlannedSubtask {
 
 /** The worker implements these; workflows see only the signatures. */
 export interface EngineeringActivities {
-  startWorkflowRecord(input: { tenantId: string; workflowId: string; rootTaskId: string; temporalRunId: string }): Promise<{
+  startWorkflowRecord(input: {
+    tenantId: string;
+    workflowId: string;
+    rootTaskId: string;
+    temporalRunId: string;
+  }): Promise<{
     title: string;
     riskLevel: RiskTier;
     hasRepository: boolean;
   }>;
-  prepareWorkspace(input: { tenantId: string; projectId: string; workflowId: string; taskId: string }): Promise<{ sandboxId: string; commitSha: string; branch: string }>;
+  prepareWorkspace(input: {
+    tenantId: string;
+    projectId: string;
+    workflowId: string;
+    taskId: string;
+  }): Promise<{ sandboxId: string; commitSha: string; branch: string }>;
   runAgentTask(input: {
     tenantId: string;
     projectId: string;
@@ -120,9 +130,28 @@ export interface EngineeringActivities {
     attempt: number;
     inputs: Array<{ label: string; content: string }>;
   }): Promise<AgentTaskOutcome>;
-  createSubtasks(input: { tenantId: string; projectId: string; workflowId: string; parentTaskId: string; plan: AgentResult["plan"]; createdBy: string }): Promise<PlannedSubtask[]>;
-  setTaskStatus(input: { tenantId: string; taskId: string; status: string; reason?: string; result?: AgentResult; agentId?: string }): Promise<void>;
-  setWorkflowStatus(input: { tenantId: string; workflowId: string; status: string; reason?: string }): Promise<void>;
+  createSubtasks(input: {
+    tenantId: string;
+    projectId: string;
+    workflowId: string;
+    parentTaskId: string;
+    plan: AgentResult["plan"];
+    createdBy: string;
+  }): Promise<PlannedSubtask[]>;
+  setTaskStatus(input: {
+    tenantId: string;
+    taskId: string;
+    status: string;
+    reason?: string;
+    result?: AgentResult;
+    agentId?: string;
+  }): Promise<void>;
+  setWorkflowStatus(input: {
+    tenantId: string;
+    workflowId: string;
+    status: string;
+    reason?: string;
+  }): Promise<void>;
   requestApproval(input: {
     tenantId: string;
     projectId: string;
@@ -134,8 +163,17 @@ export interface EngineeringActivities {
     detail: { diff?: string; plan?: string; evidence?: unknown[]; risks?: string[]; rollback?: string };
     requestedBy: ActorRef;
   }): Promise<{ approvalId: string }>;
-  getApprovalStatus(input: { tenantId: string; approvalId: string }): Promise<{ status: string; decidedBy: string | null; reason: string | null }>;
-  runVerification(input: { tenantId: string; projectId: string; workflowId: string; taskId: string; sandboxId: string }): Promise<{
+  getApprovalStatus(input: {
+    tenantId: string;
+    approvalId: string;
+  }): Promise<{ status: string; decidedBy: string | null; reason: string | null }>;
+  runVerification(input: {
+    tenantId: string;
+    projectId: string;
+    workflowId: string;
+    taskId: string;
+    sandboxId: string;
+  }): Promise<{
     status: "passed" | "failed" | "error" | "skipped";
     passed: number;
     failed: number;
@@ -143,14 +181,37 @@ export interface EngineeringActivities {
     files: string[];
     diff: string;
   }>;
-  openPullRequest(input: { tenantId: string; projectId: string; workflowId: string; taskId: string; sandboxId: string; title: string; body: string }): Promise<{
+  openPullRequest(input: {
+    tenantId: string;
+    projectId: string;
+    workflowId: string;
+    taskId: string;
+    sandboxId: string;
+    title: string;
+    body: string;
+  }): Promise<{
     status: string;
     url?: string;
     number?: number;
     branch: string;
     headSha: string;
   }>;
-  recordLearning(input: { tenantId: string; projectId: string; workflowId: string; rootTaskId: string; outcome: string; summary: string; evidence: Array<{ kind: string; ref: string }> }): Promise<void>;
-  finishWorkflow(input: { tenantId: string; workflowId: string; rootTaskId: string; status: "completed" | "failed" | "cancelled" | "rejected"; reason: string; actor: ActorRef }): Promise<void>;
+  recordLearning(input: {
+    tenantId: string;
+    projectId: string;
+    workflowId: string;
+    rootTaskId: string;
+    outcome: string;
+    summary: string;
+    evidence: Array<{ kind: string; ref: string }>;
+  }): Promise<void>;
+  finishWorkflow(input: {
+    tenantId: string;
+    workflowId: string;
+    rootTaskId: string;
+    status: "completed" | "failed" | "cancelled" | "rejected";
+    reason: string;
+    actor: ActorRef;
+  }): Promise<void>;
   destroyWorkspace(input: { tenantId: string; sandboxId: string }): Promise<void>;
 }

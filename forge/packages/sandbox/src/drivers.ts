@@ -27,9 +27,18 @@ interface RawRun {
   truncated: boolean;
 }
 
-function runProcess(cmd: string, args: string[], opts: { cwd?: string; env: NodeJS.ProcessEnv; timeoutMs: number; maxBytes: number; onTimeout?: () => void }): Promise<RawRun> {
+function runProcess(
+  cmd: string,
+  args: string[],
+  opts: { cwd?: string; env: NodeJS.ProcessEnv; timeoutMs: number; maxBytes: number; onTimeout?: () => void },
+): Promise<RawRun> {
   return new Promise((resolve) => {
-    const child = spawn(cmd, args, { cwd: opts.cwd, env: opts.env, stdio: ["ignore", "pipe", "pipe"], detached: true });
+    const child = spawn(cmd, args, {
+      cwd: opts.cwd,
+      env: opts.env,
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: true,
+    });
     let stdout = "";
     let stderr = "";
     let bytes = 0;
@@ -76,7 +85,8 @@ function runProcess(cmd: string, args: string[], opts: { cwd?: string; env: Node
  */
 export class DockerDriver implements ExecutionDriver {
   readonly name = "docker";
-  readonly isolation = "container: non-root, read-only rootfs, no capabilities, resource limits, network none by default";
+  readonly isolation =
+    "container: non-root, read-only rootfs, no capabilities, resource limits, network none by default";
 
   constructor(private readonly opts: { dockerBin?: string; user?: string } = {}) {}
 
@@ -127,7 +137,9 @@ export class DockerDriver implements ExecutionDriver {
 
   async exec(spec: ExecSpec): Promise<ExecResult> {
     const started = Date.now();
-    const name = `forge-${spec.sandboxId}-${Date.now().toString(36)}`.toLowerCase().replace(/[^a-z0-9_.-]/g, "-");
+    const name = `forge-${spec.sandboxId}-${Date.now().toString(36)}`
+      .toLowerCase()
+      .replace(/[^a-z0-9_.-]/g, "-");
     const bin = this.opts.dockerBin ?? "docker";
     const r = await runProcess(bin, this.dockerArgs(spec, name), {
       env: { PATH: process.env.PATH, DOCKER_HOST: process.env.DOCKER_HOST },
@@ -142,9 +154,18 @@ export class DockerDriver implements ExecutionDriver {
 
   async cleanup(sandboxId: string): Promise<void> {
     const bin = this.opts.dockerBin ?? "docker";
-    await runProcess(bin, ["ps", "-aq", "--filter", `label=forge.sandbox=${sandboxId}`], { env: { PATH: process.env.PATH }, timeoutMs: 10_000, maxBytes: 100_000 }).then(async (r) => {
+    await runProcess(bin, ["ps", "-aq", "--filter", `label=forge.sandbox=${sandboxId}`], {
+      env: { PATH: process.env.PATH },
+      timeoutMs: 10_000,
+      maxBytes: 100_000,
+    }).then(async (r) => {
       const ids = r.stdout.split("\n").filter(Boolean);
-      if (ids.length) await runProcess(bin, ["rm", "-f", ...ids], { env: { PATH: process.env.PATH }, timeoutMs: 30_000, maxBytes: 100_000 });
+      if (ids.length)
+        await runProcess(bin, ["rm", "-f", ...ids], {
+          env: { PATH: process.env.PATH },
+          timeoutMs: 30_000,
+          maxBytes: 100_000,
+        });
     });
   }
 }
@@ -164,7 +185,12 @@ export class ProcessDriver implements ExecutionDriver {
     const wrapped = `ulimit -v ${l.memoryMb * 1024 * 4} 2>/dev/null; ulimit -u ${l.pids * 4} 2>/dev/null; ${spec.command}`;
     const r = await runProcess("sh", ["-c", wrapped], {
       cwd: spec.workspaceRoot,
-      env: { PATH: process.env.PATH ?? "/usr/bin:/bin", HOME: spec.workspaceRoot, CI: "true", LANG: "C.UTF-8" },
+      env: {
+        PATH: process.env.PATH ?? "/usr/bin:/bin",
+        HOME: spec.workspaceRoot,
+        CI: "true",
+        LANG: "C.UTF-8",
+      },
       timeoutMs: spec.timeoutMs,
       maxBytes: l.maxOutputBytes,
     });

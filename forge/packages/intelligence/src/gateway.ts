@@ -34,12 +34,19 @@ export interface GatewayOptions {
   concurrencyPerProvider?: number;
   circuit?: { failureThreshold: number; openMs: number };
   retrySleep?: (ms: number) => Promise<void>;
-  onEvent?: (event: { type: "budget_warning" | "redaction" | "fallback"; data: Record<string, unknown> }) => void;
+  onEvent?: (event: {
+    type: "budget_warning" | "redaction" | "fallback";
+    data: Record<string, unknown>;
+  }) => void;
 }
 
 export interface GenerateOptions {
   /** Validates structured output. A failure is an invalid_output error, never a silent pass. */
-  validate?: (output: { text: string; structured?: unknown; toolCalls: NormalizedModelResponse["toolCalls"] }) => string | null;
+  validate?: (output: {
+    text: string;
+    structured?: unknown;
+    toolCalls: NormalizedModelResponse["toolCalls"];
+  }) => string | null;
   signal?: AbortSignal;
 }
 
@@ -92,16 +99,22 @@ export class IntelligenceGateway {
     return Object.fromEntries([...this.breakers].map(([p, b]) => [p, b.state]));
   }
 
-  async generate(input: NormalizedModelRequest, gopts: GenerateOptions = {}): Promise<NormalizedModelResponse> {
+  async generate(
+    input: NormalizedModelRequest,
+    gopts: GenerateOptions = {},
+  ): Promise<NormalizedModelResponse> {
     const started = Date.now();
-    const actor: Actor = input.agentId ? { type: "agent", id: input.agentId } : { type: "service", id: "intelligence-gateway" };
+    const actor: Actor = input.agentId
+      ? { type: "agent", id: input.agentId }
+      : { type: "service", id: "intelligence-gateway" };
 
     // 1. Minimise what leaves the platform.
     const sys = redactSecrets(input.systemInstructions);
     const ctx = input.stableContext ? redactSecrets(input.stableContext) : null;
     const msgs = redactMessages(input.messages);
     const redactions = sys.redactions.length + (ctx?.redactions.length ?? 0) + msgs.count;
-    if (redactions > 0) this.opts.onEvent?.({ type: "redaction", data: { requestId: input.requestId, redactions } });
+    if (redactions > 0)
+      this.opts.onEvent?.({ type: "redaction", data: { requestId: input.requestId, redactions } });
     const req: NormalizedModelRequest = {
       ...input,
       systemInstructions: sys.text,
@@ -115,7 +128,8 @@ export class IntelligenceGateway {
       isConfigured: (p) => this.adapters.has(p),
       isAvailable: (p) => this.breakers.get(p)?.canRequest() ?? false,
     });
-    if (route.isFallback) this.opts.onEvent?.({ type: "fallback", data: { requestId: req.requestId, routeId: route.routeId } });
+    if (route.isFallback)
+      this.opts.onEvent?.({ type: "fallback", data: { requestId: req.requestId, routeId: route.routeId } });
     const clearance = this.opts.providerClearance?.[route.target.provider] ?? "internal";
     if (CLASSIFICATION_RANK[req.dataClassification] > CLASSIFICATION_RANK[clearance]) {
       throw new ModelError(
@@ -127,11 +141,23 @@ export class IntelligenceGateway {
 
     const pricing = new PricingTable(await this.opts.store.currentPricing());
     const { provider, model } = route.target;
-    const promptText = req.systemInstructions + (req.stableContext ?? "") + JSON.stringify(req.messages) + JSON.stringify(req.tools ?? []);
+    const promptText =
+      req.systemInstructions +
+      (req.stableContext ?? "") +
+      JSON.stringify(req.messages) +
+      JSON.stringify(req.tools ?? []);
     const inputEstimate = estimateTokens(promptText);
     const estimate = pricing.estimate(provider, model, inputEstimate, req.maxOutputTokens);
-    if (route.target.maxCostPerCallUsd !== undefined && estimate !== null && estimate > route.target.maxCostPerCallUsd) {
-      throw new ModelError("policy_denied", `Estimated $${estimate.toFixed(4)} exceeds the route's per-call ceiling`, provider);
+    if (
+      route.target.maxCostPerCallUsd !== undefined &&
+      estimate !== null &&
+      estimate > route.target.maxCostPerCallUsd
+    ) {
+      throw new ModelError(
+        "policy_denied",
+        `Estimated $${estimate.toFixed(4)} exceeds the route's per-call ceiling`,
+        provider,
+      );
     }
 
     // 3. Cache lookups.
@@ -147,10 +173,27 @@ export class IntelligenceGateway {
     const lastUser = [...req.messages].reverse().find((m) => m.role === "user")?.content ?? "";
     if (decision.semantic && this.opts.embedder && lastUser) {
       queryEmbedding = (await this.opts.embedder.embed([lastUser]))[0] ?? null;
-      const hit = await this.opts.store.semanticLookup(req.tenantId, req.projectId, scopeKey, queryEmbedding!, threshold);
+      const hit = await this.opts.store.semanticLookup(
+        req.tenantId,
+        req.projectId,
+        scopeKey,
+        queryEmbedding!,
+        threshold,
+      );
       if (hit) {
         const cached = hit.response as unknown as CachedResponse;
-        return this.fromCache(req, route, cached, "semantic", started, pricing, estimate, actor, hit.similarity, hit.createdAt);
+        return this.fromCache(
+          req,
+          route,
+          cached,
+          "semantic",
+          started,
+          pricing,
+          estimate,
+          actor,
+          hit.similarity,
+          hit.createdAt,
+        );
       }
     }
 
@@ -162,7 +205,16 @@ export class IntelligenceGateway {
       () => this.callProvider(req, route, pricing, estimate, gopts, key, decision, actor, started),
     );
     if (flight.shared && "storedAt" in (flight.value as object)) {
-      return this.fromCache(req, route, flight.value as CachedResponse, "exact", started, pricing, estimate, actor);
+      return this.fromCache(
+        req,
+        route,
+        flight.value as CachedResponse,
+        "exact",
+        started,
+        pricing,
+        estimate,
+        actor,
+      );
     }
     const response = flight.value as unknown as NormalizedModelResponse;
 
@@ -181,6 +233,22 @@ export class IntelligenceGateway {
       });
     }
     return response;
+  }
+
+  /** Drops every cached response for a project, for example after a large change to its code. */
+  async invalidateProject(
+    tenantId: string,
+    projectId: string,
+    reason: string,
+  ): Promise<{ exact: number; semantic: number }> {
+    const exact = this.exact ? await this.exact.invalidateProject(tenantId, projectId) : 0;
+    const semantic = await this.opts.store.invalidateSemantic(tenantId, projectId, reason);
+    return { exact, semantic };
+  }
+
+  /** Routing policy edits take effect on the next request in this process. */
+  routingChanged(tenantId: string): void {
+    this.opts.store.invalidatePolicies(tenantId);
   }
 
   /** Called by the runtime once a response passed (or failed) downstream checks. */
@@ -217,7 +285,13 @@ export class IntelligenceGateway {
     const { provider, model } = route.target;
     const adapter = this.adapters.get(provider)!;
     const breaker = this.breakers.get(provider)!;
-    const scope = { tenantId: req.tenantId, projectId: req.projectId, workflowId: req.workflowId, taskId: req.taskId, agentId: req.agentId };
+    const scope = {
+      tenantId: req.tenantId,
+      projectId: req.projectId,
+      workflowId: req.workflowId,
+      taskId: req.taskId,
+      agentId: req.agentId,
+    };
     const requestId = req.requestId || newId();
     const baseRecord = {
       id: requestId,
@@ -242,7 +316,11 @@ export class IntelligenceGateway {
 
     try {
       const r = await this.opts.store.reserve(scope, requestId, estimate ?? 0);
-      for (const w of r.warnings) this.opts.onEvent?.({ type: "budget_warning", data: { ...w, projectId: req.projectId, taskId: req.taskId } });
+      for (const w of r.warnings)
+        this.opts.onEvent?.({
+          type: "budget_warning",
+          data: { ...w, projectId: req.projectId, taskId: req.taskId },
+        });
     } catch (err) {
       if (err instanceof BudgetExceededError) await this.opts.store.recordBudgetExceeded(scope, err, actor);
       throw err;
@@ -253,15 +331,24 @@ export class IntelligenceGateway {
       const { value: res, attempts: n } = await withRetry(
         async (attempt) => {
           attempts = attempt;
-          if (!breaker.canRequest()) throw new ModelError("circuit_open", `Circuit open for ${provider}`, provider);
+          if (!breaker.canRequest())
+            throw new ModelError("circuit_open", `Circuit open for ${provider}`, provider);
           breaker.begin();
           const release = await this.semaphores.get(provider)!.acquire();
           try {
-            const out = await adapter.generate({ model, request: req, options: route.target.options ?? {}, signal: gopts.signal });
+            const out = await adapter.generate({
+              model,
+              request: req,
+              options: route.target.options ?? {},
+              signal: gopts.signal,
+            });
             breaker.success();
             return out;
           } catch (err) {
-            const e = err instanceof ModelError ? err : new ModelError("provider_unavailable", String((err as Error)?.message ?? err), provider);
+            const e =
+              err instanceof ModelError
+                ? err
+                : new ModelError("provider_unavailable", String((err as Error)?.message ?? err), provider);
             if (e.retryable) breaker.failure();
             throw e;
           } finally {
@@ -275,12 +362,21 @@ export class IntelligenceGateway {
       if (res.stopReason === "refusal") {
         await this.opts.store.settle(scope, requestId, costUsd, requestId);
         await this.opts.store.recordRequest(
-          { ...baseRecord, status: "failed", errorCode: "refusal", ...res.usage, costUsd, latencyMs: Date.now() - started, attempts },
+          {
+            ...baseRecord,
+            status: "failed",
+            errorCode: "refusal",
+            ...res.usage,
+            costUsd,
+            latencyMs: Date.now() - started,
+            attempts,
+          },
           actor,
         );
         throw new ModelError("refusal", "The provider declined the request", provider);
       }
-      const problem = gopts.validate?.({ text: res.text, structured: res.structured, toolCalls: res.toolCalls }) ?? null;
+      const problem =
+        gopts.validate?.({ text: res.text, structured: res.structured, toolCalls: res.toolCalls }) ?? null;
       await this.opts.store.settle(scope, requestId, costUsd, requestId);
       await this.opts.store.recordRequest(
         {
@@ -316,7 +412,10 @@ export class IntelligenceGateway {
       }
       return response;
     } catch (err) {
-      const e = err instanceof ModelError ? err : new ModelError("provider_unavailable", String((err as Error)?.message ?? err), provider);
+      const e =
+        err instanceof ModelError
+          ? err
+          : new ModelError("provider_unavailable", String((err as Error)?.message ?? err), provider);
       if (e.code !== "invalid_output" && e.code !== "refusal") {
         await this.opts.store.release(req.tenantId, requestId);
         await this.opts.store.recordRequest(

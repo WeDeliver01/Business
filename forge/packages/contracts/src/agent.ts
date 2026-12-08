@@ -42,7 +42,12 @@ export const AgentDefinitionInput = z.object({
   deniedTools: z.array(z.string()).default([]),
   permissionLevel: PermissionLevel.default("observe"),
   modelPolicy: ModelPolicyRef,
-  cachePolicy: CachePolicy.default({ exact: true, semantic: false, ttlSeconds: 3600, semanticThreshold: 0.95 }),
+  cachePolicy: CachePolicy.default({
+    exact: true,
+    semantic: false,
+    ttlSeconds: 3600,
+    semanticThreshold: 0.95,
+  }),
   memoryPolicy: MemoryPolicy.default({
     classes: ["project", "technical", "procedural", "episodic"],
     maxRecords: 8,

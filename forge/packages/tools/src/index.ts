@@ -6,5 +6,11 @@ export * from "./github.js";
 export * as repoTools from "./builtin/repository.js";
 export { run as devRun, runTestsTool, runProjectTests, type TestRunRecord } from "./builtin/development.js";
 export { memorySearch, memoryPropose } from "./builtin/memory.js";
-export { fetchUrl, safeFetch, htmlToText, domainAllowed, allowedResearchDomains } from "./builtin/research.js";
+export {
+  fetchUrl,
+  safeFetch,
+  htmlToText,
+  domainAllowed,
+  allowedResearchDomains,
+} from "./builtin/research.js";
 export { createDefaultRegistry } from "./registry.js";

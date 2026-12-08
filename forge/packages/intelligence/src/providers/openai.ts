@@ -14,10 +14,19 @@ export function toOpenAIInput(messages: ModelMessage[]): InputItem[] {
     } else if (m.role === "assistant") {
       if (m.content) items.push({ role: "assistant", content: m.content });
       for (const call of (m.toolCalls ?? []) as Array<{ id: string; name: string; arguments: unknown }>) {
-        items.push({ type: "function_call", call_id: call.id, name: call.name, arguments: JSON.stringify(call.arguments ?? {}) });
+        items.push({
+          type: "function_call",
+          call_id: call.id,
+          name: call.name,
+          arguments: JSON.stringify(call.arguments ?? {}),
+        });
       }
     } else {
-      items.push({ type: "function_call_output", call_id: m.toolCallId, output: m.isError ? `ERROR: ${m.content}` : m.content });
+      items.push({
+        type: "function_call_output",
+        call_id: m.toolCallId,
+        output: m.isError ? `ERROR: ${m.content}` : m.content,
+      });
     }
   }
   return items;
@@ -29,12 +38,18 @@ export function mapOpenAIError(err: unknown): ModelError {
   if (err instanceof OpenAI.AuthenticationError || err instanceof OpenAI.PermissionDeniedError) {
     return new ModelError("auth", err.message, "openai");
   }
-  if (err instanceof OpenAI.BadRequestError || err instanceof OpenAI.NotFoundError || err instanceof OpenAI.UnprocessableEntityError) {
+  if (
+    err instanceof OpenAI.BadRequestError ||
+    err instanceof OpenAI.NotFoundError ||
+    err instanceof OpenAI.UnprocessableEntityError
+  ) {
     return new ModelError("invalid_request", err.message, "openai");
   }
-  if (err instanceof OpenAI.APIConnectionTimeoutError) return new ModelError("timeout", err.message, "openai");
+  if (err instanceof OpenAI.APIConnectionTimeoutError)
+    return new ModelError("timeout", err.message, "openai");
   if (err instanceof OpenAI.APIConnectionError) return new ModelError("network", err.message, "openai");
-  if (err instanceof OpenAI.APIError) return new ModelError("provider_unavailable", err.message, "openai", { status: err.status });
+  if (err instanceof OpenAI.APIError)
+    return new ModelError("provider_unavailable", err.message, "openai", { status: err.status });
   return new ModelError("provider_unavailable", (err as Error)?.message ?? String(err), "openai");
 }
 
@@ -51,7 +66,14 @@ export class OpenAIAdapter implements ModelProviderAdapter {
   }
 
   getCapabilities(): ProviderCapabilities {
-    return { provider: this.provider, toolUse: true, structuredOutput: true, promptCaching: true, streaming: true, embeddings: true };
+    return {
+      provider: this.provider,
+      toolUse: true,
+      structuredOutput: true,
+      promptCaching: true,
+      streaming: true,
+      embeddings: true,
+    };
   }
 
   async healthCheck(): Promise<ProviderHealth> {
@@ -86,7 +108,12 @@ export class OpenAIAdapter implements ModelProviderAdapter {
     }
     if (request.responseSchema && !request.tools?.length) {
       params.text = {
-        format: { type: "json_schema", name: request.responseSchema.name, schema: request.responseSchema.schema, strict: false },
+        format: {
+          type: "json_schema",
+          name: request.responseSchema.name,
+          schema: request.responseSchema.schema,
+          strict: false,
+        },
       };
     }
     if (options.effort) {
@@ -115,7 +142,8 @@ export class OpenAIAdapter implements ModelProviderAdapter {
     const cached = res.usage?.input_tokens_details?.cached_tokens ?? 0;
     let stopReason: StopReason = toolCalls.length ? "tool_use" : "end_turn";
     if (refused) stopReason = "refusal";
-    else if (res.status === "incomplete" && res.incomplete_details?.reason === "max_output_tokens") stopReason = "max_tokens";
+    else if (res.status === "incomplete" && res.incomplete_details?.reason === "max_output_tokens")
+      stopReason = "max_tokens";
     return {
       model: res.model,
       text,

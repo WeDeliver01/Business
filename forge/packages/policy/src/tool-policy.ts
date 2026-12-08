@@ -7,7 +7,8 @@ import {
   type RiskTier,
 } from "@forge/contracts";
 
-export type ToolFamily = "repository" | "development" | "browser" | "research" | "infrastructure" | "data" | "memory";
+export type ToolFamily =
+  "repository" | "development" | "browser" | "research" | "infrastructure" | "data" | "memory";
 
 /** What a tool does to the world, which decides the permission level it needs. */
 export type SideEffect = "none" | "workspace" | "external_write" | "protected";
@@ -91,7 +92,11 @@ export function maxRisk(...tiers: RiskTier[]): RiskTier {
 }
 
 /** Risk of changing a set of files, from the default patterns and the project's own sensitive paths. */
-export function classifyPathRisk(paths: string[], sensitivePaths: string[], isControlPlane = false): RiskTier {
+export function classifyPathRisk(
+  paths: string[],
+  sensitivePaths: string[],
+  isControlPlane = false,
+): RiskTier {
   let risk: RiskTier = "low";
   const projectPatterns = sensitivePaths.map(globToRegExp);
   for (const raw of paths) {
@@ -129,7 +134,9 @@ export function authorizeToolCall(
   if (agent.deniedTools.includes(tool.name)) {
     return deny("tool.denied", `Tool ${tool.name} is explicitly denied for this agent`, risk);
   }
-  const granted = agent.allowedTools.some((t) => t === tool.name || (t.endsWith(".*") && tool.name.startsWith(t.slice(0, -1))));
+  const granted = agent.allowedTools.some(
+    (t) => t === tool.name || (t.endsWith(".*") && tool.name.startsWith(t.slice(0, -1))),
+  );
   if (!granted) {
     return deny("tool.not_granted", `Tool ${tool.name} is not in this agent's grants`, risk);
   }
@@ -149,7 +156,11 @@ export function authorizeToolCall(
     );
   }
   if (risk === "critical" && opts.isControlPlaneProject && pathRisk === "critical") {
-    return deny("control_plane.protected", "Agents may not change FORGE policy, audit or permission code", risk);
+    return deny(
+      "control_plane.protected",
+      "Agents may not change FORGE policy, audit or permission code",
+      risk,
+    );
   }
   if (RISK_RANK[risk] >= RISK_RANK.high && tool.sideEffect !== "none") {
     const approvalKey = `${tool.name}:${ctx.taskId}`;

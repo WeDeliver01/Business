@@ -55,5 +55,9 @@ export function compareRoutingPolicies(
       const estimate = estimatePolicy(c.tiers, opts.minSamples);
       return { name: c.name, estimate, meetsQuality: estimate.successRate >= opts.minSuccessRate };
     })
-    .sort((a, b) => Number(b.meetsQuality) - Number(a.meetsQuality) || a.estimate.expectedCostUsd - b.estimate.expectedCostUsd);
+    .sort(
+      (a, b) =>
+        Number(b.meetsQuality) - Number(a.meetsQuality) ||
+        a.estimate.expectedCostUsd - b.estimate.expectedCostUsd,
+    );
 }

@@ -1,5 +1,13 @@
 import { signRequest } from "./server.js";
-import { SandboxError, type CreateSandboxRequest, type ExecResult, type FileEntry, type SandboxApi, type SandboxInfo, type SearchHit } from "./types.js";
+import {
+  SandboxError,
+  type CreateSandboxRequest,
+  type ExecResult,
+  type FileEntry,
+  type SandboxApi,
+  type SandboxInfo,
+  type SearchHit,
+} from "./types.js";
 
 /** The worker's view of a sandbox controller. Errors come back as SandboxError with the same codes. */
 export class SandboxClient implements SandboxApi {
@@ -24,7 +32,11 @@ export class SandboxClient implements SandboxApi {
     if (res.status === 204) return undefined as T;
     const json = (await res.json()) as { error?: string; message?: string };
     if (!res.ok) {
-      const code = (["not_found", "path_denied", "command_denied", "invalid"].includes(json.error ?? "") ? json.error : "failed") as SandboxError["code"];
+      const code = (
+        ["not_found", "path_denied", "command_denied", "invalid"].includes(json.error ?? "")
+          ? json.error
+          : "failed"
+      ) as SandboxError["code"];
       throw new SandboxError(code, json.message ?? json.error ?? `Sandbox controller returned ${res.status}`);
     }
     return json as T;
@@ -40,7 +52,10 @@ export class SandboxClient implements SandboxApi {
     return this.call<ExecResult>("POST", `/sandboxes/${id}/exec`, { command, ...opts });
   }
   readFile(id: string, path: string, opts: { startLine?: number; endLine?: number } = {}) {
-    return this.call<{ path: string; content: string; totalLines: number }>("POST", `/sandboxes/${id}/read`, { path, ...opts });
+    return this.call<{ path: string; content: string; totalLines: number }>("POST", `/sandboxes/${id}/read`, {
+      path,
+      ...opts,
+    });
   }
   writeFile(id: string, path: string, content: string) {
     return this.call<{ path: string; bytes: number }>("POST", `/sandboxes/${id}/write`, { path, content });

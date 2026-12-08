@@ -49,17 +49,20 @@ export interface WorkforceResult {
 
 function topoOrder(tasks: SimTask[]): string[] {
   const ids = new Set(tasks.map((t) => t.id));
-  for (const t of tasks) for (const d of t.dependsOn) if (!ids.has(d)) throw new Error(`Task ${t.id} depends on unknown task ${d}`);
+  for (const t of tasks)
+    for (const d of t.dependsOn)
+      if (!ids.has(d)) throw new Error(`Task ${t.id} depends on unknown task ${d}`);
   const indeg = new Map(tasks.map((t) => [t.id, t.dependsOn.length]));
   const order: string[] = [];
   const queue = tasks.filter((t) => t.dependsOn.length === 0).map((t) => t.id);
   while (queue.length) {
     const id = queue.shift()!;
     order.push(id);
-    for (const t of tasks) if (t.dependsOn.includes(id)) {
-      indeg.set(t.id, indeg.get(t.id)! - 1);
-      if (indeg.get(t.id) === 0) queue.push(t.id);
-    }
+    for (const t of tasks)
+      if (t.dependsOn.includes(id)) {
+        indeg.set(t.id, indeg.get(t.id)! - 1);
+        if (indeg.get(t.id) === 0) queue.push(t.id);
+      }
   }
   if (order.length !== tasks.length) throw new Error("Task graph has a cycle");
   return order;
@@ -91,7 +94,9 @@ export function simulateWorkforce(input: WorkforceScenarioInput): WorkforceResul
 
   for (let it = 0; it < sc.iterations; it++) {
     // Per-role worker availability times.
-    const workers = new Map<string, number[]>([...capacity].map(([r, c]) => [r, Array.from({ length: c }, () => 0)]));
+    const workers = new Map<string, number[]>(
+      [...capacity].map(([r, c]) => [r, Array.from({ length: c }, () => 0)]),
+    );
     const finish = new Map<string, number>();
     const pred = new Map<string, string | null>();
     let cost = 0;
@@ -101,7 +106,11 @@ export function simulateWorkforce(input: WorkforceScenarioInput): WorkforceResul
       const t = byId.get(id)!;
       let ready = 0;
       let from: string | null = null;
-      for (const d of t.dependsOn) if (finish.get(d)! >= ready) { ready = finish.get(d)!; from = d; }
+      for (const d of t.dependsOn)
+        if (finish.get(d)! >= ready) {
+          ready = finish.get(d)!;
+          from = d;
+        }
       let work = 0;
       let attempts = 0;
       let ok = false;
@@ -157,7 +166,8 @@ export function simulateWorkforce(input: WorkforceScenarioInput): WorkforceResul
   }
 
   const utilisation: Record<string, number> = {};
-  for (const [role, c] of capacity) utilisation[role] = Math.round((busy.get(role) ?? 0) / Math.max(1, totalSpan * c) * 1000) / 1000;
+  for (const [role, c] of capacity)
+    utilisation[role] = Math.round(((busy.get(role) ?? 0) / Math.max(1, totalSpan * c)) * 1000) / 1000;
   const queue: Record<string, number> = {};
   for (const [role, w] of wait) queue[role] = Math.round((w.total / Math.max(1, w.n)) * 10) / 10;
   const bottleneck = Object.entries(queue).sort((a, b) => b[1] - a[1])[0];
@@ -172,7 +182,9 @@ export function simulateWorkforce(input: WorkforceScenarioInput): WorkforceResul
     probabilityWithinDeadline: sc.deadlineMinutes !== undefined ? withinDeadline / sc.iterations : null,
     roleUtilisation: utilisation,
     queueWaitMinutes: queue,
-    criticalPathFrequency: Object.fromEntries([...critical].map(([k, v]) => [k, Math.round((v / sc.iterations) * 1000) / 1000])),
+    criticalPathFrequency: Object.fromEntries(
+      [...critical].map(([k, v]) => [k, Math.round((v / sc.iterations) * 1000) / 1000]),
+    ),
     bottleneckRole: bottleneck && bottleneck[1] > 0 ? bottleneck[0] : null,
     approvalWaitShare: totalSpan > 0 ? Math.round((approvalWait / totalSpan) * 1000) / 1000 : 0,
   };

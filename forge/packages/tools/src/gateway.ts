@@ -11,7 +11,13 @@ import {
   withTenant,
   type Database,
 } from "@forge/database";
-import { authorizeToolCall, detectInjectionSignals, fenceUntrusted, redactSecrets as redactResult, type PolicyDecision } from "@forge/policy";
+import {
+  authorizeToolCall,
+  detectInjectionSignals,
+  fenceUntrusted,
+  redactSecrets as redactResult,
+  type PolicyDecision,
+} from "@forge/policy";
 
 const redactSecrets = (s: string): string => redactResult(s).text;
 
@@ -68,7 +74,8 @@ export class ToolRegistry {
 
   /** Tool specs for the tools an agent is granted: the model is never shown tools it cannot call. */
   specsFor(allowed: string[], denied: string[] = []): ToolSpecForModel[] {
-    const match = (n: string) => allowed.some((t) => t === n || (t.endsWith(".*") && n.startsWith(t.slice(0, -1))));
+    const match = (n: string) =>
+      allowed.some((t) => t === n || (t.endsWith(".*") && n.startsWith(t.slice(0, -1))));
     return this.names()
       .filter((n) => match(n) && !denied.includes(n))
       .map((n) => {
@@ -122,7 +129,13 @@ export class ToolGateway {
     const base = { toolCallId: req.toolCallId, name };
 
     if (!def) {
-      return { ...base, status: "invalid", content: `Unknown tool ${req.name}`, isError: true, cached: false };
+      return {
+        ...base,
+        status: "invalid",
+        content: `Unknown tool ${req.name}`,
+        isError: true,
+        cached: false,
+      };
     }
     const parsed = def.args.safeParse(req.args ?? {});
     if (!parsed.success) {
@@ -169,7 +182,17 @@ export class ToolGateway {
 
     if (!decision.allowed && decision.requiresApproval) {
       const approvalId = await this.requestApproval(ctx, actor, name, args, decision);
-      await this.audit(ctx, name, auditArgs, decision, "awaiting_approval", `Awaiting approval ${approvalId}`, false, 0, null);
+      await this.audit(
+        ctx,
+        name,
+        auditArgs,
+        decision,
+        "awaiting_approval",
+        `Awaiting approval ${approvalId}`,
+        false,
+        0,
+        null,
+      );
       return {
         ...base,
         status: "awaiting_approval",
@@ -182,7 +205,21 @@ export class ToolGateway {
     }
     if (!decision.allowed) {
       await withTenant(this.db, { tenantId: ctx.tenantId }, async (tx) => {
-        await tx.insert(toolInvocations).values(this.invocationRow(ctx, name, auditArgs, decision, "denied", decision.reason, false, 0, idempotencyKey));
+        await tx
+          .insert(toolInvocations)
+          .values(
+            this.invocationRow(
+              ctx,
+              name,
+              auditArgs,
+              decision,
+              "denied",
+              decision.reason,
+              false,
+              0,
+              idempotencyKey,
+            ),
+          );
         await recordEvent(tx, ctx.tenantId, {
           eventType: "audit.policy.denied",
           actor,
@@ -193,10 +230,24 @@ export class ToolGateway {
           correlationId: ctx.correlationId,
         });
       });
-      return { ...base, status: "denied", content: `Denied by policy (${decision.rule}): ${decision.reason}`, isError: true, cached: false, decision };
+      return {
+        ...base,
+        status: "denied",
+        content: `Denied by policy (${decision.rule}): ${decision.reason}`,
+        isError: true,
+        cached: false,
+        decision,
+      };
     }
     if (def.needsSandbox && !ctx.sandboxId) {
-      return { ...base, status: "error", content: "This tool needs a task workspace and none is attached", isError: true, cached: false, decision };
+      return {
+        ...base,
+        status: "error",
+        content: "This tool needs a task workspace and none is attached",
+        isError: true,
+        cached: false,
+        decision,
+      };
     }
 
     // Tool-result cache: read-only tools keyed by workspace version, so any write invalidates.
@@ -219,14 +270,51 @@ export class ToolGateway {
       out = await def.execute(ctx, args as never);
     } catch (err) {
       const message = redactSecrets(err instanceof Error ? err.message : String(err));
-      await this.audit(ctx, name, auditArgs, decision, "error", message, false, Date.now() - started, idempotencyKey);
-      return { ...base, status: "error", content: `Tool failed: ${message}`, isError: true, cached: false, decision };
+      await this.audit(
+        ctx,
+        name,
+        auditArgs,
+        decision,
+        "error",
+        message,
+        false,
+        Date.now() - started,
+        idempotencyKey,
+      );
+      return {
+        ...base,
+        status: "error",
+        content: `Tool failed: ${message}`,
+        isError: true,
+        cached: false,
+        decision,
+      };
     }
-    if (def.mutatesWorkspace && this.redis && ctx.sandboxId) await this.redis.incr(`forge:ws:${ctx.sandboxId}:v`);
-    if (cacheKey && !out.isError && this.redis) await this.redis.set(cacheKey, JSON.stringify(out), "EX", TOOL_CACHE_TTL_S);
+    if (def.mutatesWorkspace && this.redis && ctx.sandboxId)
+      await this.redis.incr(`forge:ws:${ctx.sandboxId}:v`);
+    if (cacheKey && !out.isError && this.redis)
+      await this.redis.set(cacheKey, JSON.stringify(out), "EX", TOOL_CACHE_TTL_S);
     const content = this.render(out);
-    await this.audit(ctx, name, auditArgs, decision, out.isError ? "error" : "ok", summarize(content), false, Date.now() - started, idempotencyKey);
-    return { ...base, status: out.isError ? "error" : "ok", content, isError: Boolean(out.isError), cached: false, decision, data: out.data };
+    await this.audit(
+      ctx,
+      name,
+      auditArgs,
+      decision,
+      out.isError ? "error" : "ok",
+      summarize(content),
+      false,
+      Date.now() - started,
+      idempotencyKey,
+    );
+    return {
+      ...base,
+      status: out.isError ? "error" : "ok",
+      content,
+      isError: Boolean(out.isError),
+      cached: false,
+      decision,
+      data: out.data,
+    };
   }
 
   private render(out: ToolOutput): string {
@@ -239,7 +327,13 @@ export class ToolGateway {
       : fenced;
   }
 
-  private async requestApproval(ctx: ToolContext, actor: Actor, tool: string, args: Record<string, unknown>, decision: PolicyDecision): Promise<string> {
+  private async requestApproval(
+    ctx: ToolContext,
+    actor: Actor,
+    tool: string,
+    args: Record<string, unknown>,
+    decision: PolicyDecision,
+  ): Promise<string> {
     const actionKey = decision.approvalKey!;
     return withTenant(this.db, { tenantId: ctx.tenantId }, async (tx) => {
       const existing = await tx
@@ -261,14 +355,21 @@ export class ToolGateway {
           action: tool,
           risk: decision.risk,
           summary: `${ctx.agent.name} wants to run ${tool}: ${decision.reason}`,
-          detail: { plan: redactSecrets(JSON.stringify(summarizeArgs(args), null, 2)), risks: [decision.reason] },
+          detail: {
+            plan: redactSecrets(JSON.stringify(summarizeArgs(args), null, 2)),
+            risks: [decision.reason],
+          },
           requestedBy: actor,
           expiresAt: new Date(Date.now() + 7 * 86_400_000),
         })
         .onConflictDoNothing()
         .returning({ id: approvalRequests.id });
       if (!inserted[0]) {
-        const again = await tx.select({ id: approvalRequests.id }).from(approvalRequests).where(and(eq(approvalRequests.actionKey, actionKey), eq(approvalRequests.status, "pending"))).limit(1);
+        const again = await tx
+          .select({ id: approvalRequests.id })
+          .from(approvalRequests)
+          .where(and(eq(approvalRequests.actionKey, actionKey), eq(approvalRequests.status, "pending")))
+          .limit(1);
         return again[0]!.id;
       }
       await recordEvent(tx, ctx.tenantId, {
@@ -284,7 +385,17 @@ export class ToolGateway {
     });
   }
 
-  private invocationRow(ctx: ToolContext, tool: string, args: Record<string, unknown>, decision: PolicyDecision, status: string, summary: string, cached: boolean, durationMs: number, idempotencyKey: string | null) {
+  private invocationRow(
+    ctx: ToolContext,
+    tool: string,
+    args: Record<string, unknown>,
+    decision: PolicyDecision,
+    status: string,
+    summary: string,
+    cached: boolean,
+    durationMs: number,
+    idempotencyKey: string | null,
+  ) {
     return {
       id: newId(),
       tenantId: ctx.tenantId,
@@ -304,11 +415,23 @@ export class ToolGateway {
     };
   }
 
-  private async audit(ctx: ToolContext, tool: string, args: Record<string, unknown>, decision: PolicyDecision, status: string, summary: string, cached: boolean, durationMs: number, idempotencyKey: string | null): Promise<void> {
+  private async audit(
+    ctx: ToolContext,
+    tool: string,
+    args: Record<string, unknown>,
+    decision: PolicyDecision,
+    status: string,
+    summary: string,
+    cached: boolean,
+    durationMs: number,
+    idempotencyKey: string | null,
+  ): Promise<void> {
     await withTenant(this.db, { tenantId: ctx.tenantId }, async (tx) => {
       await tx
         .insert(toolInvocations)
-        .values(this.invocationRow(ctx, tool, args, decision, status, summary, cached, durationMs, idempotencyKey))
+        .values(
+          this.invocationRow(ctx, tool, args, decision, status, summary, cached, durationMs, idempotencyKey),
+        )
         .onConflictDoNothing();
       await recordEvent(tx, ctx.tenantId, {
         eventType: "tool.invoked",
@@ -327,7 +450,9 @@ export class ToolGateway {
 function summarizeArgs(args: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(args)) {
-    if (typeof v === "string" && v.length > 500) out[k] = `${v.slice(0, 200)}... [${v.length} chars, sha256 ${createHash("sha256").update(v).digest("hex").slice(0, 12)}]`;
+    if (typeof v === "string" && v.length > 500)
+      out[k] =
+        `${v.slice(0, 200)}... [${v.length} chars, sha256 ${createHash("sha256").update(v).digest("hex").slice(0, 12)}]`;
     else out[k] = v;
   }
   return out;

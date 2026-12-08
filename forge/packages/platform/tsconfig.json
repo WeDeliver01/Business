@@ -4,7 +4,13 @@
   "include": ["src"],
   "exclude": ["src/**/*.test.ts"],
   "references": [
-    { "path": "../contracts" }, { "path": "../database" }, { "path": "../intelligence" }, { "path": "../memory" },
-    { "path": "../sandbox" }, { "path": "../tools" }, { "path": "../agent-runtime" }, { "path": "../observability" }
+    { "path": "../contracts" },
+    { "path": "../database" },
+    { "path": "../intelligence" },
+    { "path": "../memory" },
+    { "path": "../sandbox" },
+    { "path": "../tools" },
+    { "path": "../agent-runtime" },
+    { "path": "../observability" }
   ]
 }

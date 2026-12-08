@@ -11,7 +11,9 @@ export function startTracing(serviceName: string): void {
   sdk = new NodeSDK({
     serviceName,
     traceExporter: new OTLPTraceExporter(),
-    instrumentations: [getNodeAutoInstrumentations({ "@opentelemetry/instrumentation-fs": { enabled: false } })],
+    instrumentations: [
+      getNodeAutoInstrumentations({ "@opentelemetry/instrumentation-fs": { enabled: false } }),
+    ],
   });
   sdk.start();
 }

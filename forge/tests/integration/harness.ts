@@ -3,7 +3,8 @@ import pg from "pg";
 import { configureAppRole, createDb, migrate, type DbHandle } from "@forge/database";
 
 /** Owner connection for the test Postgres server. Each test file gets its own database. */
-export const ADMIN_URL = process.env.TEST_DATABASE_URL ?? "postgres://postgres:forge-dev@localhost:5432/postgres";
+export const ADMIN_URL =
+  process.env.TEST_DATABASE_URL ?? "postgres://postgres:forge-dev@localhost:5432/postgres";
 export const REDIS_URL = process.env.TEST_REDIS_URL ?? "redis://localhost:6379";
 export const APP_PASSWORD = "forge-app-test-password";
 
@@ -68,7 +69,8 @@ export async function expectDbError(p: Promise<unknown>, re: RegExp): Promise<vo
       messages.push(e.message);
       e = (e as Error & { cause?: unknown }).cause;
     }
-    if (!messages.some((m) => re.test(m))) throw new Error(`Expected ${re}, got: ${messages.join(" | ")}`, { cause: err });
+    if (!messages.some((m) => re.test(m)))
+      throw new Error(`Expected ${re}, got: ${messages.join(" | ")}`, { cause: err });
     return;
   }
   throw new Error(`Expected a database error matching ${re}`);

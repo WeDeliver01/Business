@@ -71,11 +71,23 @@ export function resolveRoute(
     return { routeId: `${policy.id}:${tier}`, policyId: policy.id, target, tier, isFallback: false };
   }
   if (req.workloadClass !== "security_sensitive") {
-    const fb = policy.fallbacks.findIndex((f) => availability.isConfigured(f.provider) && availability.isAvailable(f.provider));
+    const fb = policy.fallbacks.findIndex(
+      (f) => availability.isConfigured(f.provider) && availability.isAvailable(f.provider),
+    );
     if (fb >= 0) {
-      return { routeId: `${policy.id}:fb${fb}`, policyId: policy.id, target: policy.fallbacks[fb]!, tier, isFallback: true };
+      return {
+        routeId: `${policy.id}:fb${fb}`,
+        policyId: policy.id,
+        target: policy.fallbacks[fb]!,
+        tier,
+        isFallback: true,
+      };
     }
   }
   const reason = availability.isConfigured(target.provider) ? "circuit_open" : "no_route";
-  throw new ModelError(reason, `Provider ${target.provider} is not available for ${req.workloadClass} work`, target.provider);
+  throw new ModelError(
+    reason,
+    `Provider ${target.provider} is not available for ${req.workloadClass} work`,
+    target.provider,
+  );
 }

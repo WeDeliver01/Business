@@ -47,7 +47,13 @@ export function categorise(purpose: string): PurposeCategory {
  * security, migration, deployment and destructive work bypass the response cache entirely.
  */
 export function decideCache(req: NormalizedModelRequest): CacheDecision {
-  const policy = { exact: true, semantic: false, ttlSeconds: 3600, semanticThreshold: 0.95, ...req.cachePolicy };
+  const policy = {
+    exact: true,
+    semantic: false,
+    ttlSeconds: 3600,
+    semanticThreshold: 0.95,
+    ...req.cachePolicy,
+  };
   const category = categorise(req.purpose);
   const off = (reason: string): CacheDecision => ({ exact: false, semantic: false, ttlSeconds: 0, reason });
 

@@ -16,7 +16,13 @@ import {
   type ModelProviderAdapter,
 } from "@forge/intelligence";
 import { MemoryService } from "@forge/memory";
-import { DockerDriver, ProcessDriver, SandboxClient, SandboxController, type SandboxApi } from "@forge/sandbox";
+import {
+  DockerDriver,
+  ProcessDriver,
+  SandboxClient,
+  SandboxController,
+  type SandboxApi,
+} from "@forge/sandbox";
 import { createDefaultRegistry, GitHubClient, ToolGateway, type ToolRegistry } from "@forge/tools";
 import { AgentRuntime, createDemoScript } from "@forge/agent-runtime";
 import { providerMode, type PlatformConfig } from "./config.js";
@@ -43,12 +49,35 @@ function parseClearance(spec: string): Record<string, DataClassification> {
     spec
       .split(",")
       .map((p) => p.split(":").map((s) => s.trim()))
-      .filter((p): p is [string, DataClassification] => p.length === 2 && Boolean(p[0]) && ["public", "internal", "confidential", "restricted"].includes(p[1]!)),
+      .filter(
+        (p): p is [string, DataClassification] =>
+          p.length === 2 &&
+          Boolean(p[0]) &&
+          ["public", "internal", "confidential", "restricted"].includes(p[1]!),
+      ),
   );
 }
 
-export async function createPlatform(config: PlatformConfig, opts: { applicationName?: string; dbPoolSize?: number; sandbox?: SandboxApi } = {}): Promise<Platform> {
-  const dbHandle = createDb(config.DATABASE_URL, { max: opts.dbPoolSize ?? 10, applicationName: opts.applicationName ?? "forge" });
+/** The shared core every FORGE process needs: database, Redis, the intelligence gateway and memory. */
+export interface Core {
+  config: PlatformConfig;
+  dbHandle: DbHandle;
+  redis: Redis;
+  intelligence: IntelligenceGateway;
+  embedder: Embedder;
+  memory: MemoryService;
+  providerMode: "live" | "scripted";
+  close(): Promise<void>;
+}
+
+export function createCore(
+  config: PlatformConfig,
+  opts: { applicationName?: string; dbPoolSize?: number } = {},
+): Core {
+  const dbHandle = createDb(config.DATABASE_URL, {
+    max: opts.dbPoolSize ?? 10,
+    applicationName: opts.applicationName ?? "forge",
+  });
   const redis = new Redis(config.REDIS_URL, { maxRetriesPerRequest: 3, lazyConnect: false });
 
   const adapters: ModelProviderAdapter[] = [];
@@ -59,7 +88,9 @@ export async function createPlatform(config: PlatformConfig, opts: { application
   adapters.push(new ScriptedAdapter(createDemoScript()));
 
   const embedder: Embedder = new CachedEmbedder(
-    config.OPENAI_API_KEY ? new OpenAIEmbedder(new OpenAI({ apiKey: config.OPENAI_API_KEY }), config.OPENAI_EMBEDDING_MODEL) : new HashingEmbedder(),
+    config.OPENAI_API_KEY
+      ? new OpenAIEmbedder(new OpenAI({ apiKey: config.OPENAI_API_KEY }), config.OPENAI_EMBEDDING_MODEL)
+      : new HashingEmbedder(),
     redis,
   );
   const intelligence = new IntelligenceGateway({
@@ -71,6 +102,27 @@ export async function createPlatform(config: PlatformConfig, opts: { application
     providerClearance: parseClearance(config.FORGE_PROVIDER_CLEARANCE),
   });
   const memory = new MemoryService(dbHandle.db, embedder);
+  return {
+    config,
+    dbHandle,
+    redis,
+    intelligence,
+    embedder,
+    memory,
+    providerMode: providerMode(config),
+    async close() {
+      redis.disconnect();
+      await dbHandle.close();
+    },
+  };
+}
+
+export async function createPlatform(
+  config: PlatformConfig,
+  opts: { applicationName?: string; dbPoolSize?: number; sandbox?: SandboxApi } = {},
+): Promise<Platform> {
+  const core = createCore(config, opts);
+  const { dbHandle, redis, intelligence, embedder, memory } = core;
 
   let sandbox: SandboxApi;
   let sandboxMode: Platform["sandboxMode"];
@@ -117,10 +169,7 @@ export async function createPlatform(config: PlatformConfig, opts: { application
     tools,
     runtime,
     github,
-    providerMode: providerMode(config),
-    async close() {
-      redis.disconnect();
-      await dbHandle.close();
-    },
+    providerMode: core.providerMode,
+    close: core.close,
   };
 }

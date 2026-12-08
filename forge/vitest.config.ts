@@ -6,6 +6,7 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const alias = Object.fromEntries([
   ...readdirSync(`${root}packages`).map((name) => [`@forge/${name}`, `${root}packages/${name}/src/index.ts`]),
   ["@forge/worker", `${root}apps/worker/src/index.ts`],
+  ["@forge/api", `${root}apps/api/src/index.ts`],
 ]);
 
 export default defineConfig({

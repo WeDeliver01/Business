@@ -3,7 +3,12 @@ import { z } from "zod";
 /** Agent authority levels from the operating model: each level includes the ones before it. */
 export const PermissionLevel = z.enum(["observe", "experiment", "propose", "execute"]);
 export type PermissionLevel = z.infer<typeof PermissionLevel>;
-export const PERMISSION_RANK: Record<PermissionLevel, number> = { observe: 1, experiment: 2, propose: 3, execute: 4 };
+export const PERMISSION_RANK: Record<PermissionLevel, number> = {
+  observe: 1,
+  experiment: 2,
+  propose: 3,
+  execute: 4,
+};
 
 export const RiskTier = z.enum(["low", "moderate", "high", "critical"]);
 export type RiskTier = z.infer<typeof RiskTier>;

@@ -21,11 +21,16 @@ export const EMBEDDING_DIMENSIONS = 256;
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 
 const ts = (name?: string) =>
-  name ? timestamp(name, { withTimezone: true, mode: "date" }) : timestamp({ withTimezone: true, mode: "date" });
+  name
+    ? timestamp(name, { withTimezone: true, mode: "date" })
+    : timestamp({ withTimezone: true, mode: "date" });
 const createdAt = () => ts().notNull().defaultNow();
 const money = () => numeric({ precision: 16, scale: 6, mode: "number" });
 const id = () => text().primaryKey();
-const tenantId = () => text().notNull().references(() => tenants.id);
+const tenantId = () =>
+  text()
+    .notNull()
+    .references(() => tenants.id);
 
 // ---------------------------------------------------------------- identity
 
@@ -59,7 +64,9 @@ export const sessions = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    userId: text().notNull().references(() => users.id),
+    userId: text()
+      .notNull()
+      .references(() => users.id),
     tokenHash: text().notNull().unique(),
     userAgent: text().notNull().default(""),
     ip: text().notNull().default(""),
@@ -105,8 +112,12 @@ export const projectMembers = pgTable(
   "project_members",
   {
     tenantId: tenantId(),
-    projectId: text().notNull().references(() => projects.id),
-    userId: text().notNull().references(() => users.id),
+    projectId: text()
+      .notNull()
+      .references(() => projects.id),
+    userId: text()
+      .notNull()
+      .references(() => users.id),
     role: text().notNull(),
     createdAt: createdAt(),
   },
@@ -140,7 +151,9 @@ export const agentVersions = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    agentId: text().notNull().references(() => agents.id),
+    agentId: text()
+      .notNull()
+      .references(() => agents.id),
     version: integer().notNull(),
     definition: jsonb().$type<Record<string, unknown>>().notNull(),
     promptHash: text().notNull(),
@@ -154,8 +167,12 @@ export const projectAgents = pgTable(
   "project_agents",
   {
     tenantId: tenantId(),
-    projectId: text().notNull().references(() => projects.id),
-    agentId: text().notNull().references(() => agents.id),
+    projectId: text()
+      .notNull()
+      .references(() => projects.id),
+    agentId: text()
+      .notNull()
+      .references(() => agents.id),
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.projectId, t.agentId] })],
@@ -166,10 +183,14 @@ export const agentRuns = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    projectId: text().notNull().references(() => projects.id),
+    projectId: text()
+      .notNull()
+      .references(() => projects.id),
     workflowId: text(),
     taskId: text().notNull(),
-    agentId: text().notNull().references(() => agents.id),
+    agentId: text()
+      .notNull()
+      .references(() => agents.id),
     agentVersion: integer().notNull(),
     status: text().notNull(),
     steps: integer().notNull().default(0),
@@ -184,7 +205,10 @@ export const agentRuns = pgTable(
     startedAt: createdAt(),
     finishedAt: ts(),
   },
-  (t) => [index("agent_runs_agent_idx").on(t.agentId, t.startedAt), index("agent_runs_task_idx").on(t.taskId)],
+  (t) => [
+    index("agent_runs_agent_idx").on(t.agentId, t.startedAt),
+    index("agent_runs_task_idx").on(t.taskId),
+  ],
 );
 
 // ---------------------------------------------------------------- work
@@ -194,7 +218,9 @@ export const workflows = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    projectId: text().notNull().references(() => projects.id),
+    projectId: text()
+      .notNull()
+      .references(() => projects.id),
     kind: text().notNull(),
     status: text().notNull(),
     rootTaskId: text(),
@@ -215,7 +241,9 @@ export const tasks = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    projectId: text().notNull().references(() => projects.id),
+    projectId: text()
+      .notNull()
+      .references(() => projects.id),
     parentTaskId: text(),
     workflowId: text(),
     title: text().notNull(),
@@ -250,8 +278,12 @@ export const taskDependencies = pgTable(
   "task_dependencies",
   {
     tenantId: tenantId(),
-    taskId: text().notNull().references(() => tasks.id),
-    dependsOnTaskId: text().notNull().references(() => tasks.id),
+    taskId: text()
+      .notNull()
+      .references(() => tasks.id),
+    dependsOnTaskId: text()
+      .notNull()
+      .references(() => tasks.id),
   },
   (t) => [primaryKey({ columns: [t.taskId, t.dependsOnTaskId] })],
 );
@@ -261,7 +293,9 @@ export const approvalRequests = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    projectId: text().notNull().references(() => projects.id),
+    projectId: text()
+      .notNull()
+      .references(() => projects.id),
     workflowId: text(),
     taskId: text(),
     actionKey: text().notNull(),
@@ -283,7 +317,9 @@ export const approvalRequests = pgTable(
   },
   (t) => [
     index("approvals_status_idx").on(t.tenantId, t.status),
-    uniqueIndex("approvals_pending_action_key").on(t.actionKey).where(sql`status = 'pending'`),
+    uniqueIndex("approvals_pending_action_key")
+      .on(t.actionKey)
+      .where(sql`status = 'pending'`),
   ],
 );
 
@@ -307,7 +343,10 @@ export const toolInvocations = pgTable(
     idempotencyKey: text().unique(),
     createdAt: createdAt(),
   },
-  (t) => [index("tool_invocations_task_idx").on(t.taskId), index("tool_invocations_decision_idx").on(t.tenantId, t.decision, t.createdAt)],
+  (t) => [
+    index("tool_invocations_task_idx").on(t.taskId),
+    index("tool_invocations_decision_idx").on(t.tenantId, t.decision, t.createdAt),
+  ],
 );
 
 export const artefacts = pgTable(
@@ -315,7 +354,9 @@ export const artefacts = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    projectId: text().notNull().references(() => projects.id),
+    projectId: text()
+      .notNull()
+      .references(() => projects.id),
     taskId: text(),
     kind: text().notNull(),
     name: text().notNull(),
@@ -331,7 +372,9 @@ export const artefacts = pgTable(
 export const pullRequests = pgTable("pull_requests", {
   id: id(),
   tenantId: tenantId(),
-  projectId: text().notNull().references(() => projects.id),
+  projectId: text()
+    .notNull()
+    .references(() => projects.id),
   taskId: text(),
   workflowId: text(),
   repository: text().notNull(),
@@ -391,7 +434,9 @@ export const pricingVersions = pgTable("pricing_versions", {
 export const modelPrices = pgTable(
   "model_prices",
   {
-    pricingVersionId: text().notNull().references(() => pricingVersions.id),
+    pricingVersionId: text()
+      .notNull()
+      .references(() => pricingVersions.id),
     provider: text().notNull(),
     model: text().notNull(),
     inputPerMtok: money().notNull(),
@@ -477,7 +522,10 @@ export const costLedger = pgTable(
     note: text(),
     createdAt: createdAt(),
   },
-  (t) => [index("cost_ledger_project_idx").on(t.tenantId, t.projectId, t.createdAt), index("cost_ledger_task_idx").on(t.taskId)],
+  (t) => [
+    index("cost_ledger_project_idx").on(t.tenantId, t.projectId, t.createdAt),
+    index("cost_ledger_task_idx").on(t.taskId),
+  ],
 );
 
 export const budgetReservations = pgTable(
@@ -494,7 +542,11 @@ export const budgetReservations = pgTable(
     createdAt: createdAt(),
     settledAt: ts(),
   },
-  (t) => [index("budget_reservations_held_idx").on(t.tenantId, t.projectId).where(sql`status = 'held'`)],
+  (t) => [
+    index("budget_reservations_held_idx")
+      .on(t.tenantId, t.projectId)
+      .where(sql`status = 'held'`),
+  ],
 );
 
 export const semanticCacheEntries = pgTable(
@@ -543,8 +595,14 @@ export const memoryRecords = pgTable(
     status: text().notNull(),
     confidence: doublePrecision().notNull(),
     dataClassification: text().notNull(),
-    sources: jsonb().$type<Array<{ kind: string; ref: string; retrievedAt?: string }>>().notNull().default([]),
-    tags: text().array().notNull().default(sql`'{}'::text[]`),
+    sources: jsonb()
+      .$type<Array<{ kind: string; ref: string; retrievedAt?: string }>>()
+      .notNull()
+      .default([]),
+    tags: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     embedding: vector({ dimensions: EMBEDDING_DIMENSIONS }),
     searchVector: tsvector().generatedAlwaysAs(
       sql`to_tsvector('english', coalesce(title, '') || ' ' || coalesce(content, ''))`,
@@ -597,8 +655,12 @@ export const knowledgeEdges = pgTable(
     id: id(),
     tenantId: tenantId(),
     projectId: text().notNull(),
-    fromId: text().notNull().references(() => knowledgeNodes.id),
-    toId: text().notNull().references(() => knowledgeNodes.id),
+    fromId: text()
+      .notNull()
+      .references(() => knowledgeNodes.id),
+    toId: text()
+      .notNull()
+      .references(() => knowledgeNodes.id),
     edgeType: text().notNull(),
     properties: jsonb().$type<Record<string, unknown>>().notNull().default({}),
     createdAt: createdAt(),
@@ -629,7 +691,9 @@ export const decisionRecords = pgTable("decision_records", {
 export const researchBriefs = pgTable("research_briefs", {
   id: id(),
   tenantId: tenantId(),
-  projectId: text().notNull().references(() => projects.id),
+  projectId: text()
+    .notNull()
+    .references(() => projects.id),
   question: text().notNull(),
   scope: text().notNull().default(""),
   sourcesToInspect: jsonb().$type<string[]>().notNull().default([]),
@@ -647,7 +711,9 @@ export const researchBriefs = pgTable("research_briefs", {
 export const researchSources = pgTable("research_sources", {
   id: id(),
   tenantId: tenantId(),
-  briefId: text().notNull().references(() => researchBriefs.id),
+  briefId: text()
+    .notNull()
+    .references(() => researchBriefs.id),
   title: text().notNull(),
   publisher: text().notNull().default(""),
   url: text().notNull(),
@@ -661,7 +727,9 @@ export const researchSources = pgTable("research_sources", {
 export const researchFindings = pgTable("research_findings", {
   id: id(),
   tenantId: tenantId(),
-  briefId: text().notNull().references(() => researchBriefs.id),
+  briefId: text()
+    .notNull()
+    .references(() => researchBriefs.id),
   statement: text().notNull(),
   kind: text().notNull(),
   confidence: doublePrecision().notNull(),
@@ -674,7 +742,9 @@ export const researchFindings = pgTable("research_findings", {
 export const experiments = pgTable("experiments", {
   id: id(),
   tenantId: tenantId(),
-  projectId: text().notNull().references(() => projects.id),
+  projectId: text()
+    .notNull()
+    .references(() => projects.id),
   title: text().notNull(),
   hypothesis: text().notNull(),
   control: text().notNull(),
@@ -698,7 +768,9 @@ export const experimentRuns = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    experimentId: text().notNull().references(() => experiments.id),
+    experimentId: text()
+      .notNull()
+      .references(() => experiments.id),
     variant: text().notNull(),
     metrics: jsonb().$type<Record<string, number>>().notNull(),
     environmentFingerprint: text().notNull().default(""),
@@ -739,8 +811,12 @@ export const evaluationRuns = pgTable("evaluation_runs", {
 export const evaluationResults = pgTable("evaluation_results", {
   id: id(),
   tenantId: tenantId(),
-  runId: text().notNull().references(() => evaluationRuns.id),
-  caseId: text().notNull().references(() => benchmarkCases.id),
+  runId: text()
+    .notNull()
+    .references(() => evaluationRuns.id),
+  caseId: text()
+    .notNull()
+    .references(() => benchmarkCases.id),
   score: doublePrecision().notNull(),
   passed: boolean().notNull(),
   grader: text().notNull(),
@@ -786,7 +862,9 @@ export const testRuns = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    projectId: text().notNull().references(() => projects.id),
+    projectId: text()
+      .notNull()
+      .references(() => projects.id),
     taskId: text(),
     workflowId: text(),
     commitSha: text().notNull().default(""),
@@ -811,7 +889,9 @@ export const defects = pgTable(
   {
     id: id(),
     tenantId: tenantId(),
-    projectId: text().notNull().references(() => projects.id),
+    projectId: text()
+      .notNull()
+      .references(() => projects.id),
     title: text().notNull(),
     severity: text().notNull(),
     confidence: doublePrecision().notNull(),
@@ -896,7 +976,11 @@ export const alerts = pgTable(
     raisedAt: createdAt(),
     resolvedAt: ts(),
   },
-  (t) => [uniqueIndex("alerts_open_fingerprint_key").on(t.tenantId, t.fingerprint).where(sql`resolved_at IS NULL`)],
+  (t) => [
+    uniqueIndex("alerts_open_fingerprint_key")
+      .on(t.tenantId, t.fingerprint)
+      .where(sql`resolved_at IS NULL`),
+  ],
 );
 
 export const notifications = pgTable("notifications", {

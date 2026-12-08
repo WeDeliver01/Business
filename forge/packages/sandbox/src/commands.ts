@@ -35,8 +35,13 @@ export function assertCommandAllowed(command: string, projectAllowed: string[]):
   if (cmd.length > 2000) throw new SandboxError("command_denied", "Command too long");
   const allowed = [...BUILTIN_ALLOWED, ...projectAllowed].filter(Boolean);
   const match = allowed.find((p) => cmd === p || cmd.startsWith(`${p} `));
-  if (!match) throw new SandboxError("command_denied", `Command is not on the allowlist: ${cmd.split(/\s+/).slice(0, 3).join(" ")}`);
+  if (!match)
+    throw new SandboxError(
+      "command_denied",
+      `Command is not on the allowlist: ${cmd.split(/\s+/).slice(0, 3).join(" ")}`,
+    );
   // Project commands are trusted as written; anything appended to them must not chain commands.
   const rest = cmd.slice(match.length);
-  if (SHELL_META.test(rest)) throw new SandboxError("command_denied", "Command chaining and substitution are not allowed");
+  if (SHELL_META.test(rest))
+    throw new SandboxError("command_denied", "Command chaining and substitution are not allowed");
 }

@@ -66,27 +66,50 @@ export function renderEnvelope(e: TaskEnvelope): string {
     "## Acceptance criteria",
     ...e.acceptanceCriteria.map((c, i) => `${i + 1}. ${c}`),
   ];
-  if (e.repositoryRef) lines.push("", `Repository: ${e.repositoryRef.fullName} at ${e.repositoryRef.commitSha}${e.repositoryRef.branch ? ` on ${e.repositoryRef.branch}` : ""}`);
+  if (e.repositoryRef)
+    lines.push(
+      "",
+      `Repository: ${e.repositoryRef.fullName} at ${e.repositoryRef.commitSha}${e.repositoryRef.branch ? ` on ${e.repositoryRef.branch}` : ""}`,
+    );
   if (e.inputs.length) {
     lines.push("", "## Inputs from earlier steps");
-    for (const i of e.inputs) lines.push(`### ${i.label}${i.artefactId ? ` (artefact ${i.artefactId})` : ""}`, i.content.slice(0, 20_000));
+    for (const i of e.inputs)
+      lines.push(
+        `### ${i.label}${i.artefactId ? ` (artefact ${i.artefactId})` : ""}`,
+        i.content.slice(0, 20_000),
+      );
   }
   lines.push("", `Budget: up to $${e.budget.maxUsd.toFixed(2)} for this task.`);
   return lines.join("\n");
 }
 
-function validateResult(agent: AgentDefinition, raw: unknown): { ok: true; value: AgentResult } | { ok: false; problem: string } {
+function validateResult(
+  agent: AgentDefinition,
+  raw: unknown,
+): { ok: true; value: AgentResult } | { ok: false; problem: string } {
   const parsed = AgentResult.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, problem: parsed.error.issues.slice(0, 8).map((i) => `${i.path.join(".") || "result"}: ${i.message}`).join("; ") };
+    return {
+      ok: false,
+      problem: parsed.error.issues
+        .slice(0, 8)
+        .map((i) => `${i.path.join(".") || "result"}: ${i.message}`)
+        .join("; "),
+    };
   }
   const r = parsed.data;
   if (agent.role === "project-director" && r.outcome === "completed") {
-    if (r.plan.length === 0) return { ok: false, problem: "plan: a completed planning result needs at least one task" };
+    if (r.plan.length === 0)
+      return { ok: false, problem: "plan: a completed planning result needs at least one task" };
     const bad = r.plan.findIndex((t, i) => t.dependsOn.some((d) => d >= i));
-    if (bad >= 0) return { ok: false, problem: `plan.${bad}.dependsOn: tasks may only depend on earlier tasks` };
+    if (bad >= 0)
+      return { ok: false, problem: `plan.${bad}.dependsOn: tasks may only depend on earlier tasks` };
   }
-  if ((agent.role === "code-reviewer" || agent.role === "security-reviewer") && r.outcome === "completed" && !r.verdict) {
+  if (
+    (agent.role === "code-reviewer" || agent.role === "security-reviewer") &&
+    r.outcome === "completed" &&
+    !r.verdict
+  ) {
     return { ok: false, problem: "verdict: a completed review needs a verdict" };
   }
   return { ok: true, value: r };
@@ -110,7 +133,12 @@ export class AgentRuntime {
     const attempt = input.attempt ?? 0;
     const runId = newId();
     const actor: Actor = { type: "agent", id: agent.id, name: agent.name };
-    const scope = { projectId: envelope.projectId, workflowId: envelope.workflowId, taskId: envelope.taskId, correlationId: input.correlationId };
+    const scope = {
+      projectId: envelope.projectId,
+      workflowId: envelope.workflowId,
+      taskId: envelope.taskId,
+      correlationId: input.correlationId,
+    };
 
     await withTenant(this.db, { tenantId: envelope.tenantId }, async (tx) => {
       await tx.insert(agentRuns).values({
@@ -123,7 +151,12 @@ export class AgentRuntime {
         agentVersion: agent.version,
         status: "running",
       });
-      await recordEvent(tx, envelope.tenantId, { eventType: "agent.started", actor, ...scope, data: { runId, agent: agent.slug, version: agent.version, attempt } });
+      await recordEvent(tx, envelope.tenantId, {
+        eventType: "agent.started",
+        actor,
+        ...scope,
+        data: { runId, agent: agent.slug, version: agent.version, attempt },
+      });
     });
 
     // Memory: retrieved once per run, cited by id, fenced as data.
@@ -149,12 +182,23 @@ export class AgentRuntime {
 
     const tools = [...this.registry.specsFor(agent.allowedTools, agent.deniedTools), submitSpec()];
     const systemInstructions = `${agent.systemInstructions}\n\n${UNTRUSTED_DATA_RULE}`;
-    const stableContext = [input.projectContext, memoryPackage && `## Relevant memory\n${memoryPackage}`].filter(Boolean).join("\n\n") || undefined;
+    const stableContext =
+      [input.projectContext, memoryPackage && `## Relevant memory\n${memoryPackage}`]
+        .filter(Boolean)
+        .join("\n\n") || undefined;
     const messages: ModelMessage[] = [{ role: "user", content: renderEnvelope(envelope) }];
 
     const out: RunAgentOutput = {
       runId,
-      result: { outcome: "failed", summary: "", findings: [], plan: [], artefacts: [], blockers: [], confidence: 0 },
+      result: {
+        outcome: "failed",
+        summary: "",
+        findings: [],
+        plan: [],
+        artefacts: [],
+        blockers: [],
+        confidence: 0,
+      },
       steps: 0,
       toolCalls: 0,
       costUsd: 0,
@@ -171,9 +215,18 @@ export class AgentRuntime {
 
     try {
       while (!final && out.steps < agent.maxSteps) {
-        if (Date.now() > deadline) throw new ModelError("timeout", `Agent run exceeded ${agent.timeoutSeconds}s`);
+        if (Date.now() > deadline)
+          throw new ModelError("timeout", `Agent run exceeded ${agent.timeoutSeconds}s`);
         if (out.costUsd >= agent.maxCostUsd) {
-          final = { outcome: "blocked", summary: `Agent cost limit of $${agent.maxCostUsd} reached`, findings: [], plan: [], artefacts: [], blockers: ["agent cost limit"], confidence: 0 };
+          final = {
+            outcome: "blocked",
+            summary: `Agent cost limit of $${agent.maxCostUsd} reached`,
+            findings: [],
+            plan: [],
+            artefacts: [],
+            blockers: ["agent cost limit"],
+            confidence: 0,
+          };
           break;
         }
         out.steps++;
@@ -208,23 +261,41 @@ export class AgentRuntime {
         out.costUsd += res.costUsd ?? 0;
         out.inputTokens += res.usage.inputTokens;
         out.outputTokens += res.usage.outputTokens;
-        if (!out.models.includes(`${res.provider}/${res.model}`)) out.models.push(`${res.provider}/${res.model}`);
+        if (!out.models.includes(`${res.provider}/${res.model}`))
+          out.models.push(`${res.provider}/${res.model}`);
 
         if (res.toolCalls.length === 0) {
           messages.push({ role: "assistant", content: res.text || "(no output)" });
           invalid++;
           if (res.stopReason === "refusal") {
-            final = { outcome: "failed", summary: "The model declined this task", findings: [], plan: [], artefacts: [], blockers: ["model refusal"], confidence: 0 };
+            final = {
+              outcome: "failed",
+              summary: "The model declined this task",
+              findings: [],
+              plan: [],
+              artefacts: [],
+              blockers: ["model refusal"],
+              confidence: 0,
+            };
             break;
           }
-          messages.push({ role: "user", content: `Continue the task with tools, and finish by calling ${SUBMIT_TOOL}.` });
+          messages.push({
+            role: "user",
+            content: `Continue the task with tools, and finish by calling ${SUBMIT_TOOL}.`,
+          });
           this.maybeEscalate(agent, out, invalid);
           continue;
         }
         messages.push({ role: "assistant", content: res.text, toolCalls: res.toolCalls });
         for (const call of res.toolCalls) {
           if (final) {
-            messages.push({ role: "tool", toolCallId: call.id, toolName: call.name, content: "Skipped: result already submitted", isError: true });
+            messages.push({
+              role: "tool",
+              toolCallId: call.id,
+              toolName: call.name,
+              content: "Skipped: result already submitted",
+              isError: true,
+            });
             continue;
           }
           if (call.name === SUBMIT_TOOL) {
@@ -232,23 +303,56 @@ export class AgentRuntime {
             if (v.ok) {
               final = v.value;
               await withTenant(this.db, { tenantId: envelope.tenantId }, (tx) =>
-                recordEvent(tx, envelope.tenantId, { eventType: "agent.output.validated", actor, ...scope, data: { runId, outcome: v.value.outcome } }),
+                recordEvent(tx, envelope.tenantId, {
+                  eventType: "agent.output.validated",
+                  actor,
+                  ...scope,
+                  data: { runId, outcome: v.value.outcome },
+                }),
               );
-              messages.push({ role: "tool", toolCallId: call.id, toolName: call.name, content: "Result accepted", isError: false });
+              messages.push({
+                role: "tool",
+                toolCallId: call.id,
+                toolName: call.name,
+                content: "Result accepted",
+                isError: false,
+              });
             } else {
               invalid++;
               await withTenant(this.db, { tenantId: envelope.tenantId }, (tx) =>
-                recordEvent(tx, envelope.tenantId, { eventType: "agent.output.rejected", actor, ...scope, data: { runId, problem: v.problem } }),
+                recordEvent(tx, envelope.tenantId, {
+                  eventType: "agent.output.rejected",
+                  actor,
+                  ...scope,
+                  data: { runId, problem: v.problem },
+                }),
               );
-              messages.push({ role: "tool", toolCallId: call.id, toolName: call.name, content: `Result rejected, fix and resubmit: ${v.problem}`, isError: true });
+              messages.push({
+                role: "tool",
+                toolCallId: call.id,
+                toolName: call.name,
+                content: `Result rejected, fix and resubmit: ${v.problem}`,
+                isError: true,
+              });
               this.maybeEscalate(agent, out, invalid);
             }
             continue;
           }
           out.toolCalls++;
-          const r = await this.tools.call(toolContext, { toolCallId: `${agent.slug}:a${attempt}:${call.id}`, name: call.name, args: call.arguments });
-          if (r.approvalRequestId && !out.pendingApprovals.includes(r.approvalRequestId)) out.pendingApprovals.push(r.approvalRequestId);
-          messages.push({ role: "tool", toolCallId: call.id, toolName: call.name, content: r.content, isError: r.isError });
+          const r = await this.tools.call(toolContext, {
+            toolCallId: `${agent.slug}:a${attempt}:${call.id}`,
+            name: call.name,
+            args: call.arguments,
+          });
+          if (r.approvalRequestId && !out.pendingApprovals.includes(r.approvalRequestId))
+            out.pendingApprovals.push(r.approvalRequestId);
+          messages.push({
+            role: "tool",
+            toolCallId: call.id,
+            toolName: call.name,
+            content: r.content,
+            isError: r.isError,
+          });
         }
       }
       if (!final) {
@@ -264,14 +368,34 @@ export class AgentRuntime {
       }
     } catch (err) {
       if (err instanceof BudgetExceededError) {
-        final = { outcome: "blocked", summary: `Budget exhausted at ${err.scope} scope`, findings: [], plan: [], artefacts: [], blockers: [`${err.scope} budget of $${err.limitUsd} reached`], confidence: 0 };
+        final = {
+          outcome: "blocked",
+          summary: `Budget exhausted at ${err.scope} scope`,
+          findings: [],
+          plan: [],
+          artefacts: [],
+          blockers: [`${err.scope} budget of $${err.limitUsd} reached`],
+          confidence: 0,
+        };
       } else {
-        await this.finish(envelope, actor, scope, runId, out, null, err instanceof Error ? err.message : String(err));
+        await this.finish(
+          envelope,
+          actor,
+          scope,
+          runId,
+          out,
+          null,
+          err instanceof Error ? err.message : String(err),
+        );
         throw err;
       }
     }
     if (out.pendingApprovals.length && final.outcome === "completed") {
-      final = { ...final, outcome: "blocked", blockers: [...final.blockers, `awaiting approval: ${out.pendingApprovals.join(", ")}`] };
+      final = {
+        ...final,
+        outcome: "blocked",
+        blockers: [...final.blockers, `awaiting approval: ${out.pendingApprovals.join(", ")}`],
+      };
     }
     out.result = final;
     await this.finish(envelope, actor, scope, runId, out, final, null);
@@ -314,7 +438,16 @@ export class AgentRuntime {
         eventType: "agent.stopped",
         actor,
         ...scope,
-        data: { runId, outcome: result?.outcome ?? "error", steps: out.steps, toolCalls: out.toolCalls, costUsd: out.costUsd, models: out.models, escalationLevel: out.escalationLevel, error },
+        data: {
+          runId,
+          outcome: result?.outcome ?? "error",
+          steps: out.steps,
+          toolCalls: out.toolCalls,
+          costUsd: out.costUsd,
+          models: out.models,
+          escalationLevel: out.escalationLevel,
+          error,
+        },
       });
     });
   }

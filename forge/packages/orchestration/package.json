@@ -6,10 +6,19 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./workflows": { "types": "./dist/workflows/index.d.ts", "default": "./dist/workflows/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./workflows": {
+      "types": "./dist/workflows/index.d.ts",
+      "default": "./dist/workflows/index.js"
+    }
   },
-  "scripts": { "build": "tsc -b", "typecheck": "tsc -b" },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b"
+  },
   "dependencies": {
     "@forge/contracts": "workspace:*",
     "@temporalio/workflow": "^1.27.0",

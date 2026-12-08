@@ -49,7 +49,11 @@ describe("database security model", () => {
 
   it("keeps the event history append-only, even for the owner", async () => {
     const e = await withTenant(t.app.db, { tenantId: "t_a" }, (tx) =>
-      recordEvent(tx, "t_a", { eventType: "project.created", actor: { type: "system", id: "test" }, projectId: "p_a" }),
+      recordEvent(tx, "t_a", {
+        eventType: "project.created",
+        actor: { type: "system", id: "test" },
+        projectId: "p_a",
+      }),
     );
     await expectDbError(
       withTenant(t.app.db, { tenantId: "t_a" }, (tx) => tx.delete(events).where(eq(events.id, e.eventId))),

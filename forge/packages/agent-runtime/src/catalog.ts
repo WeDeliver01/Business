@@ -2,13 +2,33 @@ import type { AgentDefinitionInput } from "@forge/contracts";
 
 const CONTRACT = `You work inside FORGE, a governed engineering system. You receive one bounded task. Use only the tools you are given; every call is checked by policy outside your control. Ground every claim in evidence you gathered (file paths with lines, command output, test results). When you are done, or blocked, call submit_result exactly once with a complete result. Do not ask questions in prose: put what you need in blockers with outcome needs_input.`;
 
-function agent(def: Omit<AgentDefinitionInput, "cachePolicy" | "memoryPolicy" | "description" | "capabilities" | "deniedTools" | "maxSteps" | "maxOutputTokens" | "maxCostUsd" | "timeoutSeconds" | "concurrencyLimit" | "maxDataClassification"> & Partial<AgentDefinitionInput>): AgentDefinitionInput {
+function agent(
+  def: Omit<
+    AgentDefinitionInput,
+    | "cachePolicy"
+    | "memoryPolicy"
+    | "description"
+    | "capabilities"
+    | "deniedTools"
+    | "maxSteps"
+    | "maxOutputTokens"
+    | "maxCostUsd"
+    | "timeoutSeconds"
+    | "concurrencyLimit"
+    | "maxDataClassification"
+  > &
+    Partial<AgentDefinitionInput>,
+): AgentDefinitionInput {
   return {
     description: "",
     capabilities: [],
     deniedTools: [],
     cachePolicy: { exact: true, semantic: false, ttlSeconds: 3600, semanticThreshold: 0.95 },
-    memoryPolicy: { classes: ["project", "technical", "procedural", "episodic"], maxRecords: 8, includeHypotheses: false },
+    memoryPolicy: {
+      classes: ["project", "technical", "procedural", "episodic"],
+      maxRecords: 8,
+      includeHypotheses: false,
+    },
     maxSteps: 16,
     maxOutputTokens: 8000,
     maxCostUsd: 2,
@@ -116,7 +136,14 @@ export const DEFAULT_WORKFORCE: AgentDefinitionInput[] = [
     capabilities: ["code review"],
     systemInstructions:
       "You are an independent Code Reviewer. Review the diff for correctness, tests, readability and risk. Run the tests. Return verdict approve only if the change meets every acceptance criterion and the tests pass; otherwise request_changes with specific findings that cite files and lines.",
-    allowedTools: ["repo.list_files", "repo.read_file", "repo.search", "repo.diff", "dev.run_tests", "memory.search"],
+    allowedTools: [
+      "repo.list_files",
+      "repo.read_file",
+      "repo.search",
+      "repo.diff",
+      "dev.run_tests",
+      "memory.search",
+    ],
     permissionLevel: "experiment",
     modelPolicy: { workloadClass: "standard_coding", allowEscalation: false },
   }),
@@ -187,4 +214,6 @@ export const DEFAULT_WORKFORCE: AgentDefinitionInput[] = [
   }),
 ];
 
-export const ROLE_TO_AGENT: Record<string, string> = Object.fromEntries(DEFAULT_WORKFORCE.map((a) => [a.role, a.slug]));
+export const ROLE_TO_AGENT: Record<string, string> = Object.fromEntries(
+  DEFAULT_WORKFORCE.map((a) => [a.role, a.slug]),
+);

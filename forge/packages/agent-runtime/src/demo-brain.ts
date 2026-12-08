@@ -59,7 +59,8 @@ function lastResult(req: NormalizedModelRequest, tool: string): string | null {
   return msgs.length ? msgs[msgs.length - 1]!.content : null;
 }
 
-const QUADRATIC = /(\w+)\.filter\(\((\w+)\) => \2\.account === (\w+)\)\.reduce\(\(s, \2\) => s \+ \2\.amount, 0\)/;
+const QUADRATIC =
+  /(\w+)\.filter\(\((\w+)\) => \2\.account === (\w+)\)\.reduce\(\(s, \2\) => s \+ \2\.amount, 0\)/;
 const LINEAR_SUMMARY = `// Builds a financial summary. Linear: one pass totals every account, then a lookup per account.
 export function summarise(accounts, entries) {
   const totals = new Map();
@@ -86,14 +87,22 @@ test('large inputs stay fast', () => {
 `;
 
 function plannerStep(req: NormalizedModelRequest): ScriptStep {
-  if (toolMessages(req).length === 0 && has(req, "repo__list_files")) return call("repo__list_files", { limit: 200 });
+  if (toolMessages(req).length === 0 && has(req, "repo__list_files"))
+    return call("repo__list_files", { limit: 200 });
   const files = lastResult(req, "repo__list_files") ?? "";
   const testsExist = /test/.test(files);
   const obj = objective(req);
   const crit = criteria(req);
   const security = /auth|security|secret|permission|payment/i.test(obj);
   const plan = [
-    { title: `Implement: ${title(req)}`, objective: obj || title(req), role: "backend-engineer", acceptanceCriteria: crit, dependsOn: [], riskLevel: security ? "high" : "moderate" },
+    {
+      title: `Implement: ${title(req)}`,
+      objective: obj || title(req),
+      role: "backend-engineer",
+      acceptanceCriteria: crit,
+      dependsOn: [],
+      riskLevel: security ? "high" : "moderate",
+    },
     {
       title: `Verify: ${title(req)}`,
       objective: `Verify the change against every acceptance criterion${testsExist ? " and run the existing test suite" : ""}.`,
@@ -107,7 +116,13 @@ function plannerStep(req: NormalizedModelRequest): ScriptStep {
     outcome: "completed",
     summary: `Scripted plan: ${plan.length} tasks. Repository has ${files.split("\n").filter(Boolean).length} files${testsExist ? " and tests" : ""}.`,
     plan,
-    findings: [{ summary: "Repository structure inspected", evidence: [{ kind: "command", ref: "repo.list_files" }], confidence: 0.6 }],
+    findings: [
+      {
+        summary: "Repository structure inspected",
+        evidence: [{ kind: "command", ref: "repo.list_files" }],
+        confidence: 0.6,
+      },
+    ],
     confidence: 0.6,
   });
 }
@@ -120,7 +135,8 @@ function engineerStep(req: NormalizedModelRequest): ScriptStep {
   if (candidate && !done.includes("repo__read_file")) return call("repo__read_file", { path: candidate });
   const source = unfence(lastResult(req, "repo__read_file") ?? "");
   const canFix = candidate && QUADRATIC.test(source);
-  if (canFix && !done.includes("repo__write_file")) return call("repo__write_file", { path: candidate, content: LINEAR_SUMMARY });
+  if (canFix && !done.includes("repo__write_file"))
+    return call("repo__write_file", { path: candidate, content: LINEAR_SUMMARY });
   if (canFix && done.filter((d) => d === "repo__write_file").length === 1) {
     return call("repo__write_file", { path: "test/summary-regression.test.js", content: REGRESSION_TEST });
   }
@@ -130,8 +146,15 @@ function engineerStep(req: NormalizedModelRequest): ScriptStep {
   if (!canFix) {
     return submit({
       outcome: "blocked",
-      summary: "The scripted demo provider only knows one playbook (a quadratic summary). Configure a model provider to implement general changes.",
-      findings: [{ summary: `Searched the repository${candidate ? `; inspected ${candidate}` : ""}`, evidence: candidate ? [{ kind: "file", ref: candidate }] : [], confidence: 0.3 }],
+      summary:
+        "The scripted demo provider only knows one playbook (a quadratic summary). Configure a model provider to implement general changes.",
+      findings: [
+        {
+          summary: `Searched the repository${candidate ? `; inspected ${candidate}` : ""}`,
+          evidence: candidate ? [{ kind: "file", ref: candidate }] : [],
+          confidence: 0.3,
+        },
+      ],
       blockers: ["no model provider configured for general implementation"],
       confidence: 0.2,
     });
@@ -140,10 +163,30 @@ function engineerStep(req: NormalizedModelRequest): ScriptStep {
     outcome: passed ? "completed" : "failed",
     summary: `Replaced the per-account rescan in ${candidate} with a single pass over entries (O(accounts x entries) to O(accounts + entries)) and added regression tests. Tests ${passed ? "pass" : "fail"}.`,
     findings: [
-      { summary: `${candidate} rescanned every entry for each account`, evidence: [{ kind: "file", ref: `${candidate}:5` }], confidence: 0.95 },
-      { summary: `Test suite ${passed ? "passed" : "failed"} after the change`, evidence: [{ kind: "test", ref: "dev.run_tests", detail: tests.split("\n").find((l) => /PASSED|FAILED/.test(l)) ?? "" }], confidence: passed ? 0.9 : 0.5 },
+      {
+        summary: `${candidate} rescanned every entry for each account`,
+        evidence: [{ kind: "file", ref: `${candidate}:5` }],
+        confidence: 0.95,
+      },
+      {
+        summary: `Test suite ${passed ? "passed" : "failed"} after the change`,
+        evidence: [
+          {
+            kind: "test",
+            ref: "dev.run_tests",
+            detail: tests.split("\n").find((l) => /PASSED|FAILED/.test(l)) ?? "",
+          },
+        ],
+        confidence: passed ? 0.9 : 0.5,
+      },
     ],
-    artefacts: [{ kind: "note", name: "change-summary.md", content: `Changed ${candidate} and added test/summary-regression.test.js.` }],
+    artefacts: [
+      {
+        kind: "note",
+        name: "change-summary.md",
+        content: `Changed ${candidate} and added test/summary-regression.test.js.`,
+      },
+    ],
     confidence: passed ? 0.85 : 0.3,
   });
 }
@@ -157,7 +200,11 @@ function qaStep(req: NormalizedModelRequest): ScriptStep {
   return submit({
     outcome: "completed",
     summary: `Verification ${passed ? "passed" : "failed"}: ${summaryLine}`,
-    findings: criteria(req).map((c) => ({ summary: `${passed ? "Met" : "Not met"}: ${c}`, evidence: [{ kind: "test", ref: "dev.run_tests", detail: summaryLine }], confidence: passed ? 0.8 : 0.6 })),
+    findings: criteria(req).map((c) => ({
+      summary: `${passed ? "Met" : "Not met"}: ${c}`,
+      evidence: [{ kind: "test", ref: "dev.run_tests", detail: summaryLine }],
+      confidence: passed ? 0.8 : 0.6,
+    })),
     verdict: passed ? "approve" : "request_changes",
     confidence: passed ? 0.8 : 0.6,
   });
@@ -166,18 +213,31 @@ function qaStep(req: NormalizedModelRequest): ScriptStep {
 function reviewerStep(req: NormalizedModelRequest, security: boolean): ScriptStep {
   const done = toolMessages(req).map((m) => m.toolName);
   if (!done.includes("repo__diff")) return call("repo__diff", {});
-  if (!security && has(req, "dev__run_tests") && !done.includes("dev__run_tests")) return call("dev__run_tests", {});
+  if (!security && has(req, "dev__run_tests") && !done.includes("dev__run_tests"))
+    return call("dev__run_tests", {});
   const diff = unfence(lastResult(req, "repo__diff") ?? "");
   const tests = lastResult(req, "dev__run_tests");
   const passed = tests === null || /^(<untrusted_data[^>]*>\n)?PASSED/m.test(tests);
   const empty = diff.trim() === "(no changes)" || diff.trim() === "";
   const secrets = /\[REDACTED|BEGIN [A-Z ]*PRIVATE KEY|password\s*=\s*['"]/i.test(diff);
-  const verdict = security ? (secrets ? "reject" : "approve") : empty ? "request_changes" : passed ? "approve" : "request_changes";
+  const verdict = security
+    ? secrets
+      ? "reject"
+      : "approve"
+    : empty
+      ? "request_changes"
+      : passed
+        ? "approve"
+        : "request_changes";
   const files = [...diff.matchAll(/^\+\+\+ b\/(\S+)/gm)].map((m) => m[1]!);
   return submit({
     outcome: "completed",
     summary: `Scripted ${security ? "security " : ""}review: ${verdict}. ${empty ? "No changes to review." : `${files.length} files changed.`}${tests !== null ? ` Tests ${passed ? "pass" : "fail"}.` : ""}`,
-    findings: files.map((f) => ({ summary: `Reviewed ${f}`, evidence: [{ kind: "file", ref: f }], confidence: 0.6 })),
+    findings: files.map((f) => ({
+      summary: `Reviewed ${f}`,
+      evidence: [{ kind: "file", ref: f }],
+      confidence: 0.6,
+    })),
     verdict,
     confidence: 0.6,
   });
@@ -203,12 +263,18 @@ export function createDemoScript(): Script {
       case "research-analyst":
         return submit({
           outcome: "needs_input",
-          summary: "Scripted demo provider: research needs a configured model provider and FORGE_RESEARCH_DOMAINS.",
+          summary:
+            "Scripted demo provider: research needs a configured model provider and FORGE_RESEARCH_DOMAINS.",
           blockers: ["no model provider configured"],
           confidence: 0.1,
         });
       default:
-        return submit({ outcome: "blocked", summary: `Scripted demo provider has no playbook for role ${role || "unknown"}.`, blockers: ["no model provider configured"], confidence: 0.1 });
+        return submit({
+          outcome: "blocked",
+          summary: `Scripted demo provider has no playbook for role ${role || "unknown"}.`,
+          blockers: ["no model provider configured"],
+          confidence: 0.1,
+        });
     }
   };
 }

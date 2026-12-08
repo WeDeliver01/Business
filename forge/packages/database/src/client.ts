@@ -18,7 +18,10 @@ export interface DbHandle {
 pg.types.setTypeParser(pg.types.builtins.NUMERIC, (v) => (v === null ? null : Number(v)));
 pg.types.setTypeParser(pg.types.builtins.INT8, (v) => (v === null ? null : Number(v)));
 
-export function createDb(connectionString: string, opts: { max?: number; applicationName?: string } = {}): DbHandle {
+export function createDb(
+  connectionString: string,
+  opts: { max?: number; applicationName?: string } = {},
+): DbHandle {
   const pool = new pg.Pool({
     connectionString,
     max: opts.max ?? 10,
@@ -34,7 +37,11 @@ export interface TenantScope {
 }
 
 /** Runs fn in a transaction where forge.tenant_id is set, so RLS limits it to that tenant's rows. */
-export async function withTenant<T>(db: Database, scope: TenantScope, fn: (tx: TenantTx) => Promise<T>): Promise<T> {
+export async function withTenant<T>(
+  db: Database,
+  scope: TenantScope,
+  fn: (tx: TenantTx) => Promise<T>,
+): Promise<T> {
   if (!scope.tenantId) throw new Error("withTenant requires a tenant id");
   return db.transaction(async (tx) => {
     await tx.execute(sql`select set_config('forge.tenant_id', ${scope.tenantId}, true)`);

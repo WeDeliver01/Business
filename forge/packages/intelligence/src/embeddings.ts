@@ -52,7 +52,11 @@ export class OpenAIEmbedder implements Embedder {
   }
 
   async embed(texts: string[]): Promise<number[][]> {
-    const res = await this.client.embeddings.create({ model: this.model, input: texts, dimensions: this.dimensions });
+    const res = await this.client.embeddings.create({
+      model: this.model,
+      input: texts,
+      dimensions: this.dimensions,
+    });
     return res.data.sort((a, b) => a.index - b.index).map((d) => d.embedding);
   }
 }
@@ -72,7 +76,9 @@ export class CachedEmbedder implements Embedder {
 
   async embed(texts: string[]): Promise<number[][]> {
     if (!this.redis) return this.inner.embed(texts);
-    const keys = texts.map((t) => `forge:embedding:${this.id}:${createHash("sha256").update(t).digest("hex")}`);
+    const keys = texts.map(
+      (t) => `forge:embedding:${this.id}:${createHash("sha256").update(t).digest("hex")}`,
+    );
     const cached = texts.length ? await this.redis.mget(...keys) : [];
     const missing = texts.map((t, i) => ({ t, i })).filter(({ i }) => !cached[i]);
     const fresh = missing.length ? await this.inner.embed(missing.map((m) => m.t)) : [];

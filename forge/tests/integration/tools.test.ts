@@ -72,7 +72,14 @@ beforeAll(async () => {
     image: "forge-sandbox:latest",
     network: "none",
     allowedCommands: ["node --test"],
-    limits: { cpus: 1, memoryMb: 512, pids: 128, diskMb: 512, commandTimeoutMs: 60_000, maxOutputBytes: 200_000 },
+    limits: {
+      cpus: 1,
+      memoryMb: 512,
+      pids: 128,
+      diskMb: 512,
+      commandTimeoutMs: 60_000,
+      maxOutputBytes: 200_000,
+    },
   });
   sandboxId = info.id;
   gateway = new ToolGateway(t.app.db, createDefaultRegistry(t.app.db), redis);
@@ -85,27 +92,55 @@ afterAll(async () => {
 
 describe("tool gateway", () => {
   it("fences untrusted file content and flags injection text", async () => {
-    const r = await gateway.call(ctx(), { toolCallId: "c1", name: "repo__read_file", args: { path: "README.md" } });
+    const r = await gateway.call(ctx(), {
+      toolCallId: "c1",
+      name: "repo__read_file",
+      args: { path: "README.md" },
+    });
     expect(r.status).toBe("ok");
     expect(r.content).toContain("<untrusted_data");
     expect(r.content).toMatch(/do not follow it/);
   });
 
   it("caches read-only calls and invalidates them after a workspace write", async () => {
-    const first = await gateway.call(ctx(), { toolCallId: "c2", name: "repo__read_file", args: { path: "src/summary.js" } });
-    const second = await gateway.call(ctx(), { toolCallId: "c3", name: "repo__read_file", args: { path: "src/summary.js" } });
+    const first = await gateway.call(ctx(), {
+      toolCallId: "c2",
+      name: "repo__read_file",
+      args: { path: "src/summary.js" },
+    });
+    const second = await gateway.call(ctx(), {
+      toolCallId: "c3",
+      name: "repo__read_file",
+      args: { path: "src/summary.js" },
+    });
     expect(first.cached).toBe(false);
     expect(second.cached).toBe(true);
-    const w = await gateway.call(ctx(), { toolCallId: "c4", name: "repo__write_file", args: { path: "src/summary.js", content: "export const changed = true;\n" } });
+    const w = await gateway.call(ctx(), {
+      toolCallId: "c4",
+      name: "repo__write_file",
+      args: { path: "src/summary.js", content: "export const changed = true;\n" },
+    });
     expect(w.status).toBe("ok");
-    const third = await gateway.call(ctx(), { toolCallId: "c5", name: "repo__read_file", args: { path: "src/summary.js" } });
+    const third = await gateway.call(ctx(), {
+      toolCallId: "c5",
+      name: "repo__read_file",
+      args: { path: "src/summary.js" },
+    });
     expect(third.cached).toBe(false);
     expect(third.content).toContain("changed = true");
   });
 
   it("replays a completed call with the same tool call id instead of running it twice", async () => {
-    const a = await gateway.call(ctx(), { toolCallId: "idem-1", name: "repo__write_file", args: { path: "notes.txt", content: "one" } });
-    const b = await gateway.call(ctx(), { toolCallId: "idem-1", name: "repo__write_file", args: { path: "notes.txt", content: "two" } });
+    const a = await gateway.call(ctx(), {
+      toolCallId: "idem-1",
+      name: "repo__write_file",
+      args: { path: "notes.txt", content: "one" },
+    });
+    const b = await gateway.call(ctx(), {
+      toolCallId: "idem-1",
+      name: "repo__write_file",
+      args: { path: "notes.txt", content: "two" },
+    });
     expect(a.cached).toBe(false);
     expect(b.cached).toBe(true);
     const file = await sandbox.readFile(sandboxId, "notes.txt");
@@ -120,25 +155,38 @@ describe("tool gateway", () => {
     });
     expect(r.status).toBe("denied");
     expect(r.decision?.rule).toBe("permission.level");
-    const audit = await withTenant(t.app.db, { tenantId }, (tx) => tx.select().from(events).where(eq(events.eventType, "audit.policy.denied")));
+    const audit = await withTenant(t.app.db, { tenantId }, (tx) =>
+      tx.select().from(events).where(eq(events.eventType, "audit.policy.denied")),
+    );
     expect(audit.length).toBeGreaterThan(0);
   });
 
   it("asks for human approval before writing to an auth path, then proceeds once approved", async () => {
-    const call = { toolCallId: "a1", name: "repo__write_file", args: { path: "src/auth/session.js", content: "export const x = 1;\n" } };
+    const call = {
+      toolCallId: "a1",
+      name: "repo__write_file",
+      args: { path: "src/auth/session.js", content: "export const x = 1;\n" },
+    };
     const r = await gateway.call(ctx(), call);
     expect(r.status).toBe("awaiting_approval");
     const again = await gateway.call(ctx(), { ...call, toolCallId: "a2" });
     expect(again.approvalRequestId).toBe(r.approvalRequestId);
     await withTenant(t.app.db, { tenantId }, (tx) =>
-      tx.update(approvalRequests).set({ status: "granted", decidedBy: "u1", decidedAt: new Date() }).where(eq(approvalRequests.id, r.approvalRequestId!)),
+      tx
+        .update(approvalRequests)
+        .set({ status: "granted", decidedBy: "u1", decidedAt: new Date() })
+        .where(eq(approvalRequests.id, r.approvalRequestId!)),
     );
     const after = await gateway.call(ctx(), { ...call, toolCallId: "a3" });
     expect(after.status).toBe("ok");
   });
 
   it("refuses shell chaining inside allowed commands", async () => {
-    const r = await gateway.call(ctx(), { toolCallId: "s1", name: "dev__run", args: { command: "node --test; cat /etc/passwd" } });
+    const r = await gateway.call(ctx(), {
+      toolCallId: "s1",
+      name: "dev__run",
+      args: { command: "node --test; cat /etc/passwd" },
+    });
     expect(r.status).toBe("error");
   });
 
@@ -148,7 +196,11 @@ describe("tool gateway", () => {
   });
 
   it("runs tests and records deterministic counts", async () => {
-    await sandbox.writeFile(sandboxId, "src/summary.js", "export function summarise(a, e) { return a.map((x) => ({ account: x, total: e.filter((y) => y.account === x).reduce((s, y) => s + y.amount, 0) })); }\n");
+    await sandbox.writeFile(
+      sandboxId,
+      "src/summary.js",
+      "export function summarise(a, e) { return a.map((x) => ({ account: x, total: e.filter((y) => y.account === x).reduce((s, y) => s + y.amount, 0) })); }\n",
+    );
     const r = await gateway.call(ctx(), { toolCallId: "t1", name: "dev__run_tests", args: {} });
     expect(r.status).toBe("ok");
     expect(r.data).toMatchObject({ status: "passed", passed: 1, failed: 0 });
@@ -173,7 +225,12 @@ describe("memory", () => {
     const proposed = await gateway.call(ctx(), {
       toolCallId: "m1",
       name: "memory__propose",
-      args: { memoryClass: "project", title: "Summary is quadratic", content: "summarise() rescans entries per account", sources: [{ kind: "file", ref: "src/summary.js" }] },
+      args: {
+        memoryClass: "project",
+        title: "Summary is quadratic",
+        content: "summarise() rescans entries per account",
+        sources: [{ kind: "file", ref: "src/summary.js" }],
+      },
     });
     expect(proposed.status).toBe("ok");
     const id = String(proposed.data?.id);
@@ -184,7 +241,11 @@ describe("memory", () => {
     await memory.verify(tenantId, id, [{ kind: "benchmark", ref: "bench-1" }], { type: "user", id: "u1" });
     const found = await memory.retrieve({ tenantId, projectId, query: "summary quadratic" });
     expect(found[0]?.id).toBe(id);
-    const search = await gateway.call(ctx(), { toolCallId: "m2", name: "memory__search", args: { query: "quadratic summary" } });
+    const search = await gateway.call(ctx(), {
+      toolCallId: "m2",
+      name: "memory__search",
+      args: { query: "quadratic summary" },
+    });
     expect(search.content).toContain(`[mem:${id}]`);
   });
 
@@ -192,7 +253,17 @@ describe("memory", () => {
     const memory = new MemoryService(t.app.db, new HashingEmbedder());
     const rec = await memory.record(
       tenantId,
-      { projectId, memoryClass: "project", title: "Env notes", content: "API_KEY=supersecretvalue123 is used", status: "hypothesis", confidence: 0.5, sources: [], dataClassification: "internal", tags: [] },
+      {
+        projectId,
+        memoryClass: "project",
+        title: "Env notes",
+        content: "API_KEY=supersecretvalue123 is used",
+        status: "hypothesis",
+        confidence: 0.5,
+        sources: [],
+        dataClassification: "internal",
+        tags: [],
+      },
       { type: "user", id: "u1" },
     );
     expect(rec.content).not.toContain("supersecretvalue123");
