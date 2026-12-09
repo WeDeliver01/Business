@@ -19,3 +19,6 @@ Each record states one decision, why it was made and what it costs. A superseded
 | [0013](0013-business-slugs.md) | Businesses addressed by slug; the API resolves it among the caller's memberships | Accepted |
 | [0014](0014-membership-billing.md) | Membership per account, paid by EFT against invoices; a business is read-only when no owner is a member | Accepted |
 | [0015](0015-platform-console.md) | Platform console: admins granted on the server, two-step sign-in, accounts and billing but never the books | Accepted |
+| [0016](0016-privacy-and-consent.md) | Versioned legal documents and an append-only record of permissions | Accepted |
+| [0017](0017-funding-and-the-disclosure-gate.md) | Funding interest first; sharing behind a ten-step gate, legal review and feature flags | Accepted |
+| [0018](0018-financial-intelligence-engine.md) | A deterministic financial intelligence engine with a configurable, versioned score | Accepted |

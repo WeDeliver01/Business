@@ -199,7 +199,7 @@ func (h *Handler) reset(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) me(w http.ResponseWriter, r *http.Request) {
-	u, err := h.svc.Me(r.Context(), authz.From(r.Context()).UserID)
+	u, err := h.svc.Me(r.Context(), authz.From(r.Context()))
 	httpx.Respond(w, r, 200, u, err)
 }
 

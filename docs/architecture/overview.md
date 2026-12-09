@@ -57,6 +57,9 @@ Errors use one envelope: `{"error": {"code", "message", "fields", "request_id"}}
 | `reports` | Dashboard and every statement and analysis, snapshots |
 | `readiness` | Readiness checks, score history, funding pack |
 | `documents` | Uploads, storage drivers, links to records |
+| `privacy` | Versioned legal documents, processing purposes and lawful bases, the append-only permission record, policy update notices, privacy requests, incidents, retention schedule ([ADR 0016](../adr/0016-privacy-and-consent.md)) |
+| `intelligence` | Financial intelligence engine: metrics with provenance, the configurable health score, funding readiness, stored assessments ([ADR 0018](../adr/0018-financial-intelligence-engine.md)) |
+| `funding` | Funding interest, the console funding desk, providers and opportunities, sharing authorisations, the disclosure gate and the financial data package ([ADR 0017](../adr/0017-funding-and-the-disclosure-gate.md)) |
 
 ## Cross-cutting rules
 

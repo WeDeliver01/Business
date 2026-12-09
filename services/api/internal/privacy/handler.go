@@ -159,10 +159,15 @@ type Features struct {
 
 func (h *Handler) features(w http.ResponseWriter, r *http.Request) {
 	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*Features, error) {
-		f := h.svc.cfg.Features
-		return &Features{FundingMarketplace: f.On(config.FundingMarketplace), ThirdPartySharing: f.On(config.ThirdPartySharing),
-			ProviderIntegrations: f.On(config.ProviderIntegrations)}, nil
+		f := FeaturesOf(h.svc.cfg.Features)
+		return &f, nil
 	})
+}
+
+// FeaturesOf reads the held-back capabilities from the deployment's configuration.
+func FeaturesOf(f config.Features) Features {
+	return Features{FundingMarketplace: f.On(config.FundingMarketplace), ThirdPartySharing: f.On(config.ThirdPartySharing),
+		ProviderIntegrations: f.On(config.ProviderIntegrations)}
 }
 
 // ---- a person's own permissions ------------------------------------------------------------------

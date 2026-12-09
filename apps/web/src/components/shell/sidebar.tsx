@@ -16,7 +16,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const can = useCan();
   const base = `/b/${id}`;
   const workspace = useWorkspace();
-  const features = $api.useQuery("get", "/api/v1/features", {}, { staleTime: 10 * 60_000 }).data;
+  const features = useMe().data?.features;
   const allowed = (perms: string[]) => perms.some((p) => can(p));
   const groups = (workspace === "finance" ? financeNav : businessNav)
     .map((g) => ({ ...g, items: g.items.filter((n) => allowed(n.perms)) }))

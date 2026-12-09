@@ -84,7 +84,10 @@ func (f *facts) health(m *Model) *HealthAssessment {
 		}
 		ev := fmt.Sprintf("No revenue recorded in the last %d complete months.", len(vals))
 		if cov, ok := VariationBP(vals); ok {
-			ev = fmt.Sprintf("Monthly revenue varied by %s of its average over %d complete months; %d had no revenue.", pctString(cov), len(vals), zero)
+			ev = fmt.Sprintf("Monthly revenue varied by %s of its average over %d complete months.", pctString(cov), len(vals))
+			if zero > 0 {
+				ev = fmt.Sprintf("Monthly revenue varied by %s of its average over %d complete months; %d had no revenue.", pctString(cov), len(vals), zero)
+			}
 		}
 		add(CatRevenue, scored(RevenueScore(vals)), ev, "revenue_volatility", "annual_revenue")
 	}

@@ -102,6 +102,9 @@ jobs:
             echo "S3_SECRET_KEY=$(openssl rand -hex 24)"
             echo "PUBLIC_URL=http://localhost:3000"
             echo "VERSION=${GITHUB_SHA::12}"
+            # Every browser test signs in from this one address; production keeps 20 a minute.
+            echo "AUTH_RATE_PER_MIN=300"
+            echo "AUTH_RATE_BURST=60"
           } > .env
       - name: Build and start the stack
         run: docker compose up -d --build --wait --wait-timeout 300

@@ -5921,6 +5921,55 @@
         ],
         "type": "object"
       },
+      "CurrentUser": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "features": {
+            "$ref": "#/components/schemas/Features"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "last_login_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mfa_enabled": {
+            "type": "boolean"
+          },
+          "platform_admin": {
+            "type": "boolean"
+          },
+          "policy_updates_pending": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created_at",
+          "email",
+          "features",
+          "full_name",
+          "id",
+          "last_login_at",
+          "mfa_enabled",
+          "platform_admin",
+          "policy_updates_pending"
+        ],
+        "type": "object"
+      },
       "Customer": {
         "properties": {
           "billing_address": {
@@ -38458,7 +38507,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/User"
+                  "$ref": "#/components/schemas/CurrentUser"
                 }
               }
             },

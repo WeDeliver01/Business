@@ -7530,6 +7530,20 @@ export interface components {
             open_value_cents: number;
             won_90d: number;
         };
+        CurrentUser: {
+            /** Format: date-time */
+            created_at: string;
+            email: string;
+            features: components["schemas"]["Features"];
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            last_login_at: string | null;
+            mfa_enabled: boolean;
+            platform_admin: boolean;
+            policy_updates_pending: number;
+        };
         Customer: {
             billing_address: string | null;
             /** Format: date-time */
@@ -20858,7 +20872,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["User"];
+                    "application/json": components["schemas"]["CurrentUser"];
                 };
             };
             default: components["responses"]["Error"];

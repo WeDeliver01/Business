@@ -66,6 +66,8 @@ The API reads its environment once at start-up (`internal/platform/config`). In 
 | `BILLING_VAT_NUMBER` | unset | Set: membership invoices are tax invoices with 15% VAT included in the price |
 | `BILLING_BANK_NAME`, `BILLING_BANK_ACCOUNT_HOLDER`, `BILLING_BANK_ACCOUNT_NUMBER`, `BILLING_BANK_BRANCH_CODE`, `BILLING_BANK_ACCOUNT_TYPE` | unset | The account members pay into by EFT. Until the first four are set, members are told bank details are not set up yet |
 | `BILLING_EMAIL` | unset | Where members send proof of payment; also told of each new membership invoice |
+| `PRIVACY_EMAIL` | `BILLING_EMAIL` | The Information Officer's address, shown on legal documents and in privacy emails; told of new privacy requests |
+| `FEATURES` | empty | Comma-separated held-back capabilities: `funding_marketplace`, `third_party_sharing`, `provider_integrations` (needs `third_party_sharing`). Unknown names stop the API from starting. See [release controls](#release-controls) |
 
 The web image takes one build argument, `API_URL` (default `http://api:8080`): Next.js resolves its `/api` rewrite at build time.
 
@@ -158,6 +160,26 @@ The console at `/admin` is where the service is run: memberships and payments, b
 6. **Support requests.** From a person's page: unlock a sign-in after too many wrong passwords, sign someone out everywhere (lost phone), or reset two-step sign-in after confirming who is asking on a number you already have. From a business's page: give someone access, or change a person's role or access. Each action is in the console log; actions on a business also appear in that business's audit log, and account actions in the person's security events.
 
 The API emails a reminder 3 days before a membership ends and a notice when it has ended, checked every hour. When no owner of a business is a member, the business is read-only for everyone in it: reads and exports work, changes answer `402 membership_required`, and its store syncs pause until the owner renews.
+
+## Release controls
+
+Privacy, financial intelligence and funding are released in stages ([ADR 0016](../adr/0016-privacy-and-consent.md), [0017](../adr/0017-funding-and-the-disclosure-gate.md), [0018](../adr/0018-financial-intelligence-engine.md)). Each stage is opened by a deliberate act, in this order. Nothing here needs a deploy except changing `FEATURES`.
+
+| Stage | What opens it | Who signs off |
+|---|---|---|
+| Consent records, privacy settings, legal pages, financial profile | Live with the release. The seeded documents (version 1.0) are a framework and are marked not reviewed | |
+| Final legal wording | In the console, **Data governance**: write a new version of each document (Terms, Privacy Policy, Data Processing Notice, Financial Intelligence and Funding Services Disclosure, Data Retention Policy), tick **Counsel has approved this wording**, publish. Mark a version material only if people must acknowledge it | Counsel (POPIA) |
+| Funding Opportunities, coming soon (register interest) | Publish a counsel-reviewed Financial Intelligence and Funding Services Disclosure. Until then the page explains that registration opens soon and the API answers `503 pending_legal_review` | Counsel |
+| Health score shown beyond the business | Review the model (weights, bands, minimum coverage) under **Data governance, Health score models**; save a new version with the reasons and activate it | Credit-risk methodology review |
+| Opportunities listed to businesses | Verify providers (record the NCR or FSCA reference checked), publish opportunities, set `FEATURES=funding_marketplace` | Compliance (NCA, FAIS) |
+| Sharing with a funder | Publish counsel-reviewed Third-Party Data Sharing Notice and Funding Application Authorisation; a second admin approves each provider for sharing; add `third_party_sharing` to `FEATURES` | Counsel and compliance |
+| Sending packages to a funder's API | Register an integration for the provider in code, then add `provider_integrations` | Engineering and the provider |
+
+To roll a stage back, remove the flag and restart; the API refuses the affected actions at once. Withdrawing a published document is done by publishing a corrected version.
+
+**Funding interest desk.** Under **Funding** in the console: filter, open, and move interests through their statuses; the person who registered is told in the app and by email. Choosing **Awaiting information** needs a note saying what is needed. A business's financial summary is shown only while it allows review, and each reading is logged in the console log and the business's own audit log. **Export CSV** exports the current filter.
+
+**Privacy requests and incidents.** Requests are due 30 days after receipt; overdue ones are flagged. Record what was done before completing or declining one. An incident involving personal information cannot be closed until the Information Regulator and the affected people have been notified and the dates recorded.
 
 ## Observe
 

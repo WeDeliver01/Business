@@ -493,12 +493,31 @@ func (s *Service) ResetPassword(ctx context.Context, in ResetInput) error {
 
 // ---- profile, MFA, sessions ------------------------------------------------------------------
 
-func (s *Service) Me(ctx context.Context, uid uuid.UUID) (*User, error) {
-	u, err := database.One[User](s.db.Pool.Query(ctx, `SELECT id, email, full_name, mfa_enabled, platform_admin, last_login_at, created_at FROM users WHERE id = $1`, uid))
+// CurrentUser is the signed-in person with what the app shell needs on every page, so the
+// shell does not make separate requests for it.
+type CurrentUser struct {
+	User
+	// PolicyUpdatesPending counts current legal documents the person has not acknowledged.
+	PolicyUpdatesPending int               `json:"policy_updates_pending"`
+	Features             privacy.Features `json:"features"`
+}
+
+func (s *Service) Me(ctx context.Context, p *authz.Principal) (*CurrentUser, error) {
+	out := &CurrentUser{Features: privacy.FeaturesOf(s.cfg.Features)}
+	err := s.db.Tx(ctx, p.Scope(), func(tx pgx.Tx) error {
+		u, err := database.One[User](tx.Query(ctx, `SELECT id, email, full_name, mfa_enabled, platform_admin, last_login_at, created_at FROM users WHERE id = $1`, p.UserID))
+		if err != nil {
+			return err
+		}
+		out.User = u
+		pending, err := privacy.PendingDocuments(ctx, tx, p.UserID)
+		out.PolicyUpdatesPending = len(pending)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
-	return &u, nil
+	return out, nil
 }
 
 type MFASetup struct {

@@ -191,11 +191,24 @@ func TestMaterialPolicyUpdateWaitsForAcknowledgement(t *testing.T) {
 	if me.state("future_services_disclosure") != "superseded" || len(me.Pending) != 1 || me.Pending[0].Version != "1.1" {
 		t.Fatalf("after a material update: %s, pending %+v", me.state("future_services_disclosure"), me.Pending)
 	}
+	// /me carries the count, so the app shell shows the banner without another request.
+	var shell struct {
+		Pending  int             `json:"policy_updates_pending"`
+		Features map[string]bool `json:"features"`
+	}
+	owner.Must(200, "GET", "/api/v1/me", nil, &shell)
+	if shell.Pending != 1 || shell.Features["funding_marketplace"] {
+		t.Fatalf("/me after a material update: %+v", shell)
+	}
 	// The interest form depends on the disclosure: refused until it is acknowledged.
 	wantCode(t, owner, "POST", owner.B("/funding/interests"), interestBody(), 409, "acknowledgement_required")
 	owner.Must(200, "POST", "/api/v1/me/privacy/acknowledge", map[string]any{"document_ids": []string{me.Pending[0].ID}}, &me)
 	if me.state("future_services_disclosure") != "acknowledged" || len(me.Pending) != 0 {
 		t.Fatalf("after acknowledging: %s", me.state("future_services_disclosure"))
+	}
+	owner.Must(200, "GET", "/api/v1/me", nil, &shell)
+	if shell.Pending != 0 {
+		t.Fatalf("/me after acknowledging: %+v", shell)
 	}
 	owner.Must(201, "POST", owner.B("/funding/interests"), interestBody(), nil)
 

@@ -238,3 +238,37 @@ Amounts from a store are parsed as exact decimals and rounded to the cent half a
 | | Finance users protect their accounts | 5 | Everyone with financial access uses two-factor sign-in | At least one does |
 
 The readiness runway excludes financing flows, so a loan received does not count as cash generated. The dashboard runway uses total net bank movement and does include it; see the [backlog](../product/backlog.md) item to unify them.
+
+## Financial intelligence
+
+`internal/intelligence` ([ADR 0018](../adr/0018-financial-intelligence-engine.md)). Calculation version `fi-1`; change it whenever a rule here changes. Figures come from posted journal lines through the same report code as the statements above, so each metric agrees with its report.
+
+**Window.** Up to the last 12 complete calendar months before the as-of date; the current month is never included. A month has records when it has posted revenue or expense lines, and bank movements when a bank account moved. A month with no records is shown as such, never as zero, and is left out of averages.
+
+**Every metric carries** its period, source, method, assumptions, completeness (months with records ÷ months in the period), verification level and calculation time. Without enough data the value is null and `missing` says why.
+
+**Verification**, from the cash moved through bank accounts in the metric's period: `unverified` when there is none; `transaction_matched` when 95% or more of it is matched to imported bank statement lines; `document_supported` when statements are imported but less is matched; `user_supplied` when there are no statements. `bank_connected` and `independently_verified` are never assigned.
+
+| Group | Metrics |
+|---|---|
+| Revenue | Revenue (last month, three months, 12 months), growth (last three months against the three before; needs six), volatility (coefficient of variation; needs three months with revenue), largest customer's share |
+| Profitability | Gross margin, net margin (12 months, accrual basis) |
+| Cash flow | Operating cash flow, net cash movement, runway (cash ÷ average monthly operating and investing outflow over three months; none while cash grows), operating cash-flow volatility, cash needed for the next three months |
+| Liquidity | Current assets, current liabilities, current ratio, working capital, owed by customers and suppliers (total and over 90 days), days to collect and to pay |
+| Debt and commitments | Recorded borrowings (accounts of subtype long-term liability only), total liabilities, liabilities to equity, debt service coverage (operating cash flow ÷ interest and repayments on those borrowings) |
+| Business performance | Top three customers' share, operating expenses and their trend |
+
+**Health score.** Six categories, each 0 to 100 by its rule; the rules are shown in the app and in the console under Health score models.
+
+| Category | Weight (model 1) | Rule |
+|---|---:|---|
+| Revenue consistency | 20 | Coefficient of variation of monthly revenue over up to 12 months (at least 3): 15% or less scores 100, 75% or more scores 0, linear between; months without revenue reduce the score in proportion |
+| Cash-flow stability | 25 | Up to 60 for the share of the last 6 months (at least 3) with operating cash flow of zero or more; up to 40 for runway (growing or 6+ months 40, 3 months 20, 1 month 10) |
+| Profitability | 20 | Net margin over up to 12 months: 10% or more scores 100, -20% or less scores 0, linear between |
+| Debt and liability exposure | 15 | Up to 60 for the current ratio (1.5+ scores 60, 1.0 scores 35, below in proportion) and up to 40 for liabilities to equity (1.0 or less 40, 3.0 or more 0; negative equity 0) |
+| Receivables | 10 | Share owed by customers that is over 90 days: 10% or less scores 100, 50% or more scores 0 |
+| Record completeness | 10 | Up to 50 for months of records (12+ scores 50) and up to 50 for bank statement lines reconciled in 90 days (95%+ scores 50) |
+
+Score = Σ(category score × weight) ÷ Σ(weights of the categories that could be scored), rounded. Coverage is the sum of those weights; below the model's minimum coverage (60) there is no score. Bands (model 1): 80 strong indicators, 65 generally positive, 45 requires attention, 25 financial pressure indicators, 0 significant concerns. Weights, bands and minimum coverage are versioned in `health_score_models`; a recorded assessment stores the model and calculation versions that produced it.
+
+**Funding readiness.** Nine items, each complete, partial or missing with its evidence: business identity, registration information (never shown as verified), financial records, revenue history, income statement, cash-flow records, bank reconciliation, outstanding liabilities, financial statements. The readiness score above is shown with them.

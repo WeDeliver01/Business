@@ -119,7 +119,7 @@ function HealthCard({ h }: { h: Schemas["HealthAssessment"] }) {
       <CardContent className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <div className="grid content-start gap-3">
           <p className="tabular text-5xl font-semibold">{h.score ?? "None"}{h.score !== null && <span className="text-lg font-normal text-muted-foreground"> / 100</span>}</p>
-          <Badge tone={tone}>{h.classification_label}</Badge>
+          <Badge tone={tone} className="justify-self-start">{h.classification_label}</Badge>
           <p className="text-sm text-muted-foreground">
             {h.score === null
               ? `Categories worth ${h.coverage}% of the weight could be assessed. At least ${h.min_coverage}% is needed for a score.`

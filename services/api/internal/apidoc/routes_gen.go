@@ -394,7 +394,7 @@ var generated = []Op{
 	{Method: "GET", Path: "/api/v1/legal", Tag: "privacy", Handler: "legal", Status: 200, Public: true, Out: typeOf[privacy.LegalIndex]()},
 	{Method: "GET", Path: "/api/v1/legal/{documentType}", Tag: "privacy", Handler: "legalDocument", Status: 200, Public: true, Out: typeOf[privacy.LegalDocument]()},
 	{Method: "GET", Path: "/api/v1/legal/{documentType}/versions/{version}", Tag: "privacy", Handler: "legalVersion", Status: 200, Public: true, Out: typeOf[privacy.LegalDocument]()},
-	{Method: "GET", Path: "/api/v1/me", Tag: "identity", Handler: "me", Status: 200, Out: typeOf[identity.User]()},
+	{Method: "GET", Path: "/api/v1/me", Tag: "identity", Handler: "me", Status: 200, Out: typeOf[identity.CurrentUser]()},
 	{Method: "GET", Path: "/api/v1/me/billing/invoices", Tag: "billing", Handler: "invoices", Status: 200, Out: typeOf[httpx.List[billing.Invoice]]()},
 	{Method: "POST", Path: "/api/v1/me/billing/invoices", Tag: "billing", Handler: "issue", Status: 201, In: typeOf[billing.IssueInput](), Out: typeOf[billing.Invoice]()},
 	{Method: "GET", Path: "/api/v1/me/billing/invoices/{invoiceID}", Tag: "billing", Handler: "invoice", Status: 200, Out: typeOf[billing.Invoice]()},

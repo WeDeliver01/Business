@@ -9,16 +9,19 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { $api, fetchClient } from "@/lib/api/client";
 import { date } from "@/lib/format";
 import { applyApiError } from "@/lib/forms";
+import { useMe } from "@/lib/hooks/business";
 
 /**
  * Asks a person to acknowledge legal documents that changed materially since they last did.
  * Processing that depends on a document waits on the server until they do; this only tells them.
  */
 export function PolicyBanner() {
-  const q = $api.useQuery("get", "/api/v1/me/privacy", {}, { staleTime: 5 * 60_000, retry: false });
+  // /me carries the count, so the full list is fetched only when something is pending.
+  const due = (useMe().data?.policy_updates_pending ?? 0) > 0;
+  const q = $api.useQuery("get", "/api/v1/me/privacy", {}, { staleTime: 5 * 60_000, retry: false, enabled: due });
   const [open, setOpen] = useState(false);
   const pending = q.data?.pending ?? [];
-  if (pending.length === 0) return null;
+  if (!due || pending.length === 0) return null;
   return (
     <>
       <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-warning-wash bg-warning-wash/60 px-4 py-2.5 text-sm md:px-8 print:hidden">
