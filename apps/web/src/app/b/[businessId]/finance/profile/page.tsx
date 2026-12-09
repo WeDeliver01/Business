@@ -155,7 +155,7 @@ function ReadinessCard({ r, businessId }: { r: Schemas["FundingReadiness"]; busi
       <CardHeader>
         <div>
           <CardTitle>Funding readiness</CardTitle>
-          <CardDescription>{r.complete} of {r.total} items ready. {r.summary}</CardDescription>
+          <CardDescription>{r.summary}</CardDescription>
         </div>
       </CardHeader>
       <CardContent>
@@ -189,7 +189,7 @@ function QualityCard({ q, window }: { q: Schemas["DataQuality"]; window: Schemas
           <Stat label="Months with records">{q.active_months} of {q.window_months}</Stat>
           <Stat label="Completeness">{q.completeness_percent}%</Stat>
           <Stat label="Bank lines reconciled, 90 days">{q.reconciled_90_days_bp === null ? "None imported" : pct(q.reconciled_90_days_bp)}</Stat>
-          <Stat label="Bank feed">{q.bank_feeds}</Stat>
+          <Stat label="Bank feed">{q.bank_feeds === "not_available" ? "Not connected (statements imported)" : q.bank_feeds}</Stat>
         </dl>
         {(q.notes ?? []).length > 0 && <ul className="mt-4 grid list-disc gap-1 pl-5 text-sm text-muted-foreground">{(q.notes ?? []).map((n) => <li key={n}>{n}</li>)}</ul>}
       </CardContent>

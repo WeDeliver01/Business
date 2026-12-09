@@ -58,7 +58,7 @@ export default function AdminInterestPage() {
                     <ul className="grid gap-2 text-sm">
                       {(i.summary.categories ?? []).map((c) => <li key={c.key}><span className="font-medium">{c.label}: {c.score ?? "not enough data"}</span><span className="text-muted-foreground"> · {c.evidence}</span></li>)}
                     </ul>
-                    <p className="text-sm"><span className="font-medium">Readiness:</span> {i.summary.readiness.complete} of {i.summary.readiness.total}. {i.summary.readiness.summary}</p>
+                    <p className="text-sm"><span className="font-medium">Readiness:</span> {i.summary.readiness.summary}</p>
                     <p className="text-sm text-muted-foreground">{i.summary.data_quality.active_months} months with records; bank lines reconciled, 90 days: {i.summary.data_quality.reconciled_90_days_bp === null ? "none imported" : pct(i.summary.data_quality.reconciled_90_days_bp)}.</p>
                     <p className="flex gap-2 text-xs text-muted-foreground"><Info className="mt-0.5 size-3.5 shrink-0" />{i.summary.disclaimer}</p>
                   </CardContent>
