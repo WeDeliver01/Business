@@ -381,7 +381,7 @@ func (h *Handler) adminSetStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out, err := h.svc.SetStatus(r.Context(), id, in)
-	httpx.Respond(w, r, http.StatusOK, out, err)
+	httpx.Respond(w, r, 200, out, err)
 }
 
 // ---- providers ---------------------------------------------------------------------------------
@@ -542,7 +542,8 @@ func (h *Handler) adminVerifyProvider(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// SuspendInput takes a provider's verification away; its published opportunities come down.
+// SuspendInput takes a provider's verification away; sharing is disabled and its published
+// opportunities come down (both by trigger).
 type SuspendInput struct {
 	Reason string `json:"reason"`
 }
@@ -560,6 +561,7 @@ func (h *Handler) adminSuspendProvider(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, err
 		}
+		// A trigger disables sharing and moves published opportunities back to awaiting_verification.
 		tag, err := tx.Exec(ctx, `UPDATE funding_providers SET verification_status = 'suspended' WHERE id = $1`, id)
 		if err != nil {
 			return nil, err
@@ -838,7 +840,7 @@ func (h *Handler) adminNotifyOpportunity(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	out, err := h.svc.NotifyOpportunity(r.Context(), id)
-	httpx.Respond(w, r, http.StatusOK, out, err)
+	httpx.Respond(w, r, 200, out, err)
 }
 
 // AdminDisclosure is a disclosure log entry with its business.

@@ -32,8 +32,8 @@ const (
 	IndependentlyVerified = "independently_verified"
 )
 
-// Period is the dates a figure covers.
-type Period struct {
+// MetricPeriod is the dates a figure covers.
+type MetricPeriod struct {
 	From web.Date `json:"from"`
 	To   web.Date `json:"to"`
 }
@@ -44,8 +44,8 @@ type Completeness struct {
 	Note    string `json:"note"`
 }
 
-// Metric is one figure with everything needed to judge it.
-type Metric struct {
+// FinancialMetric is one figure with everything needed to judge it.
+type FinancialMetric struct {
 	Key   string `json:"key"`
 	Label string `json:"label"`
 	// Unit: cents, bp (a ratio or percentage in basis points), days, months_tenths or count.
@@ -53,7 +53,7 @@ type Metric struct {
 	// Value is null when the records cannot support it; Missing says why.
 	Value        *int64         `json:"value"`
 	Missing      string         `json:"missing,omitempty"`
-	Period       Period         `json:"period"`
+	MetricPeriod MetricPeriod   `json:"period"`
 	Source       string         `json:"source"`
 	Methodology  string         `json:"methodology"`
 	Assumptions  []string       `json:"assumptions"`
@@ -65,13 +65,13 @@ type Metric struct {
 
 // MetricGroup is a set of related metrics.
 type MetricGroup struct {
-	Key     string   `json:"key"`
-	Label   string   `json:"label"`
-	Metrics []Metric `json:"metrics"`
+	Key     string            `json:"key"`
+	Label   string            `json:"label"`
+	Metrics []FinancialMetric `json:"metrics"`
 }
 
-// MonthPoint is one complete month's figures, for trends.
-type MonthPoint struct {
+// FinancialMonth is one complete month's figures, for trends.
+type FinancialMonth struct {
 	Month             web.Date `json:"month"`
 	Revenue           int64    `json:"revenue_cents"`
 	NetProfit         int64    `json:"net_profit_cents"`
@@ -132,8 +132,8 @@ func pctString(bp int64) string { return fmt.Sprintf("%d.%d%%", bp/100, (bp%100)
 type facts struct {
 	asOf        time.Time
 	generated   time.Time
-	months      []MonthPoint // complete months in the window, oldest first
-	window      Period       // the complete months considered
+	months      []FinancialMonth // complete months in the window, oldest first
+	window      MetricPeriod     // the complete months considered
 	first       *time.Time
 	historyMths int
 	ttm         *reports.ProfitAndLoss
@@ -172,7 +172,7 @@ func gather(ctx context.Context, q database.Querier, asOf time.Time) (*facts, er
 		n = 0
 	}
 	windowStart := monthStart.AddDate(0, -n, 0)
-	f.window = Period{From: web.D(windowStart), To: web.D(windowEnd)}
+	f.window = MetricPeriod{From: web.D(windowStart), To: web.D(windowEnd)}
 	if n == 0 {
 		f.window.From = web.D(monthStart)
 	}
@@ -200,7 +200,7 @@ func gather(ctx context.Context, q database.Querier, asOf time.Time) (*facts, er
 		if err != nil {
 			return nil, err
 		}
-		f.months = append(f.months, MonthPoint{Month: web.D(from), Revenue: pl.Revenue.TotalCents, NetProfit: pl.NetProfit,
+		f.months = append(f.months, FinancialMonth{Month: web.D(from), Revenue: pl.Revenue.TotalCents, NetProfit: pl.NetProfit,
 			OperatingCash: cf.Operating.TotalCents, NetCash: cf.NetChange, OperatingExpenses: pl.OperatingExpenses.TotalCents, HasRecords: active[from.Format("2006-01")], HasBank: banked[from.Format("2006-01")]})
 	}
 
@@ -361,11 +361,11 @@ func (f *facts) dataQuality() DataQuality {
 
 // ---- metrics --------------------------------------------------------------------------------------
 
-func (f *facts) metric(key, label, unit string, v *int64, missing string, period Period, source, method string, verification string, assumptions ...string) Metric {
+func (f *facts) metric(key, label, unit string, v *int64, missing string, period MetricPeriod, source, method string, verification string, assumptions ...string) FinancialMetric {
 	if assumptions == nil {
 		assumptions = []string{}
 	}
-	m := Metric{Key: key, Label: label, Unit: unit, Value: v, Period: period, Source: source, Methodology: method, Assumptions: assumptions,
+	m := FinancialMetric{Key: key, Label: label, Unit: unit, Value: v, MetricPeriod: period, Source: source, Methodology: method, Assumptions: assumptions,
 		Completeness: f.completeness(), Verification: verification, UpdatedAt: f.generated}
 	if v == nil {
 		m.Missing = missing
@@ -393,7 +393,7 @@ func (f *facts) groups() []MetricGroup {
 	if last >= 0 {
 		m := f.months[last]
 		rev.Metrics = append(rev.Metrics, f.metric("monthly_revenue", "Revenue, last complete month", "cents", ptr(m.Revenue), "",
-			Period{m.Month, web.D(m.Month.AddDate(0, 1, -1))}, plSource, "Sum of revenue accounts for the month, before VAT.", revVerification, accrual))
+			MetricPeriod{m.Month, web.D(m.Month.AddDate(0, 1, -1))}, plSource, "Sum of revenue accounts for the month, before VAT.", revVerification, accrual))
 	} else {
 		rev.Metrics = append(rev.Metrics, f.metric("monthly_revenue", "Revenue, last complete month", "cents", nil, noMonths, ttm, plSource, "", "", accrual))
 	}
@@ -411,7 +411,7 @@ func (f *facts) groups() []MetricGroup {
 		q3From = f.months[len(f.months)-3].Month
 	}
 	rev.Metrics = append(rev.Metrics, f.metric("quarterly_revenue", "Revenue, last three complete months", "cents", q3, missingQ,
-		Period{q3From, ttm.To}, plSource, "Sum of revenue accounts for the three months, before VAT.", revVerification, accrual))
+		MetricPeriod{q3From, ttm.To}, plSource, "Sum of revenue accounts for the three months, before VAT.", revVerification, accrual))
 	var annual *int64
 	if len(f.months) > 0 {
 		annual = ptr(f.ttm.Revenue.TotalCents)
@@ -459,7 +459,7 @@ func (f *facts) groups() []MetricGroup {
 		fmt.Sprintf("%d customers invoiced in the window.", f.customers)))
 
 	pl := MetricGroup{Key: "profitability", Label: "Profitability"}
-	plMetric := func(key, label string, v int64, method string) Metric {
+	plMetric := func(key, label string, v int64, method string) FinancialMetric {
 		var val *int64
 		if len(f.months) > 0 {
 			val = &v
@@ -486,7 +486,7 @@ func (f *facts) groups() []MetricGroup {
 	cf.Metrics = append(cf.Metrics,
 		f.metric("operating_cash_flow", "Operating cash flow", "cents", opcf, noMonths, ttm, cfSource,
 			"Cash received from customers and other operating receipts, less cash paid to suppliers, staff and for expenses.", cashVer),
-		f.metric("net_cash_movement", "Net cash movement, last complete month", "cents", netMove, noMonths, Period{f.windowMonthStart(last), ttm.To}, cfSource,
+		f.metric("net_cash_movement", "Net cash movement, last complete month", "cents", netMove, noMonths, MetricPeriod{f.windowMonthStart(last), ttm.To}, cfSource,
 			"Closing bank balance less opening bank balance for the month.", cashVer))
 	// Runway: cash at the recent operating and investing outflow, as in the readiness check.
 	burn := -(f.cf3.Operating.TotalCents + f.cf3.Investing.TotalCents) / 3
@@ -501,7 +501,7 @@ func (f *facts) groups() []MetricGroup {
 		runway = ptr(money.MulDiv(f.cf3.ClosingCash, 10, burn))
 	}
 	cf.Metrics = append(cf.Metrics, f.metric("cash_runway", "Cash runway", "months_tenths", runway, runwayMissing,
-		Period{web.D(f.cf3.From.Time), ttm.To}, cfSource, "Bank balance divided by the average monthly operating and investing outflow over the last three complete months. Financing is excluded.", cashVer,
+		MetricPeriod{web.D(f.cf3.From.Time), ttm.To}, cfSource, "Bank balance divided by the average monthly operating and investing outflow over the last three complete months. Financing is excluded.", cashVer,
 		"Assumes the recent outflow continues; loans received are not counted as income."))
 	var cfVol *int64
 	if len(f.months) >= 3 {
@@ -523,11 +523,11 @@ func (f *facts) groups() []MetricGroup {
 		needMissing = ""
 	}
 	cf.Metrics = append(cf.Metrics, f.metric("forecast_cash_requirement", "Cash needed for the next three months", "cents", need, needMissing,
-		Period{web.D(f.cf3.From.Time), ttm.To}, cfSource, "Three times the average monthly operating and investing outflow of the last three complete months. Open the Forecasting page for a dated forecast from documents and commitments.", cashVer,
+		MetricPeriod{web.D(f.cf3.From.Time), ttm.To}, cfSource, "Three times the average monthly operating and investing outflow of the last three complete months. Open the Forecasting page for a dated forecast from documents and commitments.", cashVer,
 		"A simple projection, not a forecast: it ignores invoices due and planned spending."))
 
 	liq := MetricGroup{Key: "liquidity", Label: "Liquidity"}
-	asOf := Period{From: web.D(f.asOf), To: web.D(f.asOf)}
+	asOf := MetricPeriod{From: web.D(f.asOf), To: web.D(f.asOf)}
 	const bsSource = "Balance sheet from all posted journal lines to the date"
 	bsVer := UserSupplied
 	liq.Metrics = append(liq.Metrics,

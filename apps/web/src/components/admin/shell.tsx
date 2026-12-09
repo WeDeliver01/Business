@@ -1,6 +1,6 @@
 "use client";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowLeft, Banknote, Building2, Gauge, LogOut, Menu, ScrollText, ShieldCheck, ShieldHalf, Users } from "lucide-react";
+import { ArrowLeft, Banknote, Building2, Gauge, HandCoins, Landmark, LogOut, Menu, ScrollText, ShieldCheck, ShieldHalf, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -20,6 +20,8 @@ const nav = [
   { href: "/admin/billing", label: "Payments desk", icon: Banknote },
   { href: "/admin/businesses", label: "Businesses", icon: Building2 },
   { href: "/admin/users", label: "People", icon: Users },
+  { href: "/admin/funding", label: "Funding", icon: HandCoins },
+  { href: "/admin/governance", label: "Data governance", icon: Landmark },
   { href: "/admin/admins", label: "Platform admins", icon: ShieldHalf },
   { href: "/admin/audit", label: "Console log", icon: ScrollText },
 ];

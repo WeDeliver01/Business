@@ -269,16 +269,16 @@ type Overview struct {
 	// Stage is coming_soon until the marketplace is released, then available.
 	Stage string `json:"stage"`
 	// InterestOpen is false until the disclosure behind it has been legally reviewed.
-	InterestOpen       bool              `json:"interest_open"`
-	InterestClosedNote string            `json:"interest_closed_note,omitempty"`
-	SharingAvailable   bool              `json:"sharing_available"`
-	Interest           *Interest         `json:"interest"`
-	Disclosure         *privacy.Document `json:"disclosure"`
-	DisclosureCurrent  bool              `json:"disclosure_acknowledged"`
-	ReviewPermission   string            `json:"review_permission"`
-	FundingUpdates     string            `json:"funding_updates"`
-	Opportunities      []Opportunity     `json:"opportunities"`
-	Options            FormOptions       `json:"options"`
+	InterestOpen       bool                    `json:"interest_open"`
+	InterestClosedNote string                  `json:"interest_closed_note,omitempty"`
+	SharingAvailable   bool                    `json:"sharing_available"`
+	Interest           *Interest               `json:"interest"`
+	Disclosure         *privacy.PolicyDocument `json:"disclosure"`
+	DisclosureCurrent  bool                    `json:"disclosure_acknowledged"`
+	ReviewPermission   string                  `json:"review_permission"`
+	FundingUpdates     string                  `json:"funding_updates"`
+	Opportunities      []Opportunity           `json:"opportunities"`
+	Options            FormOptions             `json:"options"`
 }
 
 // FormOptions are the choices the interest form offers.
@@ -293,7 +293,7 @@ var options = FormOptions{FundingTypes: FundingTypes, Purposes: Purposes, Timefr
 
 // interestGate refuses expressions of interest until the disclosure they rest on has been
 // reviewed by counsel: the form launches only after that review (product decision, see ADR 0017).
-func interestGate(ctx context.Context, q database.Querier) (*privacy.Document, error) {
+func interestGate(ctx context.Context, q database.Querier) (*privacy.PolicyDocument, error) {
 	d, err := privacy.CurrentDocument(ctx, q, privacy.DocFinancialDisclosure)
 	if err != nil {
 		return nil, err

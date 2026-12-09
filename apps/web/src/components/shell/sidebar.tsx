@@ -16,6 +16,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const can = useCan();
   const base = `/b/${id}`;
   const workspace = useWorkspace();
+  const features = $api.useQuery("get", "/api/v1/features", {}, { staleTime: 10 * 60_000 }).data;
   const allowed = (perms: string[]) => perms.some((p) => can(p));
   const groups = (workspace === "finance" ? financeNav : businessNav)
     .map((g) => ({ ...g, items: g.items.filter((n) => allowed(n.perms)) }))
@@ -38,7 +39,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             active && "bg-card text-foreground shadow-[0_1px_2px_rgb(3_8_19/0.06)] ring-1 ring-sidebar-border hover:bg-card before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r before:bg-on-tertiary-fixed-variant",
           )}>
           <n.icon className={cn("size-[18px] shrink-0", active ? "text-foreground" : "text-muted-foreground")} aria-hidden />
-          {n.label}
+          <span className="min-w-0 flex-1 truncate">{n.label}</span>
+          {n.badge === "soon" && features && !features.funding_marketplace && (
+            <span className="shrink-0 rounded-full bg-accent px-1.5 py-px text-[10px] font-semibold text-on-tertiary-fixed">Soon</span>
+          )}
         </Link>
       </li>
     );

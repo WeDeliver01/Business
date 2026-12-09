@@ -21,21 +21,21 @@ import (
 // ---- documents ---------------------------------------------------------------------------------
 
 func (h *Handler) adminDocuments(w http.ResponseWriter, r *http.Request) {
-	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (httpx.List[Document], error) {
-		rows, err := database.Collect[Document](tx.Query(ctx, `SELECT id, document_type, version, title, summary, '' AS content, material, legal_reviewed, status,
+	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (httpx.List[PolicyDocument], error) {
+		rows, err := database.Collect[PolicyDocument](tx.Query(ctx, `SELECT id, document_type, version, title, summary, '' AS content, material, legal_reviewed, status,
 			effective_at, published_at, created_at, updated_at FROM legal_documents
 			ORDER BY array_position($1::text[], document_type), created_at DESC`, DocumentTypes))
-		return httpx.List[Document]{Data: rows}, err
+		return httpx.List[PolicyDocument]{Data: rows}, err
 	})
 }
 
 func (h *Handler) adminDocument(w http.ResponseWriter, r *http.Request) {
-	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*Document, error) {
+	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*PolicyDocument, error) {
 		id, err := web.ID(r, "documentID")
 		if err != nil {
 			return nil, err
 		}
-		d, err := database.One[Document](tx.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE id = $1`, id))
+		d, err := database.One[PolicyDocument](tx.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE id = $1`, id))
 		return &d, err
 	})
 }
@@ -65,8 +65,8 @@ func (in *DocumentInput) Validate() map[string]string {
 }
 
 func (h *Handler) adminCreateDocument(w http.ResponseWriter, r *http.Request) {
-	web.Body(h.db, w, r, 201, func(ctx context.Context, tx pgx.Tx, p *authz.Principal, in DocumentInput) (*Document, error) {
-		d, err := database.One[Document](tx.Query(ctx, `INSERT INTO legal_documents (document_type, version, title, summary, content, material, legal_reviewed, created_by)
+	web.Body(h.db, w, r, 201, func(ctx context.Context, tx pgx.Tx, p *authz.Principal, in DocumentInput) (*PolicyDocument, error) {
+		d, err := database.One[PolicyDocument](tx.Query(ctx, `INSERT INTO legal_documents (document_type, version, title, summary, content, material, legal_reviewed, created_by)
 			VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING `+docCols, in.DocumentType, in.Version, in.Title, in.Summary, in.Content, in.Material, in.LegalReviewed, p.UserID))
 		if database.IsUnique(err, "") {
 			return nil, httpx.Conflict("version_exists", "version %s of this document already exists", in.Version)
@@ -79,12 +79,12 @@ func (h *Handler) adminCreateDocument(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) adminUpdateDocument(w http.ResponseWriter, r *http.Request) {
-	web.Body(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal, in DocumentInput) (*Document, error) {
+	web.Body(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal, in DocumentInput) (*PolicyDocument, error) {
 		id, err := web.ID(r, "documentID")
 		if err != nil {
 			return nil, err
 		}
-		d, err := database.One[Document](tx.Query(ctx, `UPDATE legal_documents SET version = $2, title = $3, summary = $4, content = $5, material = $6, legal_reviewed = $7
+		d, err := database.One[PolicyDocument](tx.Query(ctx, `UPDATE legal_documents SET version = $2, title = $3, summary = $4, content = $5, material = $6, legal_reviewed = $7
 			WHERE id = $1 AND status = 'draft' AND document_type = $8 RETURNING `+docCols, id, in.Version, in.Title, in.Summary, in.Content, in.Material, in.LegalReviewed, in.DocumentType))
 		if database.NotFound(err) {
 			return nil, httpx.Conflict("not_draft", "only a draft of this document can be edited; published wording never changes")
@@ -115,7 +115,7 @@ func (h *Handler) adminDeleteDocument(w http.ResponseWriter, r *http.Request) {
 
 // PublishResult says what publishing did.
 type PublishResult struct {
-	Document Document `json:"document"`
+	Document PolicyDocument `json:"document"`
 	// Notified is how many people will be emailed and asked to acknowledge it (material only).
 	Notified int64 `json:"notified"`
 }
@@ -147,7 +147,7 @@ func (h *Handler) adminPublish(w http.ResponseWriter, r *http.Request) {
 			return nil, err
 		}
 		out := &PublishResult{}
-		if out.Document, err = database.One[Document](tx.Query(ctx, `UPDATE legal_documents SET status = 'published', published_at = now(), effective_at = now(), published_by = $2
+		if out.Document, err = database.One[PolicyDocument](tx.Query(ctx, `UPDATE legal_documents SET status = 'published', published_at = now(), effective_at = now(), published_by = $2
 			WHERE id = $1 RETURNING `+docCols, id, p.UserID)); err != nil {
 			return nil, err
 		}
@@ -279,7 +279,7 @@ type ConsentEvidence struct {
 	Email    string             `json:"email"`
 	Name     string             `json:"name"`
 	Records  []PermissionRecord `json:"records"`
-	Pending  []Document         `json:"pending"`
+	Pending  []PolicyDocument   `json:"pending"`
 	Requests []PrivacyRequest   `json:"requests"`
 }
 

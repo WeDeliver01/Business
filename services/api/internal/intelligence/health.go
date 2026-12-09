@@ -24,17 +24,17 @@ type HealthAssessment struct {
 	CalculationVersion string   `json:"calculation_version"`
 	// Score is 0 to 100, or null when the categories with enough data carry less weight than the
 	// model's minimum coverage.
-	Score               *int            `json:"score"`
-	Classification      string          `json:"classification"`
-	ClassificationLabel string          `json:"classification_label"`
-	Coverage            int             `json:"coverage"`
-	MinCoverage         int             `json:"min_coverage"`
-	Categories          []CategoryScore `json:"categories"`
-	DataQuality         DataQuality     `json:"data_quality"`
-	Months              []MonthPoint    `json:"months"`
-	Bands               []Band          `json:"bands"`
-	Disclaimer          string          `json:"disclaimer"`
-	GeneratedAt         time.Time       `json:"generated_at"`
+	Score               *int             `json:"score"`
+	Classification      string           `json:"classification"`
+	ClassificationLabel string           `json:"classification_label"`
+	Coverage            int              `json:"coverage"`
+	MinCoverage         int              `json:"min_coverage"`
+	Categories          []CategoryScore  `json:"categories"`
+	DataQuality         DataQuality      `json:"data_quality"`
+	Months              []FinancialMonth `json:"months"`
+	Bands               []Band           `json:"bands"`
+	Disclaimer          string           `json:"disclaimer"`
+	GeneratedAt         time.Time        `json:"generated_at"`
 }
 
 // ActiveModel is the health score configuration in force.
@@ -377,13 +377,13 @@ func plural(n int64, one, many string) string {
 
 // Summary is every metric with its data quality.
 type Summary struct {
-	AsOf               web.Date      `json:"as_of"`
-	CalculationVersion string        `json:"calculation_version"`
-	Window             Period        `json:"window"`
-	Groups             []MetricGroup `json:"groups"`
-	Months             []MonthPoint  `json:"months"`
-	DataQuality        DataQuality   `json:"data_quality"`
-	GeneratedAt        time.Time     `json:"generated_at"`
+	AsOf               web.Date         `json:"as_of"`
+	CalculationVersion string           `json:"calculation_version"`
+	Window             MetricPeriod     `json:"window"`
+	Groups             []MetricGroup    `json:"groups"`
+	Months             []FinancialMonth `json:"months"`
+	DataQuality        DataQuality      `json:"data_quality"`
+	GeneratedAt        time.Time        `json:"generated_at"`
 }
 
 // Metrics computes the summary, optionally narrowed to some groups.

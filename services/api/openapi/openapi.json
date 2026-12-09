@@ -46,7 +46,7 @@
           },
           "pending": {
             "items": {
-              "$ref": "#/components/schemas/PrivacyDocument"
+              "$ref": "#/components/schemas/PolicyDocument"
             },
             "type": [
               "array",
@@ -988,6 +988,63 @@
           "requested_open_cents",
           "review_permissions",
           "total_interests"
+        ],
+        "type": "object"
+      },
+      "Ageing": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "type": "string"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/AgeingContact"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "control_account_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "control_drill": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Drill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "difference_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Buckets"
+          },
+          "weighted_days_overdue": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "as_of",
+          "contacts",
+          "control_account_cents",
+          "control_drill",
+          "difference_cents",
+          "kind",
+          "totals",
+          "weighted_days_overdue"
         ],
         "type": "object"
       },
@@ -4222,7 +4279,7 @@
           },
           "months": {
             "items": {
-              "$ref": "#/components/schemas/IntelligenceMonthPoint"
+              "$ref": "#/components/schemas/FinancialMonth"
             },
             "type": [
               "array",
@@ -5106,7 +5163,7 @@
           },
           "pending": {
             "items": {
-              "$ref": "#/components/schemas/PrivacyDocument"
+              "$ref": "#/components/schemas/PolicyDocument"
             },
             "type": [
               "array",
@@ -6131,7 +6188,7 @@
           },
           "metrics": {
             "items": {
-              "$ref": "#/components/schemas/ReportsMetric"
+              "$ref": "#/components/schemas/Metric"
             },
             "type": [
               "array",
@@ -6140,7 +6197,7 @@
           },
           "months": {
             "items": {
-              "$ref": "#/components/schemas/ReportsMonthPoint"
+              "$ref": "#/components/schemas/MonthPoint"
             },
             "type": [
               "array",
@@ -6391,6 +6448,18 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "Disclosure": {
+        "properties": {
+          "log": {
+            "$ref": "#/components/schemas/DisclosureLog"
+          },
+          "package": {}
+        },
+        "required": [
+          "log"
+        ],
         "type": "object"
       },
       "DisclosureLog": {
@@ -6668,81 +6737,7 @@
         ],
         "type": "object"
       },
-      "DocumentCandidate": {
-        "properties": {
-          "balance_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "contact_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "contact_name": {
-            "type": "string"
-          },
-          "due_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "number": {
-            "type": "string"
-          },
-          "reason": {
-            "type": "string"
-          },
-          "score": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "balance_cents",
-          "contact_id",
-          "contact_name",
-          "due_date",
-          "id",
-          "kind",
-          "number",
-          "reason",
-          "score"
-        ],
-        "type": "object"
-      },
-      "DocumentInput": {
-        "properties": {
-          "content": {
-            "type": "string"
-          },
-          "document_type": {
-            "type": "string"
-          },
-          "legal_reviewed": {
-            "type": "boolean"
-          },
-          "material": {
-            "type": "boolean"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "version": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "DocumentsDocument": {
+      "Document": {
         "properties": {
           "category": {
             "type": "string"
@@ -6815,6 +6810,80 @@
           "size_bytes",
           "uploaded_by"
         ],
+        "type": "object"
+      },
+      "DocumentCandidate": {
+        "properties": {
+          "balance_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "contact_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "contact_name": {
+            "type": "string"
+          },
+          "due_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "balance_cents",
+          "contact_id",
+          "contact_name",
+          "due_date",
+          "id",
+          "kind",
+          "number",
+          "reason",
+          "score"
+        ],
+        "type": "object"
+      },
+      "DocumentInput": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "legal_reviewed": {
+            "type": "boolean"
+          },
+          "material": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "Drill": {
@@ -7679,6 +7748,131 @@
         ],
         "type": "object"
       },
+      "FinancialMetric": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "completeness": {
+            "$ref": "#/components/schemas/Completeness"
+          },
+          "drill": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Drill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "methodology": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "string"
+          },
+          "period": {
+            "$ref": "#/components/schemas/MetricPeriod"
+          },
+          "source": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "value": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "verification": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assumptions",
+          "completeness",
+          "key",
+          "label",
+          "methodology",
+          "period",
+          "source",
+          "unit",
+          "updated_at",
+          "value",
+          "verification"
+        ],
+        "type": "object"
+      },
+      "FinancialMonth": {
+        "properties": {
+          "has_bank_movements": {
+            "type": "boolean"
+          },
+          "has_records": {
+            "type": "boolean"
+          },
+          "month": {
+            "format": "date",
+            "type": "string"
+          },
+          "net_cash_movement_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "net_profit_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "operating_cash_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "operating_expenses_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "revenue_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "has_bank_movements",
+          "has_records",
+          "month",
+          "net_cash_movement_cents",
+          "net_profit_cents",
+          "operating_cash_cents",
+          "operating_expenses_cents",
+          "revenue_cents"
+        ],
+        "type": "object"
+      },
       "FixedAssetLink": {
         "properties": {
           "acquisition_date": {
@@ -8004,41 +8198,12 @@
         ],
         "type": "object"
       },
-      "FundingAgeing": {
-        "properties": {
-          "aged_payables": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/ReportsAgeing"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "aged_receivables": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/ReportsAgeing"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "aged_payables",
-          "aged_receivables"
-        ],
-        "type": "object"
-      },
       "FundingOverview": {
         "properties": {
           "disclosure": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/PrivacyDocument"
+                "$ref": "#/components/schemas/PolicyDocument"
               },
               {
                 "type": "null"
@@ -8255,7 +8420,7 @@
           },
           "months": {
             "items": {
-              "$ref": "#/components/schemas/IntelligenceMonthPoint"
+              "$ref": "#/components/schemas/FinancialMonth"
             },
             "type": [
               "array",
@@ -8607,148 +8772,6 @@
         },
         "type": "object"
       },
-      "IntelligenceMetric": {
-        "properties": {
-          "assumptions": {
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "completeness": {
-            "$ref": "#/components/schemas/Completeness"
-          },
-          "drill": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Drill"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "key": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "methodology": {
-            "type": "string"
-          },
-          "missing": {
-            "type": "string"
-          },
-          "period": {
-            "$ref": "#/components/schemas/IntelligencePeriod"
-          },
-          "source": {
-            "type": "string"
-          },
-          "unit": {
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "value": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "verification": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "assumptions",
-          "completeness",
-          "key",
-          "label",
-          "methodology",
-          "period",
-          "source",
-          "unit",
-          "updated_at",
-          "value",
-          "verification"
-        ],
-        "type": "object"
-      },
-      "IntelligenceMonthPoint": {
-        "properties": {
-          "has_bank_movements": {
-            "type": "boolean"
-          },
-          "has_records": {
-            "type": "boolean"
-          },
-          "month": {
-            "format": "date",
-            "type": "string"
-          },
-          "net_cash_movement_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "net_profit_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "operating_cash_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "operating_expenses_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "revenue_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "has_bank_movements",
-          "has_records",
-          "month",
-          "net_cash_movement_cents",
-          "net_profit_cents",
-          "operating_cash_cents",
-          "operating_expenses_cents",
-          "revenue_cents"
-        ],
-        "type": "object"
-      },
-      "IntelligencePeriod": {
-        "properties": {
-          "from": {
-            "format": "date",
-            "type": "string"
-          },
-          "to": {
-            "format": "date",
-            "type": "string"
-          }
-        },
-        "required": [
-          "from",
-          "to"
-        ],
-        "type": "object"
-      },
       "IntelligenceSummary": {
         "properties": {
           "as_of": {
@@ -8776,7 +8799,7 @@
           },
           "months": {
             "items": {
-              "$ref": "#/components/schemas/IntelligenceMonthPoint"
+              "$ref": "#/components/schemas/FinancialMonth"
             },
             "type": [
               "array",
@@ -8784,7 +8807,7 @@
             ]
           },
           "window": {
-            "$ref": "#/components/schemas/IntelligencePeriod"
+            "$ref": "#/components/schemas/MetricPeriod"
           }
         },
         "required": [
@@ -10222,40 +10245,6 @@
         ],
         "type": "object"
       },
-      "LedgerPeriod": {
-        "properties": {
-          "closed_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "end_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "start_date": {
-            "format": "date",
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "closed_at",
-          "end_date",
-          "id",
-          "start_date",
-          "status"
-        ],
-        "type": "object"
-      },
       "LedgerResult": {
         "properties": {
           "closing_balance_cents": {
@@ -10407,6 +10396,106 @@
           "running_balance_cents",
           "source_id",
           "source_type"
+        ],
+        "type": "object"
+      },
+      "LegalDocument": {
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "effective_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "legal_reviewed": {
+            "type": "boolean"
+          },
+          "material": {
+            "type": "boolean"
+          },
+          "published_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyDocument"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "created_at",
+          "document_type",
+          "effective_at",
+          "id",
+          "legal_reviewed",
+          "material",
+          "published_at",
+          "status",
+          "summary",
+          "title",
+          "updated_at",
+          "version",
+          "versions"
+        ],
+        "type": "object"
+      },
+      "LegalIndex": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyDocument"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "information_officer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "documents",
+          "information_officer"
         ],
         "type": "object"
       },
@@ -11002,6 +11091,54 @@
         ],
         "type": "object"
       },
+      "Metric": {
+        "properties": {
+          "drill": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Drill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hint": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "previous": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "value": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "drill",
+          "key",
+          "label",
+          "unit",
+          "value"
+        ],
+        "type": "object"
+      },
       "MetricGroup": {
         "properties": {
           "key": {
@@ -11012,7 +11149,7 @@
           },
           "metrics": {
             "items": {
-              "$ref": "#/components/schemas/IntelligenceMetric"
+              "$ref": "#/components/schemas/FinancialMetric"
             },
             "type": [
               "array",
@@ -11024,6 +11161,23 @@
           "key",
           "label",
           "metrics"
+        ],
+        "type": "object"
+      },
+      "MetricPeriod": {
+        "properties": {
+          "from": {
+            "format": "date",
+            "type": "string"
+          },
+          "to": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
         ],
         "type": "object"
       },
@@ -11182,6 +11336,64 @@
         ],
         "type": "object"
       },
+      "MonthPoint": {
+        "properties": {
+          "cash_in_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "cash_out_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "closing_cash_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "drill": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Drill"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expenses_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "month": {
+            "type": "string"
+          },
+          "net_profit_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "revenue_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cash_in_cents",
+          "cash_out_cents",
+          "closing_cash_cents",
+          "drill",
+          "expenses_cents",
+          "month",
+          "net_profit_cents",
+          "revenue_cents"
+        ],
+        "type": "object"
+      },
       "Movement": {
         "properties": {
           "created_by_name": {
@@ -11301,6 +11513,17 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "NotifyResult": {
+        "properties": {
+          "sent": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sent"
+        ],
         "type": "object"
       },
       "Offer": {
@@ -12463,7 +12686,7 @@
           },
           "finance": {
             "items": {
-              "$ref": "#/components/schemas/ReportsMetric"
+              "$ref": "#/components/schemas/Metric"
             },
             "type": [
               "array",
@@ -12514,7 +12737,7 @@
           "aged_payables": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/ReportsAgeing"
+                "$ref": "#/components/schemas/Ageing"
               },
               {
                 "type": "null"
@@ -12524,7 +12747,7 @@
           "aged_receivables": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/ReportsAgeing"
+                "$ref": "#/components/schemas/Ageing"
               },
               {
                 "type": "null"
@@ -12743,7 +12966,7 @@
           "receivables_payables": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/FundingAgeing"
+                "$ref": "#/components/schemas/PackageAgeing"
               },
               {
                 "type": "null"
@@ -12769,6 +12992,35 @@
           "generated_at",
           "schema",
           "verification_notes"
+        ],
+        "type": "object"
+      },
+      "PackageAgeing": {
+        "properties": {
+          "aged_payables": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Ageing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "aged_receivables": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Ageing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "aged_payables",
+          "aged_receivables"
         ],
         "type": "object"
       },
@@ -13083,6 +13335,40 @@
         },
         "type": "object"
       },
+      "Period": {
+        "properties": {
+          "closed_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "closed_at",
+          "end_date",
+          "id",
+          "start_date",
+          "status"
+        ],
+        "type": "object"
+      },
       "PermissionInput": {
         "properties": {
           "granted": {
@@ -13213,34 +13499,7 @@
         ],
         "type": "object"
       },
-      "Posted": {
-        "properties": {
-          "amount_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "description": {
-            "type": "string"
-          },
-          "entry_number": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "journal_entry_id": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "amount_cents",
-          "description",
-          "entry_number",
-          "journal_entry_id"
-        ],
-        "type": "object"
-      },
-      "PrivacyDocument": {
+      "PolicyDocument": {
         "properties": {
           "content": {
             "type": "string"
@@ -13306,6 +13565,33 @@
           "title",
           "updated_at",
           "version"
+        ],
+        "type": "object"
+      },
+      "Posted": {
+        "properties": {
+          "amount_cents": {
+            "description": "Amount in cents (ZAR)",
+            "format": "int64",
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "entry_number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "journal_entry_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount_cents",
+          "description",
+          "entry_number",
+          "journal_entry_id"
         ],
         "type": "object"
       },
@@ -13572,72 +13858,6 @@
           "requested_by_name",
           "status"
         ],
-        "type": "object"
-      },
-      "ProcurementRequestInput": {
-        "properties": {
-          "cost_centre_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "justification": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "lines": {
-            "items": {
-              "properties": {
-                "description": {
-                  "type": "string"
-                },
-                "estimated_unit_cents": {
-                  "description": "Amount in cents (ZAR)",
-                  "format": "int64",
-                  "type": [
-                    "integer",
-                    "null"
-                  ]
-                },
-                "product_id": {
-                  "format": "uuid",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "quantity": {
-                  "description": "Decimal quantity, up to 4 places",
-                  "pattern": "^-?\\d+(\\.\\d{1,4})?$",
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "needed_by": {
-            "format": "date",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "project_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
         "type": "object"
       },
       "ProcurementSummary": {
@@ -14728,7 +14948,7 @@
       "PublishResult": {
         "properties": {
           "document": {
-            "$ref": "#/components/schemas/PrivacyDocument"
+            "$ref": "#/components/schemas/PolicyDocument"
           },
           "notified": {
             "format": "int64",
@@ -16192,63 +16412,6 @@
         },
         "type": "object"
       },
-      "ReportsAgeing": {
-        "properties": {
-          "as_of": {
-            "format": "date",
-            "type": "string"
-          },
-          "contacts": {
-            "items": {
-              "$ref": "#/components/schemas/AgeingContact"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "control_account_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "control_drill": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Drill"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "difference_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "totals": {
-            "$ref": "#/components/schemas/Buckets"
-          },
-          "weighted_days_overdue": {
-            "type": "integer"
-          }
-        },
-        "required": [
-          "as_of",
-          "contacts",
-          "control_account_cents",
-          "control_drill",
-          "difference_cents",
-          "kind",
-          "totals",
-          "weighted_days_overdue"
-        ],
-        "type": "object"
-      },
       "ReportsLine": {
         "properties": {
           "account_id": {
@@ -16284,112 +16447,6 @@
           "amount_cents",
           "drill",
           "name"
-        ],
-        "type": "object"
-      },
-      "ReportsMetric": {
-        "properties": {
-          "drill": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Drill"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "hint": {
-            "type": "string"
-          },
-          "key": {
-            "type": "string"
-          },
-          "label": {
-            "type": "string"
-          },
-          "previous": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "unit": {
-            "type": "string"
-          },
-          "value": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "drill",
-          "key",
-          "label",
-          "unit",
-          "value"
-        ],
-        "type": "object"
-      },
-      "ReportsMonthPoint": {
-        "properties": {
-          "cash_in_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "cash_out_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "closing_cash_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "drill": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Drill"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "expenses_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "month": {
-            "type": "string"
-          },
-          "net_profit_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          },
-          "revenue_cents": {
-            "description": "Amount in cents (ZAR)",
-            "format": "int64",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "cash_in_cents",
-          "cash_out_cents",
-          "closing_cash_cents",
-          "drill",
-          "expenses_cents",
-          "month",
-          "net_profit_cents",
-          "revenue_cents"
         ],
         "type": "object"
       },
@@ -16433,6 +16490,72 @@
           "lines",
           "total_cents"
         ],
+        "type": "object"
+      },
+      "RequestInput": {
+        "properties": {
+          "cost_centre_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "justification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "items": {
+              "properties": {
+                "description": {
+                  "type": "string"
+                },
+                "estimated_unit_cents": {
+                  "description": "Amount in cents (ZAR)",
+                  "format": "int64",
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "product_id": {
+                  "format": "uuid",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantity": {
+                  "description": "Decimal quantity, up to 4 places",
+                  "pattern": "^-?\\d+(\\.\\d{1,4})?$",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "needed_by": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "project_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "RequestLine": {
@@ -21243,6 +21366,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminInterest"
+                }
+              }
+            },
             "description": "OK"
           },
           "default": {
@@ -21386,6 +21516,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotifyResult"
+                }
+              }
+            },
             "description": "OK"
           },
           "default": {
@@ -21762,7 +21899,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/PrivacyDocument"
+                        "$ref": "#/components/schemas/PolicyDocument"
                       },
                       "type": [
                         "array",
@@ -21805,7 +21942,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PrivacyDocument"
+                  "$ref": "#/components/schemas/PolicyDocument"
                 }
               }
             },
@@ -21866,7 +22003,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PrivacyDocument"
+                  "$ref": "#/components/schemas/PolicyDocument"
                 }
               }
             },
@@ -21909,7 +22046,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PrivacyDocument"
+                  "$ref": "#/components/schemas/PolicyDocument"
                 }
               }
             },
@@ -23111,7 +23248,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/LedgerPeriod"
+                        "$ref": "#/components/schemas/Period"
                       },
                       "type": [
                         "array",
@@ -23171,7 +23308,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LedgerPeriod"
+                  "$ref": "#/components/schemas/Period"
                 }
               }
             },
@@ -23229,7 +23366,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LedgerPeriod"
+                  "$ref": "#/components/schemas/Period"
                 }
               }
             },
@@ -25066,15 +25203,6 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "in": "query",
-            "name": "as_of",
-            "required": false,
-            "schema": {
-              "format": "date",
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -26287,7 +26415,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/DocumentsDocument"
+                        "$ref": "#/components/schemas/Document"
                       },
                       "type": [
                         "array",
@@ -26366,7 +26494,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DocumentsDocument"
+                  "$ref": "#/components/schemas/Document"
                 }
               }
             },
@@ -26514,7 +26642,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DocumentsDocument"
+                  "$ref": "#/components/schemas/Document"
                 }
               }
             },
@@ -26572,7 +26700,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DocumentsDocument"
+                  "$ref": "#/components/schemas/Document"
                 }
               }
             },
@@ -27071,6 +27199,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntelligenceSummary"
+                }
+              }
+            },
             "description": "OK"
           },
           "default": {
@@ -27811,8 +27946,15 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disclosure"
+                }
+              }
+            },
+            "description": "Created"
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -28005,8 +28147,15 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Interest"
+                }
+              }
+            },
+            "description": "Created"
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -30496,6 +30645,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntelligenceSummary"
+                }
+              }
+            },
             "description": "OK"
           },
           "default": {
@@ -31680,8 +31836,15 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRequest"
+                }
+              }
+            },
+            "description": "Created"
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -31977,15 +32140,6 @@
             "required": true,
             "schema": {
               "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "as_of",
-            "required": false,
-            "schema": {
-              "format": "date",
               "type": "string"
             }
           }
@@ -32890,7 +33044,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProcurementRequestInput"
+                "$ref": "#/components/schemas/RequestInput"
               }
             }
           },
@@ -33713,7 +33867,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReportsAgeing"
+                  "$ref": "#/components/schemas/Ageing"
                 }
               }
             },
@@ -33761,7 +33915,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReportsAgeing"
+                  "$ref": "#/components/schemas/Ageing"
                 }
               }
             },
@@ -38195,6 +38349,13 @@
         "operationId": "privacyLegal",
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalIndex"
+                }
+              }
+            },
             "description": "OK"
           },
           "default": {
@@ -38224,6 +38385,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalDocument"
+                }
+              }
+            },
             "description": "OK"
           },
           "default": {
@@ -38262,6 +38430,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalDocument"
+                }
+              }
+            },
             "description": "OK"
           },
           "default": {
@@ -38816,8 +38991,15 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRequest"
+                }
+              }
+            },
+            "description": "Created"
           },
           "default": {
             "$ref": "#/components/responses/Error"

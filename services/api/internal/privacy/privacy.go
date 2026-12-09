@@ -113,8 +113,8 @@ func purposeByCode(ctx context.Context, q database.Querier, code string) (*Purpo
 	return &p, err
 }
 
-// Document is a version of a legal document.
-type Document struct {
+// PolicyDocument is a version of a legal document.
+type PolicyDocument struct {
 	ID            uuid.UUID  `json:"id" db:"id"`
 	DocumentType  string     `json:"document_type" db:"document_type"`
 	Version       string     `json:"version" db:"version"`
@@ -134,7 +134,7 @@ const docCols = `id, document_type, version, title, summary, content, material, 
 
 // render fills in the operator's details. Nothing is invented: an address that is not configured
 // is described, not made up.
-func (s *Service) render(d *Document) {
+func (s *Service) render(d *PolicyDocument) {
 	email := s.cfg.PrivacyEmail
 	if email == "" {
 		email = "our Information Officer through Settings, Privacy and data permissions"
@@ -144,8 +144,8 @@ func (s *Service) render(d *Document) {
 }
 
 // CurrentDocument is the published version of a document type.
-func CurrentDocument(ctx context.Context, q database.Querier, docType string) (*Document, error) {
-	d, err := database.One[Document](q.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE document_type = $1 AND status = 'published'`, docType))
+func CurrentDocument(ctx context.Context, q database.Querier, docType string) (*PolicyDocument, error) {
+	d, err := database.One[PolicyDocument](q.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE document_type = $1 AND status = 'published'`, docType))
 	if database.NotFound(err) {
 		return nil, httpx.E(http.StatusServiceUnavailable, "document_unavailable", "the %s is not published yet", strings.ReplaceAll(docType, "_", " "))
 	}
@@ -224,7 +224,7 @@ func Record(ctx context.Context, tx pgx.Tx, in RecordInput) error {
 }
 
 // AcknowledgementRequired is the error for processing that waits on an updated document.
-func AcknowledgementRequired(d *Document) error {
+func AcknowledgementRequired(d *PolicyDocument) error {
 	return &httpx.Error{Status: http.StatusConflict, Code: "acknowledgement_required",
 		Message: "please read and acknowledge the updated " + d.Title + " (version " + d.Version + ") first",
 		Fields:  map[string]string{"document_type": d.DocumentType, "document_id": d.ID.String()}}

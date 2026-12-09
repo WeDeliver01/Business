@@ -177,7 +177,7 @@ func (in *AuthorisationInput) Validate() map[string]string {
 }
 
 // noticeGate is the notice an authorisation is given against: published and legally reviewed.
-func noticeGate(ctx context.Context, q database.Querier) (*privacy.Document, error) {
+func noticeGate(ctx context.Context, q database.Querier) (*privacy.PolicyDocument, error) {
 	d, err := privacy.CurrentDocument(ctx, q, privacy.DocFundingAuthority)
 	if err != nil {
 		return nil, err
@@ -487,7 +487,7 @@ type Package struct {
 	BusinessProfile     *BusinessProfile               `json:"business_profile,omitempty"`
 	FinancialStatements *Statements                    `json:"financial_statements,omitempty"`
 	CashFlow            *CashFlowSection               `json:"cash_flow,omitempty"`
-	ReceivablesPayables *Ageing                        `json:"receivables_payables,omitempty"`
+	ReceivablesPayables *PackageAgeing                 `json:"receivables_payables,omitempty"`
 	FinancialHealth     *intelligence.HealthAssessment `json:"financial_health,omitempty"`
 	FundingReadiness    *intelligence.FundingReadiness `json:"funding_readiness,omitempty"`
 	BankReconciliation  *intelligence.DataQuality      `json:"bank_reconciliation_status,omitempty"`
@@ -519,12 +519,12 @@ type Statements struct {
 }
 
 type CashFlowSection struct {
-	Statement *reports.CashFlow          `json:"cash_flow_12_months"`
-	Months    []intelligence.MonthPoint  `json:"months"`
-	Metrics   []intelligence.MetricGroup `json:"metrics"`
+	Statement *reports.CashFlow             `json:"cash_flow_12_months"`
+	Months    []intelligence.FinancialMonth `json:"months"`
+	Metrics   []intelligence.MetricGroup    `json:"metrics"`
 }
 
-type Ageing struct {
+type PackageAgeing struct {
 	Receivables *reports.Ageing `json:"aged_receivables"`
 	Payables    *reports.Ageing `json:"aged_payables"`
 }
@@ -572,7 +572,7 @@ func BuildPackage(ctx context.Context, q database.Querier, categories []string, 
 		pkg.CashFlow = cf
 	}
 	if has("receivables_payables") {
-		ag := &Ageing{}
+		ag := &PackageAgeing{}
 		if ag.Receivables, err = reports.AgeingAsOf(ctx, q, "receivables", asOf); err != nil {
 			return nil, err
 		}

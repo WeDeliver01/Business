@@ -64,25 +64,40 @@ func (h *Handler) health(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) metrics(w http.ResponseWriter, r *http.Request, groups ...string) {
-	d, err := asOf(r)
-	if err != nil {
-		httpx.Fail(w, r, err)
-		return
-	}
-	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*Summary, error) {
+// metricsFor runs Metrics for some groups, as of the as_of parameter.
+func (h *Handler) metricsFor(r *http.Request, groups ...string) func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*Summary, error) {
+	return func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*Summary, error) {
+		d, err := asOf(r)
+		if err != nil {
+			return nil, err
+		}
 		return Metrics(ctx, tx, d, groups...)
+	}
+}
+
+func (h *Handler) summary(w http.ResponseWriter, r *http.Request) {
+	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*Summary, error) {
+		return h.metricsFor(r)(ctx, tx, p)
 	})
 }
 
-func (h *Handler) summary(w http.ResponseWriter, r *http.Request) { h.metrics(w, r) }
 func (h *Handler) cashFlow(w http.ResponseWriter, r *http.Request) {
-	h.metrics(w, r, "cash_flow", "liquidity")
+	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*Summary, error) {
+		return h.metricsFor(r, "cash_flow", "liquidity")(ctx, tx, p)
+	})
 }
+
 func (h *Handler) profitability(w http.ResponseWriter, r *http.Request) {
-	h.metrics(w, r, "revenue", "profitability", "performance")
+	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*Summary, error) {
+		return h.metricsFor(r, "revenue", "profitability", "performance")(ctx, tx, p)
+	})
 }
-func (h *Handler) liabilities(w http.ResponseWriter, r *http.Request) { h.metrics(w, r, "debt") }
+
+func (h *Handler) liabilities(w http.ResponseWriter, r *http.Request) {
+	web.Tx(h.db, w, r, 200, func(ctx context.Context, tx pgx.Tx, p *authz.Principal) (*Summary, error) {
+		return h.metricsFor(r, "debt")(ctx, tx, p)
+	})
+}
 
 func (h *Handler) readiness(w http.ResponseWriter, r *http.Request) {
 	d, err := asOf(r)

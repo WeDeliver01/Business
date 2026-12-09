@@ -94,7 +94,7 @@ func (h *Handler) createInterest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out, err := h.svc.Submit(r.Context(), in, r.UserAgent())
-	httpx.Respond(w, r, http.StatusCreated, out, err)
+	httpx.Respond(w, r, 201, out, err)
 }
 
 func (h *Handler) updateInterest(w http.ResponseWriter, r *http.Request) {
@@ -182,7 +182,7 @@ func (h *Handler) disclose(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	out, err := h.svc.Disclose(r.Context(), id, in)
-	httpx.Respond(w, r, http.StatusCreated, out, err)
+	httpx.Respond(w, r, 201, out, err)
 }
 
 func (h *Handler) disclosures(w http.ResponseWriter, r *http.Request) {

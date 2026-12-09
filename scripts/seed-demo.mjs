@@ -204,7 +204,7 @@ async function seedBusiness({ customers, suppliers, project, prawns }) {
   const events = await call("POST", "/teams", { name: "Events", description: "Front of house, set-up and logistics" });
   const office = await call("POST", "/teams", { name: "Office", description: "Sales, admin and accounts" });
   const owner = await call("POST", "/employees", { full_name: "Thandi Mokoena", user_id: me.id, job_title: "Managing director", team_id: office.id, status: "active",
-    employment_type: "full_time", start_date: "2019-03-01", annual_leave_days: 21, email: EMAIL, accept_terms: true, acknowledge_privacy: true, acknowledge_future_services: true });
+    employment_type: "full_time", start_date: "2019-03-01", annual_leave_days: 21, email: EMAIL });
   const staff = {};
   for (const [name, title, team, start, mgr] of [
     ["Sipho Ndlovu", "Head chef", kitchen, "2019-06-01", owner],
@@ -233,7 +233,7 @@ async function seedBusiness({ customers, suppliers, project, prawns }) {
       { title: "Client feedback requested", assign_to: "starter", offset_days: 1 },
     ] });
   await call("POST", "/employees", { full_name: "Naledi Mthembu", job_title: "Commis chef", team_id: kitchen.id, manager_id: staff["Sipho Ndlovu"].id, status: "onboarding",
-    employment_type: "full_time", start_date: day(-2), annual_leave_days: 15, onboarding_template_id: onboarding.id, accept_terms: true, acknowledge_privacy: true, acknowledge_future_services: true });
+    employment_type: "full_time", start_date: day(-2), annual_leave_days: 15, onboarding_template_id: onboarding.id });
 
   await call("POST", "/leave-requests", { employee_id: staff["Aisha Daniels"].id, leave_type: "annual", start_date: day(3), end_date: day(5), reason: "Family wedding in Durban" });
   await call("POST", "/leave-requests", { employee_id: staff["Johan van Wyk"].id, leave_type: "annual", start_date: day(16), end_date: day(20) });

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { acceptRegistrationTerms, signIn } from "./helpers";
 
 // A new owner starts from nothing: every figure is zero and explained, and they cannot reach
 // another business's records even with its address.
@@ -14,6 +14,7 @@ test("a new owner registers, creates a business and cannot open another tenant",
   await page.fill("#full_name", "Lindiwe Dube");
   await page.fill("#email", email);
   await page.fill("#password", "a long walk to the harbour");
+  await acceptRegistrationTerms(page);
   await page.click("button[type=submit]");
   await page.waitForURL(/\/businesses\/new/);
 

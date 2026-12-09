@@ -80,7 +80,7 @@ func (h *Handler) AdminRoutes(r chi.Router) {
 
 // LegalIndex lists the current version of every published document, without their text.
 type LegalIndex struct {
-	Documents []Document `json:"documents"`
+	Documents []PolicyDocument `json:"documents"`
 	// InformationOfficer is how to reach the Information Officer, empty when not configured.
 	InformationOfficer string `json:"information_officer"`
 }
@@ -89,7 +89,7 @@ func (s *Service) Legal(ctx context.Context) (*LegalIndex, error) {
 	out := &LegalIndex{InformationOfficer: s.cfg.PrivacyEmail}
 	err := s.db.Tx(ctx, database.Scope{}, func(tx pgx.Tx) error {
 		var err error
-		out.Documents, err = database.Collect[Document](tx.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE status = 'published'
+		out.Documents, err = database.Collect[PolicyDocument](tx.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE status = 'published'
 			ORDER BY array_position($1::text[], document_type)`, DocumentTypes))
 		for i := range out.Documents {
 			out.Documents[i].Content = ""
@@ -101,13 +101,13 @@ func (s *Service) Legal(ctx context.Context) (*LegalIndex, error) {
 
 func (h *Handler) legal(w http.ResponseWriter, r *http.Request) {
 	out, err := h.svc.Legal(r.Context())
-	httpx.Respond(w, r, http.StatusOK, out, err)
+	httpx.Respond(w, r, 200, out, err)
 }
 
 // LegalDocument is one version with its text and the other versions people may have accepted.
 type LegalDocument struct {
-	Document
-	Versions []Document `json:"versions"`
+	PolicyDocument
+	Versions []PolicyDocument `json:"versions"`
 }
 
 func (s *Service) LegalDocument(ctx context.Context, docType, version string) (*LegalDocument, error) {
@@ -118,10 +118,10 @@ func (s *Service) LegalDocument(ctx context.Context, docType, version string) (*
 	err := s.db.Tx(ctx, database.Scope{}, func(tx pgx.Tx) error {
 		var err error
 		if version == "" {
-			out.Document, err = database.One[Document](tx.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE document_type = $1 AND status = 'published'`, docType))
+			out.PolicyDocument, err = database.One[PolicyDocument](tx.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE document_type = $1 AND status = 'published'`, docType))
 		} else {
 			// Earlier versions stay readable: people keep access to what they accepted.
-			out.Document, err = database.One[Document](tx.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE document_type = $1 AND version = $2 AND status <> 'draft'`, docType, version))
+			out.PolicyDocument, err = database.One[PolicyDocument](tx.Query(ctx, `SELECT `+docCols+` FROM legal_documents WHERE document_type = $1 AND version = $2 AND status <> 'draft'`, docType, version))
 		}
 		if database.NotFound(err) {
 			return httpx.NotFound("document")
@@ -129,25 +129,25 @@ func (s *Service) LegalDocument(ctx context.Context, docType, version string) (*
 		if err != nil {
 			return err
 		}
-		out.Versions, err = database.Collect[Document](tx.Query(ctx, `SELECT id, document_type, version, title, summary, '' AS content, material, legal_reviewed, status,
+		out.Versions, err = database.Collect[PolicyDocument](tx.Query(ctx, `SELECT id, document_type, version, title, summary, '' AS content, material, legal_reviewed, status,
 			effective_at, published_at, created_at, updated_at FROM legal_documents WHERE document_type = $1 AND status <> 'draft' ORDER BY published_at DESC`, docType))
 		return err
 	})
 	if err != nil {
 		return nil, err
 	}
-	s.render(&out.Document)
+	s.render(&out.PolicyDocument)
 	return out, nil
 }
 
 func (h *Handler) legalDocument(w http.ResponseWriter, r *http.Request) {
 	out, err := h.svc.LegalDocument(r.Context(), chi.URLParam(r, "documentType"), "")
-	httpx.Respond(w, r, http.StatusOK, out, err)
+	httpx.Respond(w, r, 200, out, err)
 }
 
 func (h *Handler) legalVersion(w http.ResponseWriter, r *http.Request) {
 	out, err := h.svc.LegalDocument(r.Context(), chi.URLParam(r, "documentType"), chi.URLParam(r, "version"))
-	httpx.Respond(w, r, http.StatusOK, out, err)
+	httpx.Respond(w, r, 200, out, err)
 }
 
 // Features lists which held-back capabilities this deployment has turned on.
@@ -234,15 +234,15 @@ type AccountPrivacy struct {
 	Purposes []PurposeState `json:"purposes"`
 	// Pending are updated documents the person has not acknowledged. Processing that depends on
 	// them waits until they do.
-	Pending            []Document       `json:"pending"`
+	Pending            []PolicyDocument `json:"pending"`
 	Requests           []PrivacyRequest `json:"requests"`
 	Retention          []RetentionRule  `json:"retention"`
 	InformationOfficer string           `json:"information_officer"`
 }
 
 // PendingDocuments are the current documents a person must acknowledge and has not.
-func PendingDocuments(ctx context.Context, q database.Querier, userID uuid.UUID) ([]Document, error) {
-	out := []Document{}
+func PendingDocuments(ctx context.Context, q database.Querier, userID uuid.UUID) ([]PolicyDocument, error) {
+	out := []PolicyDocument{}
 	for _, t := range []string{DocTerms, DocPrivacyPolicy, DocFinancialDisclosure} {
 		ok, err := Acknowledged(ctx, q, userID, t)
 		if err != nil {
@@ -487,12 +487,12 @@ const requestSelect = `SELECT q.id, q.reference, q.user_id, u.full_name AS user_
 
 var requestKinds = []string{"access", "correction", "objection", "deletion", "withdrawal", "complaint", "other"}
 
-type RequestInput struct {
+type PrivacyRequestInput struct {
 	Kind   string `json:"kind"`
 	Detail string `json:"detail"`
 }
 
-func (in *RequestInput) Validate() map[string]string {
+func (in *PrivacyRequestInput) Validate() map[string]string {
 	in.Detail = strings.TrimSpace(in.Detail)
 	v := validate.V{}
 	v.OneOf("kind", in.Kind, requestKinds...)
@@ -507,7 +507,7 @@ var kindLabels = map[string]string{"access": "Access to information", "correctio
 	"deletion": "Deletion", "withdrawal": "Withdrawal of consent", "complaint": "Complaint", "other": "Privacy request"}
 
 // CreateRequest files a data subject request and confirms it by email after it is saved.
-func (s *Service) CreateRequest(ctx context.Context, in RequestInput) (*PrivacyRequest, error) {
+func (s *Service) CreateRequest(ctx context.Context, in PrivacyRequestInput) (*PrivacyRequest, error) {
 	p, err := principal(ctx)
 	if err != nil {
 		return nil, err
@@ -552,13 +552,13 @@ func (s *Service) CreateRequest(ctx context.Context, in RequestInput) (*PrivacyR
 }
 
 func (h *Handler) createRequest(w http.ResponseWriter, r *http.Request) {
-	var in RequestInput
+	var in PrivacyRequestInput
 	if err := httpx.Decode(r, &in); err != nil {
 		httpx.Fail(w, r, err)
 		return
 	}
 	out, err := h.svc.CreateRequest(r.Context(), in)
-	httpx.Respond(w, r, http.StatusCreated, out, err)
+	httpx.Respond(w, r, 201, out, err)
 }
 
 func (h *Handler) createBusinessRequest(w http.ResponseWriter, r *http.Request) {

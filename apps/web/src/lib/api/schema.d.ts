@@ -174,6 +174,506 @@ export interface paths {
         patch: operations["consoleUpdateMember"];
         trace?: never;
     };
+    "/api/v1/admin/funding/disclosures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin disclosures */
+        get: operations["fundingAdminDisclosures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/interests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin interests */
+        get: operations["fundingAdminInterests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/interests/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin export */
+        get: operations["fundingAdminExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/interests/{interestID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin interest */
+        get: operations["fundingAdminInterest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/interests/{interestID}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin set status */
+        post: operations["fundingAdminSetStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin opportunities */
+        get: operations["fundingAdminOpportunities"];
+        put?: never;
+        /** Admin create opportunity */
+        post: operations["fundingAdminCreateOpportunity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/opportunities/{opportunityID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Admin update opportunity */
+        patch: operations["fundingAdminUpdateOpportunity"];
+        trace?: never;
+    };
+    "/api/v1/admin/funding/opportunities/{opportunityID}/notify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin notify opportunity */
+        post: operations["fundingAdminNotifyOpportunity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/opportunities/{opportunityID}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin opportunity status */
+        post: operations["fundingAdminOpportunityStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin overview */
+        get: operations["fundingAdminOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin providers */
+        get: operations["fundingAdminProviders"];
+        put?: never;
+        /** Admin create provider */
+        post: operations["fundingAdminCreateProvider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/providers/{providerID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Admin update provider */
+        patch: operations["fundingAdminUpdateProvider"];
+        trace?: never;
+    };
+    "/api/v1/admin/funding/providers/{providerID}/sharing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin sharing */
+        post: operations["fundingAdminSharing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/providers/{providerID}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin suspend provider */
+        post: operations["fundingAdminSuspendProvider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/funding/providers/{providerID}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin verify provider */
+        post: operations["fundingAdminVerifyProvider"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/governance/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin consents */
+        get: operations["privacyAdminConsents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/governance/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin documents */
+        get: operations["privacyAdminDocuments"];
+        put?: never;
+        /** Admin create document */
+        post: operations["privacyAdminCreateDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/governance/documents/{documentID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin document */
+        get: operations["privacyAdminDocument"];
+        put?: never;
+        post?: never;
+        /** Admin delete document */
+        delete: operations["privacyAdminDeleteDocument"];
+        options?: never;
+        head?: never;
+        /** Admin update document */
+        patch: operations["privacyAdminUpdateDocument"];
+        trace?: never;
+    };
+    "/api/v1/admin/governance/documents/{documentID}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin publish */
+        post: operations["privacyAdminPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/governance/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin incidents */
+        get: operations["privacyAdminIncidents"];
+        put?: never;
+        /** Admin create incident */
+        post: operations["privacyAdminCreateIncident"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/governance/incidents/{incidentID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Admin update incident */
+        patch: operations["privacyAdminUpdateIncident"];
+        trace?: never;
+    };
+    "/api/v1/admin/governance/purposes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin purposes */
+        get: operations["privacyAdminPurposes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/governance/purposes/{purposeID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Admin update purpose */
+        patch: operations["privacyAdminUpdatePurpose"];
+        trace?: never;
+    };
+    "/api/v1/admin/governance/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin requests */
+        get: operations["privacyAdminRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/governance/requests/{requestID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Admin update request */
+        patch: operations["privacyAdminUpdateRequest"];
+        trace?: never;
+    };
+    "/api/v1/admin/governance/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin retention */
+        get: operations["privacyAdminRetention"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/governance/retention/{ruleID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Admin update retention */
+        patch: operations["privacyAdminUpdateRetention"];
+        trace?: never;
+    };
+    "/api/v1/admin/governance/score-models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin models */
+        get: operations["intelligenceAdminModels"];
+        put?: never;
+        /** Admin create model */
+        post: operations["intelligenceAdminCreateModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/governance/score-models/{version}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin activate model */
+        post: operations["intelligenceAdminActivateModel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/overview": {
         parameters: {
             query?: never;
@@ -967,6 +1467,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{businessID}/cash-flow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cash flow
+         * @description Requires permission: intelligence.view.
+         */
+        get: operations["intelligenceCashFlow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{businessID}/comments": {
         parameters: {
             query?: never;
@@ -1416,6 +1936,90 @@ export interface paths {
         patch: operations["peopleUpdateEmployee"];
         trace?: never;
     };
+    "/api/v1/businesses/{businessID}/financial-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health
+         * @description Requires permission: intelligence.view.
+         */
+        get: operations["intelligenceHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/financial-health/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Assessments
+         * @description Requires permission: intelligence.view.
+         */
+        get: operations["intelligenceAssessments"];
+        put?: never;
+        /**
+         * Record assessment
+         * @description Requires permission: intelligence.manage.
+         */
+        post: operations["intelligenceRecordAssessment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/financial-health/assessments/{assessmentID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Assessment
+         * @description Requires permission: intelligence.view.
+         */
+        get: operations["intelligenceAssessment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/financial-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Summary
+         * @description Requires permission: intelligence.view.
+         */
+        get: operations["intelligenceSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{businessID}/forecast": {
         parameters: {
             query?: never;
@@ -1542,6 +2146,278 @@ export interface paths {
          * @description Requires permission: forecasts.manage.
          */
         post: operations["forecastingSnapshot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description Requires permission: funding.view.
+         */
+        get: operations["fundingOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding-readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Readiness
+         * @description Requires permission: intelligence.view.
+         */
+        get: operations["intelligenceReadiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/authorisations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Authorisations
+         * @description Requires permission: funding.view.
+         */
+        get: operations["fundingAuthorisations"];
+        put?: never;
+        /**
+         * Authorise
+         * @description Requires permission: funding.manage.
+         */
+        post: operations["fundingAuthorise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/authorisations/{authorisationID}/disclose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Disclose
+         * @description Requires permission: funding.manage.
+         */
+        post: operations["fundingDisclose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/authorisations/{authorisationID}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw authorisation
+         * @description Requires permission: funding.manage.
+         */
+        post: operations["fundingWithdrawAuthorisation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/disclosures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Disclosures
+         * @description Requires permission: funding.view.
+         */
+        get: operations["fundingDisclosures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/interests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Interests
+         * @description Requires permission: funding.view.
+         */
+        get: operations["fundingInterests"];
+        put?: never;
+        /**
+         * Create interest
+         * @description Requires permission: funding.manage.
+         */
+        post: operations["fundingCreateInterest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/interests/{interestID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Interest
+         * @description Requires permission: funding.view.
+         */
+        get: operations["fundingInterest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update interest
+         * @description Requires permission: funding.manage.
+         */
+        patch: operations["fundingUpdateInterest"];
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/interests/{interestID}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set review
+         * @description Requires permission: funding.manage.
+         */
+        put: operations["fundingSetReview"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/interests/{interestID}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw interest
+         * @description Requires permission: funding.manage.
+         */
+        post: operations["fundingWithdrawInterest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Opportunities
+         * @description Requires permission: funding.view.
+         */
+        get: operations["fundingOpportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/package-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview
+         * @description Requires permission: funding.view, intelligence.view.
+         */
+        get: operations["fundingPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/funding/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recipients
+         * @description Requires permission: funding.view.
+         */
+        get: operations["fundingRecipients"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2065,6 +2941,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{businessID}/liabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liabilities
+         * @description Requires permission: intelligence.view.
+         */
+        get: operations["intelligenceLiabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{businessID}/members": {
         parameters: {
             query?: never;
@@ -2412,6 +3308,63 @@ export interface paths {
         patch: operations["crmUpdateStage"];
         trace?: never;
     };
+    "/api/v1/businesses/{businessID}/privacy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Business
+         * @description Requires permission: dashboard.view.
+         */
+        get: operations["privacyBusiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/privacy/permissions/{purpose}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set business permission
+         * @description Requires permission: privacy.manage.
+         */
+        put: operations["privacySetBusinessPermission"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/privacy/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create business request */
+        post: operations["privacyCreateBusinessRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{businessID}/procurement/compare": {
         parameters: {
             query?: never;
@@ -2491,6 +3444,26 @@ export interface paths {
          * @description Requires permission: operations.manage.
          */
         patch: operations["costingUpdateProduct"];
+        trace?: never;
+    };
+    "/api/v1/businesses/{businessID}/profitability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profitability
+         * @description Requires permission: intelligence.view.
+         */
+        get: operations["intelligenceProfitability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/businesses/{businessID}/projects": {
@@ -4252,6 +5225,23 @@ export interface paths {
         patch: operations["workflowsUpdateTemplate"];
         trace?: never;
     };
+    "/api/v1/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Features */
+        get: operations["privacyFeatures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations/accept": {
         parameters: {
             query?: never;
@@ -4263,6 +5253,57 @@ export interface paths {
         put?: never;
         /** Accept invitation */
         post: operations["businessAccept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Legal */
+        get: operations["privacyLegal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/legal/{documentType}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Legal document */
+        get: operations["privacyLegalDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/legal/{documentType}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Legal version */
+        get: operations["privacyLegalVersion"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4457,6 +5498,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/privacy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Account */
+        get: operations["privacyAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/privacy/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge */
+        post: operations["privacyAcknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/privacy/permissions/{purpose}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set account permission */
+        put: operations["privacySetAccountPermission"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/privacy/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Records */
+        get: operations["privacyRecords"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/privacy/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create request */
+        post: operations["privacyCreateRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/sessions": {
         parameters: {
             query?: never;
@@ -4571,6 +5697,13 @@ export interface components {
             /** Format: date */
             order_date?: string | null;
         };
+        AccountPrivacy: {
+            information_officer: string;
+            pending: components["schemas"]["PolicyDocument"][] | null;
+            purposes: components["schemas"]["PurposeState"][] | null;
+            requests: components["schemas"]["PrivacyRequest"][] | null;
+            retention: components["schemas"]["RetentionRule"][] | null;
+        };
         AccountStatus: {
             /** Format: date */
             as_of: string;
@@ -4655,6 +5788,9 @@ export interface components {
             /** Format: date */
             target_date: string;
         };
+        AcknowledgeInput: {
+            document_ids?: string[] | null;
+        };
         ActionItem: {
             body: string;
             code: string;
@@ -4704,6 +5840,62 @@ export interface components {
             /** Format: uuid */
             user_id: string;
         };
+        AdminDisclosure: {
+            /** Format: uuid */
+            authorisation_id: string | null;
+            business_name: string;
+            data_categories: string[] | null;
+            /** Format: date-time */
+            disclosed_at: string;
+            disclosed_by: string | null;
+            /** Format: uuid */
+            id: string;
+            outcome: string;
+            package_sha256: string | null;
+            reason: string | null;
+            recipient_name: string | null;
+            schema_version: string | null;
+            transfer_method: string;
+            transfer_reference: string | null;
+        };
+        AdminInterest: {
+            additional_information: string | null;
+            /** Format: uuid */
+            business_id: string;
+            business_name: string;
+            contact_email: string;
+            contact_name: string;
+            contact_phone: string | null;
+            /** Format: date-time */
+            created_at: string;
+            desired_timeframe: string;
+            editable: boolean;
+            events?: components["schemas"]["Event"][] | null;
+            funding_purpose: string;
+            funding_type: string;
+            /** Format: uuid */
+            id: string;
+            industry: string | null;
+            preferred_term_months: number | null;
+            reference: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            requested_amount_cents: number;
+            review_permission: boolean;
+            status: string;
+            status_label: string;
+            submitted_by: string;
+            summary?: components["schemas"]["ReviewSummary"] | null;
+            summary_note?: string;
+            /** Format: date-time */
+            summary_taken_at: string | null;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: date-time */
+            withdrawn_at: string | null;
+        };
         AdminInvoice: {
             bill_to_address: string | null;
             bill_to_email: string;
@@ -4746,6 +5938,34 @@ export interface components {
              * @description Amount in cents (ZAR)
              */
             vat_cents: number;
+        };
+        AdminOverview: {
+            /** Format: int64 */
+            active_authorisations: number;
+            by_funding_type: components["schemas"]["Count"][] | null;
+            by_industry: components["schemas"]["Count"][] | null;
+            by_purpose: components["schemas"]["Count"][] | null;
+            by_status: components["schemas"]["Count"][] | null;
+            features: {
+                [key: string]: boolean;
+            };
+            /** Format: int64 */
+            funding_updates_opt_ins: number;
+            /** Format: int64 */
+            new_last_30_days: number;
+            /** Format: int64 */
+            open_interests: number;
+            opportunities: components["schemas"]["Count"][] | null;
+            providers: components["schemas"]["Count"][] | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            requested_open_cents: number;
+            /** Format: int64 */
+            review_permissions: number;
+            /** Format: int64 */
+            total_interests: number;
         };
         Ageing: {
             /** Format: date */
@@ -5063,6 +6283,43 @@ export interface components {
             tokens?: components["schemas"]["Tokens"] | null;
             user?: components["schemas"]["User"] | null;
         };
+        Authorisation: {
+            /** Format: date-time */
+            authorised_at: string;
+            authorised_by: string;
+            data_categories: string[] | null;
+            disclosures: number;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: uuid */
+            funding_interest_id: string | null;
+            /** Format: uuid */
+            id: string;
+            notice_version: string;
+            /** Format: uuid */
+            opportunity_id: string | null;
+            purpose: string;
+            /** Format: uuid */
+            recipient_id: string;
+            recipient_name: string;
+            state: string;
+            status: string;
+            /** Format: date-time */
+            withdrawn_at: string | null;
+        };
+        AuthorisationInput: {
+            confirm?: boolean;
+            data_categories?: string[] | null;
+            expires_in_days?: number;
+            /** Format: uuid */
+            funding_interest_id?: string | null;
+            /** Format: uuid */
+            notice_document_id?: string;
+            /** Format: uuid */
+            opportunity_id?: string | null;
+            /** Format: uuid */
+            recipient_id?: string;
+        };
         AwayEntry: {
             /** Format: uuid */
             employee_id: string;
@@ -5145,6 +6402,16 @@ export interface components {
             date?: string;
             note?: string | null;
             reason?: string;
+        };
+        Band: {
+            key: string;
+            label: string;
+            min: number;
+        };
+        BandInput: {
+            key?: string;
+            label?: string;
+            min?: number;
         };
         BankingAccount: {
             account_number_last4: string | null;
@@ -5612,6 +6879,22 @@ export interface components {
             read_at: string | null;
             title: string;
         };
+        BusinessPrivacy: {
+            can_manage: boolean;
+            categories: components["schemas"]["DataCategory"][] | null;
+            purposes: components["schemas"]["PurposeState"][] | null;
+            retention: components["schemas"]["RetentionRule"][] | null;
+        };
+        BusinessProfile: {
+            address: string | null;
+            financial_year_end_month: number;
+            industry: string | null;
+            legal_name: string;
+            registration_number: string | null;
+            registration_verified: boolean;
+            trading_name: string | null;
+            vat_number: string | null;
+        };
         BusinessRow: {
             access: string;
             /** Format: date-time */
@@ -5697,6 +6980,11 @@ export interface components {
             reconciles: boolean;
             /** Format: date */
             to: string;
+        };
+        CashFlowSection: {
+            cash_flow_12_months: components["schemas"]["CashFlow"] | null;
+            metrics: components["schemas"]["MetricGroup"][] | null;
+            months: components["schemas"]["FinancialMonth"][] | null;
         };
         CashbookReceipt: {
             /**
@@ -5790,6 +7078,21 @@ export interface components {
             /** Format: uuid */
             tax_rate_id: string;
             times_used: number;
+        };
+        CategoryRule: {
+            key: string;
+            label: string;
+            rule: string;
+        };
+        CategoryScore: {
+            evidence: string;
+            key: string;
+            label: string;
+            metrics: string[] | null;
+            rule: string;
+            score: number | null;
+            status: string;
+            weight: number;
         };
         Check: {
             category: string;
@@ -5901,6 +7204,10 @@ export interface components {
             quantity: string;
             vat_recoverable: boolean;
         };
+        Completeness: {
+            note: string;
+            percent: number;
+        };
         ConnectInput: {
             access_token?: string | null;
             client_id?: string | null;
@@ -5962,6 +7269,15 @@ export interface components {
             sync_from: string;
             track_stock: boolean;
             url: string | null;
+        };
+        ConsentEvidence: {
+            email: string;
+            name: string;
+            pending: components["schemas"]["PolicyDocument"][] | null;
+            records: components["schemas"]["PermissionRecord"][] | null;
+            requests: components["schemas"]["PrivacyRequest"][] | null;
+            /** Format: uuid */
+            user_id: string;
         };
         ConsoleInvitation: {
             /** Format: date-time */
@@ -6168,6 +7484,11 @@ export interface components {
             start_date?: string | null;
             status?: string | null;
         };
+        Count: {
+            /** Format: int64 */
+            count: number;
+            key: string;
+        };
         CountLine: {
             /** @description Decimal quantity, up to 4 places */
             counted?: string;
@@ -6283,6 +7604,30 @@ export interface components {
             top_customers: components["schemas"]["Ranked"][] | null;
             top_expenses: components["schemas"]["Ranked"][] | null;
         };
+        DataCategory: {
+            examples: string[] | null;
+            key: string;
+            label: string;
+            purpose: string;
+        };
+        DataQuality: {
+            active_months: number;
+            bank_feeds: string;
+            completeness_percent: number;
+            /** Format: date */
+            first_record: string | null;
+            months_of_records: number;
+            notes: string[] | null;
+            /**
+             * Format: int64
+             * @description Basis points: 10000 = 100%
+             */
+            reconciled_90_days_bp: number | null;
+            /** Format: int64 */
+            statement_lines_90_days: number;
+            verification: string;
+            window_months: number;
+        };
         Day: {
             /**
              * Format: int64
@@ -6331,6 +7676,30 @@ export interface components {
              * @description Amount in cents (ZAR)
              */
             total_cents: number;
+        };
+        DiscloseInput: {
+            data_categories?: string[] | null;
+        };
+        Disclosure: {
+            log: components["schemas"]["DisclosureLog"];
+            package?: unknown;
+        };
+        DisclosureLog: {
+            /** Format: uuid */
+            authorisation_id: string | null;
+            data_categories: string[] | null;
+            /** Format: date-time */
+            disclosed_at: string;
+            disclosed_by: string | null;
+            /** Format: uuid */
+            id: string;
+            outcome: string;
+            package_sha256: string | null;
+            reason: string | null;
+            recipient_name: string | null;
+            schema_version: string | null;
+            transfer_method: string;
+            transfer_reference: string | null;
         };
         DoclinesInput: {
             /** Format: uuid */
@@ -6450,6 +7819,15 @@ export interface components {
             number: string;
             reason: string;
             score: number;
+        };
+        DocumentInput: {
+            content?: string;
+            document_type?: string;
+            legal_reviewed?: boolean;
+            material?: boolean;
+            summary?: string;
+            title?: string;
+            version?: string;
         };
         Drill: {
             kind: string;
@@ -6587,6 +7965,15 @@ export interface components {
                 request_id: string;
             };
         };
+        Event: {
+            actor_kind: string;
+            actor_name: string | null;
+            /** Format: date-time */
+            created_at: string;
+            note: string | null;
+            status: string;
+            status_label: string;
+        };
         ExpensesTransaction: {
             /** Format: uuid */
             account_id: string;
@@ -6639,6 +8026,11 @@ export interface components {
             date?: string;
             reason?: string;
         };
+        Features: {
+            funding_marketplace: boolean;
+            provider_integrations: boolean;
+            third_party_sharing: boolean;
+        };
         FeedEntry: {
             action: string;
             actor_name: string | null;
@@ -6650,6 +8042,54 @@ export interface components {
             id: number;
             label: string | null;
             summary: string;
+        };
+        FinancialMetric: {
+            assumptions: string[] | null;
+            completeness: components["schemas"]["Completeness"];
+            drill?: components["schemas"]["Drill"] | null;
+            key: string;
+            label: string;
+            methodology: string;
+            missing?: string;
+            period: components["schemas"]["MetricPeriod"];
+            source: string;
+            unit: string;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: int64 */
+            value: number | null;
+            verification: string;
+        };
+        FinancialMonth: {
+            has_bank_movements: boolean;
+            has_records: boolean;
+            /** Format: date */
+            month: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            net_cash_movement_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            net_profit_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            operating_cash_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            operating_expenses_cents: number;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            revenue_cents: number;
         };
         FixedAssetLink: {
             /** Format: date */
@@ -6752,6 +8192,72 @@ export interface components {
              */
             total_out_cents: number;
         };
+        FormOptions: {
+            funding_types: string[] | null;
+            purposes: string[] | null;
+            statuses: string[] | null;
+            timeframes: string[] | null;
+        };
+        FundingOverview: {
+            disclosure: components["schemas"]["PolicyDocument"] | null;
+            disclosure_acknowledged: boolean;
+            funding_updates: string;
+            interest: components["schemas"]["Interest"] | null;
+            interest_closed_note?: string;
+            interest_open: boolean;
+            opportunities: components["schemas"]["Opportunity"][] | null;
+            options: components["schemas"]["FormOptions"];
+            review_permission: string;
+            sharing_available: boolean;
+            stage: string;
+        };
+        FundingReadiness: {
+            /** Format: date */
+            as_of: string;
+            complete: number;
+            disclaimer: string;
+            /** Format: date-time */
+            generated_at: string;
+            items: components["schemas"]["ReadinessItem"][] | null;
+            readiness_grade: string;
+            readiness_score: number;
+            recommendations: string[] | null;
+            summary: string;
+            total: number;
+        };
+        FundingUpdateInput: {
+            additional_information?: string;
+            contact_email?: string;
+            contact_name?: string;
+            contact_phone?: string;
+            desired_timeframe?: string;
+            funding_purpose?: string;
+            funding_type?: string;
+            preferred_term_months?: number | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            requested_amount_cents?: number;
+        };
+        HealthAssessment: {
+            /** Format: date */
+            as_of: string;
+            bands: components["schemas"]["Band"][] | null;
+            calculation_version: string;
+            categories: components["schemas"]["CategoryScore"][] | null;
+            classification: string;
+            classification_label: string;
+            coverage: number;
+            data_quality: components["schemas"]["DataQuality"];
+            disclaimer: string;
+            /** Format: date-time */
+            generated_at: string;
+            min_coverage: number;
+            model_version: number;
+            months: components["schemas"]["FinancialMonth"][] | null;
+            score: number | null;
+        };
         Import: {
             /** Format: uuid */
             bank_account_id: string;
@@ -6782,6 +8288,53 @@ export interface components {
             data: components["schemas"]["Approval"][] | null;
             note: string;
         };
+        Incident: {
+            actions: string;
+            affected_businesses: number;
+            /** Format: date-time */
+            contained_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+            created_by: string;
+            description: string;
+            /** Format: date-time */
+            detected_at: string;
+            /** Format: uuid */
+            id: string;
+            notification_due: boolean;
+            personal_information: boolean;
+            reference: string;
+            /** Format: date-time */
+            regulator_notified_at: string | null;
+            /** Format: date-time */
+            resolved_at: string | null;
+            severity: string;
+            status: string;
+            /** Format: date-time */
+            subjects_notified_at: string | null;
+            title: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        IncidentInput: {
+            actions?: string;
+            affected_businesses?: number;
+            /** Format: date-time */
+            contained_at?: string | null;
+            description?: string;
+            /** Format: date-time */
+            detected_at?: string;
+            personal_information?: boolean;
+            /** Format: date-time */
+            regulator_notified_at?: string | null;
+            /** Format: date-time */
+            resolved_at?: string | null;
+            severity?: string;
+            status?: string;
+            /** Format: date-time */
+            subjects_notified_at?: string | null;
+            title?: string;
+        };
         IncomeSource: {
             /** Format: uuid */
             account_id: string;
@@ -6802,6 +8355,17 @@ export interface components {
         IncomeSourceInput: {
             name?: string;
             other?: boolean;
+        };
+        IntelligenceSummary: {
+            /** Format: date */
+            as_of: string;
+            calculation_version: string;
+            data_quality: components["schemas"]["DataQuality"];
+            /** Format: date-time */
+            generated_at: string;
+            groups: components["schemas"]["MetricGroup"][] | null;
+            months: components["schemas"]["FinancialMonth"][] | null;
+            window: components["schemas"]["MetricPeriod"];
         };
         Interaction: {
             body: string | null;
@@ -6837,6 +8401,59 @@ export interface components {
             interaction: components["schemas"]["Interaction"];
             /** Format: uuid */
             task_id: string | null;
+        };
+        Interest: {
+            additional_information: string | null;
+            contact_email: string;
+            contact_name: string;
+            contact_phone: string | null;
+            /** Format: date-time */
+            created_at: string;
+            desired_timeframe: string;
+            editable: boolean;
+            events?: components["schemas"]["Event"][] | null;
+            funding_purpose: string;
+            funding_type: string;
+            /** Format: uuid */
+            id: string;
+            industry: string | null;
+            preferred_term_months: number | null;
+            reference: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            requested_amount_cents: number;
+            review_permission: boolean;
+            status: string;
+            status_label: string;
+            submitted_by: string;
+            /** Format: date-time */
+            summary_taken_at: string | null;
+            /** Format: date-time */
+            updated_at: string;
+            /** Format: date-time */
+            withdrawn_at: string | null;
+        };
+        InterestInput: {
+            additional_information?: string;
+            allow_review?: boolean;
+            consent_to_keep?: boolean;
+            contact_email?: string;
+            contact_name?: string;
+            contact_phone?: string;
+            desired_timeframe?: string;
+            /** Format: uuid */
+            disclosure_document_id?: string | null;
+            funding_purpose?: string;
+            funding_type?: string;
+            funding_updates?: boolean | null;
+            preferred_term_months?: number | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            requested_amount_cents?: number;
         };
         InventoryItem: {
             below_reorder: boolean;
@@ -7237,6 +8854,31 @@ export interface components {
             source_id: string | null;
             source_type: string;
         };
+        LegalDocument: {
+            content?: string;
+            /** Format: date-time */
+            created_at: string;
+            document_type: string;
+            /** Format: date-time */
+            effective_at: string | null;
+            /** Format: uuid */
+            id: string;
+            legal_reviewed: boolean;
+            material: boolean;
+            /** Format: date-time */
+            published_at: string | null;
+            status: string;
+            summary: string;
+            title: string;
+            /** Format: date-time */
+            updated_at: string;
+            version: string;
+            versions: components["schemas"]["PolicyDocument"][] | null;
+        };
+        LegalIndex: {
+            documents: components["schemas"]["PolicyDocument"][] | null;
+            information_officer: string;
+        };
         Level: {
             below_reorder: boolean;
             category: string | null;
@@ -7419,6 +9061,17 @@ export interface components {
             /** Format: int64 */
             value: number | null;
         };
+        MetricGroup: {
+            key: string;
+            label: string;
+            metrics: components["schemas"]["FinancialMetric"][] | null;
+        };
+        MetricPeriod: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+        };
         Milestone: {
             /** Format: date-time */
             completed_at: string | null;
@@ -7440,6 +9093,14 @@ export interface components {
             due_date?: string | null;
             name?: string | null;
             position?: number | null;
+        };
+        ModelInput: {
+            bands?: components["schemas"]["BandInput"][] | null;
+            min_coverage?: number;
+            notes?: string;
+            weights?: {
+                [key: string]: number;
+            };
         };
         MoneyAccount: {
             account_type: string;
@@ -7524,6 +9185,9 @@ export interface components {
             /** @description Decimal quantity, up to 4 places */
             quantity?: string;
             reason?: string | null;
+        };
+        NotifyResult: {
+            sent: number;
         };
         Offer: {
             /**
@@ -7632,6 +9296,71 @@ export interface components {
                  */
                 debit_cents?: number;
             }[] | null;
+        };
+        Opportunity: {
+            application_method: string;
+            application_url: string | null;
+            /** Format: date-time */
+            created_at: string;
+            description: string;
+            eligibility: unknown;
+            /** Format: date */
+            end_date: string | null;
+            fees_info: string;
+            funding_type: string;
+            /** Format: uuid */
+            id: string;
+            interest_rate_info: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            max_amount_cents: number | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            min_amount_cents: number | null;
+            /** Format: uuid */
+            provider_id: string | null;
+            provider_name: string | null;
+            repayment_info: string;
+            /** Format: date */
+            start_date: string | null;
+            status: string;
+            title: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        OpportunityInput: {
+            application_method?: string;
+            application_url?: string;
+            description?: string;
+            eligibility?: string[] | null;
+            /** Format: date */
+            end_date?: string | null;
+            fees_info?: string;
+            funding_type?: string;
+            interest_rate_info?: string;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            max_amount_cents?: number | null;
+            /**
+             * Format: int64
+             * @description Amount in cents (ZAR)
+             */
+            min_amount_cents?: number | null;
+            /** Format: uuid */
+            provider_id?: string | null;
+            repayment_info?: string;
+            /** Format: date */
+            start_date?: string | null;
+            title?: string;
+        };
+        OpportunityStatusInput: {
+            status?: string;
         };
         Order: {
             /**
@@ -7933,6 +9662,36 @@ export interface components {
             /** Format: date-time */
             uploaded_at: string;
         };
+        Package: {
+            /** Format: date */
+            as_of: string;
+            authorisation?: components["schemas"]["PackageAuthorisation"] | null;
+            bank_reconciliation_status?: components["schemas"]["DataQuality"] | null;
+            business_profile?: components["schemas"]["BusinessProfile"] | null;
+            cash_flow?: components["schemas"]["CashFlowSection"] | null;
+            categories: string[] | null;
+            financial_health?: components["schemas"]["HealthAssessment"] | null;
+            financial_statements?: components["schemas"]["Statements"] | null;
+            funding_readiness?: components["schemas"]["FundingReadiness"] | null;
+            /** Format: date-time */
+            generated_at: string;
+            receivables_payables?: components["schemas"]["PackageAgeing"] | null;
+            schema: string;
+            verification_notes: string[] | null;
+        };
+        PackageAgeing: {
+            aged_payables: components["schemas"]["Ageing"] | null;
+            aged_receivables: components["schemas"]["Ageing"] | null;
+        };
+        PackageAuthorisation: {
+            categories: string[] | null;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: uuid */
+            id: string;
+            purpose: string;
+            recipient: string;
+        };
         PayTo: {
             account_holder: string;
             account_number: string;
@@ -8036,6 +9795,29 @@ export interface components {
             start_date: string;
             status: string;
         };
+        PermissionInput: {
+            granted?: boolean;
+        };
+        PermissionRecord: {
+            /** Format: uuid */
+            business_id: string | null;
+            business_name: string | null;
+            collection_method: string;
+            decided_by: string;
+            decided_by_email: string;
+            document_type: string | null;
+            document_version: string | null;
+            /** Format: uuid */
+            id: string;
+            ip: string | null;
+            note: string | null;
+            purpose_code: string;
+            purpose_name: string;
+            /** Format: date-time */
+            recorded_at: string;
+            status: string;
+            user_agent: string | null;
+        };
         PipelineStage: {
             /** Format: int64 */
             count: number;
@@ -8049,6 +9831,26 @@ export interface components {
              */
             value_cents: number;
         };
+        PolicyDocument: {
+            content?: string;
+            /** Format: date-time */
+            created_at: string;
+            document_type: string;
+            /** Format: date-time */
+            effective_at: string | null;
+            /** Format: uuid */
+            id: string;
+            legal_reviewed: boolean;
+            material: boolean;
+            /** Format: date-time */
+            published_at: string | null;
+            status: string;
+            summary: string;
+            title: string;
+            /** Format: date-time */
+            updated_at: string;
+            version: string;
+        };
         Posted: {
             /**
              * Format: int64
@@ -8060,6 +9862,34 @@ export interface components {
             entry_number: number;
             /** Format: uuid */
             journal_entry_id: string;
+        };
+        PrivacyRequest: {
+            action_taken: string | null;
+            assigned_to: string | null;
+            /** Format: uuid */
+            business_id: string | null;
+            business_name: string | null;
+            /** Format: date-time */
+            completed_at: string | null;
+            detail: string;
+            /** Format: date-time */
+            due_at: string;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            overdue: boolean;
+            /** Format: date-time */
+            received_at: string;
+            reference: string;
+            status: string;
+            user_email: string;
+            /** Format: uuid */
+            user_id: string;
+            user_name: string;
+        };
+        PrivacyRequestInput: {
+            detail?: string;
+            kind?: string;
         };
         ProcurementReceipt: {
             /** Format: date-time */
@@ -8438,6 +10268,91 @@ export interface components {
             /** Format: uuid */
             user_id: string;
         };
+        Provider: {
+            active: boolean;
+            contact: unknown;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            integration_status: string;
+            name: string;
+            notes: string;
+            opportunities: number;
+            provider_type: string;
+            registration_number: string | null;
+            regulatory_reference: string | null;
+            regulatory_status: string | null;
+            sharing_approved_by: string | null;
+            sharing_requested_by: string | null;
+            sharing_status: string;
+            /** Format: date-time */
+            updated_at: string;
+            verification_status: string;
+            /** Format: date-time */
+            verified_at: string | null;
+            verified_by: string | null;
+            website: string | null;
+        };
+        ProviderInput: {
+            active?: boolean | null;
+            contact?: unknown;
+            integration_status?: string;
+            name?: string;
+            notes?: string;
+            provider_type?: string;
+            registration_number?: string;
+            website?: string;
+        };
+        PublishResult: {
+            document: components["schemas"]["PolicyDocument"];
+            /** Format: int64 */
+            notified: number;
+        };
+        Purpose: {
+            active: boolean;
+            basis_note: string;
+            code: string;
+            description: string;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            lawful_basis: string;
+            name: string;
+            optional: boolean;
+            requires_document: string | null;
+            scope: string;
+            sort_order: number;
+        };
+        PurposeState: {
+            active: boolean;
+            basis_note: string;
+            changeable: boolean;
+            code: string;
+            /** Format: date-time */
+            decided_at: string | null;
+            decided_by: string | null;
+            description: string;
+            document_version: string | null;
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            last_status: string | null;
+            lawful_basis: string;
+            name: string;
+            optional: boolean;
+            requires_document: string | null;
+            scope: string;
+            sort_order: number;
+            state: string;
+        };
+        PurposeUpdate: {
+            active?: boolean;
+            basis_note?: string;
+            description?: string;
+            lawful_basis?: string;
+            name?: string;
+        };
         PushCustomer: {
             email?: string;
             name?: string;
@@ -8625,6 +10540,14 @@ export interface components {
             id: string;
             name: string;
         };
+        ReadinessItem: {
+            key: string;
+            label: string;
+            link?: string;
+            recommendation?: string;
+            result: string;
+            status: string;
+        };
         ReadinessStored: {
             /** Format: date-time */
             assessed_at: string;
@@ -8651,6 +10574,14 @@ export interface components {
             quantity_received?: string;
             /** @description Decimal quantity, up to 4 places */
             quantity_rejected?: string;
+        };
+        Recipient: {
+            /** Format: uuid */
+            id: string;
+            integration_status: string;
+            name: string;
+            provider_type: string;
+            regulatory_status: string | null;
         };
         ReconcileInput: {
             /** Format: uuid */
@@ -8748,8 +10679,13 @@ export interface components {
             supplier_id?: string | null;
         };
         RegisterInput: {
+            accept_terms?: boolean;
+            acknowledge_future_services?: boolean;
+            acknowledge_privacy?: boolean;
+            document_ids?: string[] | null;
             email?: string;
             full_name?: string;
+            marketing_opt_in?: boolean;
             password?: string;
         };
         Relationship: {
@@ -8854,9 +10790,47 @@ export interface components {
             /** @description Decimal quantity, up to 4 places */
             quantity: string;
         };
+        RequestUpdate: {
+            action_taken?: string | null;
+            assign_to_me?: boolean;
+            status?: string;
+        };
         ResetInput: {
             password?: string;
             token?: string;
+        };
+        RetentionInput: {
+            basis?: string;
+            end_of_period?: string;
+            retention?: string;
+        };
+        RetentionRule: {
+            basis: string;
+            category: string;
+            end_of_period: string;
+            /** Format: uuid */
+            id: string;
+            retention: string;
+            sort_order: number;
+        };
+        ReviewInput: {
+            allow?: boolean;
+        };
+        ReviewSummary: {
+            /** Format: date */
+            as_of: string;
+            calculation_version: string;
+            categories: components["schemas"]["SummaryCategory"][] | null;
+            classification: string;
+            classification_label: string;
+            coverage: number;
+            data_quality: components["schemas"]["DataQuality"];
+            disclaimer: string;
+            model_version: number;
+            readiness: components["schemas"]["SummaryReadiness"];
+            score: number | null;
+            /** Format: date-time */
+            taken_at: string;
         };
         RoleGrants: {
             editable: boolean;
@@ -8943,6 +10917,23 @@ export interface components {
             horizon_days?: number;
             name?: string;
         };
+        ScoreModel: {
+            /** Format: date-time */
+            activated_at: string | null;
+            bands: unknown;
+            /** Format: date-time */
+            created_at: string;
+            min_coverage: number;
+            notes: string;
+            status: string;
+            version: number;
+            weights: unknown;
+        };
+        ScoreModels: {
+            calculation_version: string;
+            categories: components["schemas"]["CategoryRule"][] | null;
+            data: components["schemas"]["ScoreModel"][] | null;
+        };
         SecurityEvent: {
             /** Format: date-time */
             created_at: string;
@@ -9012,6 +11003,9 @@ export interface components {
             reorder_quantity?: string | null;
             track_stock?: boolean | null;
         };
+        SharingInput: {
+            action?: string;
+        };
         Snapshot: {
             /** Format: date-time */
             generated_at: string;
@@ -9078,6 +11072,14 @@ export interface components {
             subject_type?: string | null;
             /** Format: uuid */
             template_id?: string;
+        };
+        Statements: {
+            balance_sheet: components["schemas"]["BalanceSheet"] | null;
+            profit_and_loss_12_months: components["schemas"]["ProfitAndLoss"] | null;
+        };
+        StatusInput: {
+            note?: string;
+            status?: string;
         };
         Step: {
             assignee_name: string | null;
@@ -9254,6 +11256,20 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        StoredAssessment: {
+            /** Format: date */
+            as_of: string;
+            calculation_version: string;
+            classification: string;
+            /** Format: uuid */
+            id: string;
+            model_version: number;
+            /** Format: date-time */
+            recorded_at: string;
+            recorded_by: string;
+            result?: components["schemas"]["HealthAssessment"] | null;
+            score: number | null;
+        };
         StoresUpdateInput: {
             access_token?: string | null;
             client_id?: string | null;
@@ -9276,6 +11292,17 @@ export interface components {
             categories: components["schemas"]["CategoryCandidate"][] | null;
             documents: components["schemas"]["DocumentCandidate"][] | null;
             ledger_matches: components["schemas"]["LedgerCandidate"][] | null;
+        };
+        SummaryCategory: {
+            evidence: string;
+            key: string;
+            label: string;
+            score: number | null;
+        };
+        SummaryReadiness: {
+            complete: number;
+            summary: string;
+            total: number;
         };
         Supplier: {
             address: string | null;
@@ -9400,6 +11427,9 @@ export interface components {
             unit_price_cents?: number | null;
             /** Format: date */
             valid_until?: string | null;
+        };
+        SuspendInput: {
+            reason?: string;
         };
         SyncRun: {
             entries_posted: number;
@@ -9873,6 +11903,10 @@ export interface components {
             untagged_difference_cents: number;
             vat_registered: boolean;
         };
+        VerifyInput: {
+            regulatory_reference?: string;
+            regulatory_status?: string;
+        };
         WorkItem: {
             context: string | null;
             /** Format: date */
@@ -10182,6 +12216,896 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BusinessDetail"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminDisclosures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminDisclosure"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminInterests: {
+        parameters: {
+            query?: {
+                status?: string;
+                funding_type?: string;
+                purpose?: string;
+                industry?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminInterest"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminExport: {
+        parameters: {
+            query?: {
+                status?: string;
+                funding_type?: string;
+                purpose?: string;
+                industry?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminInterest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                interestID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInterest"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminSetStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                interestID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminInterest"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminOpportunities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Opportunity"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminCreateOpportunity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Opportunity"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminUpdateOpportunity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunityID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Opportunity"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminNotifyOpportunity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunityID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotifyResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminOpportunityStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                opportunityID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpportunityStatusInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Opportunity"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Provider"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminCreateProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminUpdateProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                providerID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminSharing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                providerID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminSuspendProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                providerID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspendInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAdminVerifyProvider: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                providerID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Provider"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminConsents: {
+        parameters: {
+            query?: {
+                email?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentEvidence"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PolicyDocument"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminCreateDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyDocument"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyDocument"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminDeleteDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminUpdateDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyDocument"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminPublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishResult"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminIncidents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Incident"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminCreateIncident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Incident"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminUpdateIncident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incidentID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Incident"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminPurposes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Purpose"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminUpdatePurpose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                purposeID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurposeUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purpose"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminRequests: {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrivacyRequest"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminUpdateRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequest"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RetentionRule"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAdminUpdateRetention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ruleID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetentionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionRule"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    intelligenceAdminModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreModels"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    intelligenceAdminCreateModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreModel"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    intelligenceAdminActivateModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreModel"];
                 };
             };
             default: components["responses"]["Error"];
@@ -11531,6 +14455,29 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    intelligenceCashFlow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelligenceSummary"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     activityListComments: {
         parameters: {
             query?: {
@@ -12378,6 +15325,128 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    intelligenceHealth: {
+        parameters: {
+            query?: {
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthAssessment"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    intelligenceAssessments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StoredAssessment"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    intelligenceRecordAssessment: {
+        parameters: {
+            query?: {
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredAssessment"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    intelligenceAssessment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                assessmentID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredAssessment"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    intelligenceSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelligenceSummary"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     forecastingForecast: {
         parameters: {
             query?: {
@@ -12606,6 +15675,414 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Checkpoint"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOverview"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    intelligenceReadiness: {
+        parameters: {
+            query?: {
+                as_of?: string;
+            };
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingReadiness"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAuthorisations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Authorisation"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingAuthorise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorisationInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Authorisation"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingDisclose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                authorisationID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscloseInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Disclosure"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingWithdrawAuthorisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                authorisationID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Authorisation"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingDisclosures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DisclosureLog"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingInterests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Interest"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingCreateInterest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InterestInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interest"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingInterest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                interestID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interest"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingUpdateInterest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                interestID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FundingUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interest"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingSetReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                interestID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interest"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingWithdrawInterest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                interestID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Interest"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingOpportunities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Opportunity"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingPreview: {
+        parameters: {
+            query?: {
+                categories?: string;
+            };
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Package"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    fundingRecipients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Recipient"][] | null;
                     };
                 };
             };
@@ -13541,6 +17018,29 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    intelligenceLiabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelligenceSummary"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     businessMembers: {
         parameters: {
             query?: never;
@@ -14083,6 +17583,84 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    privacyBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessPrivacy"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacySetBusinessPermission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+                purpose: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermissionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurposeState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyCreateBusinessRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivacyRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequest"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     procurementCompare: {
         parameters: {
             query?: {
@@ -14211,6 +17789,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Product"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    intelligenceProfitability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelligenceSummary"];
                 };
             };
             default: components["responses"]["Error"];
@@ -17126,6 +20727,27 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    privacyFeatures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Features"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     businessAccept: {
         parameters: {
             query?: never;
@@ -17148,6 +20770,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Business"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyLegal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalIndex"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyLegalDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentType: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalDocument"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyLegalVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentType: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalDocument"];
                 };
             };
             default: components["responses"]["Error"];
@@ -17431,6 +21121,127 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountPrivacy"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyAcknowledge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcknowledgeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountPrivacy"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacySetAccountPermission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                purpose: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermissionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurposeState"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyRecords: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PermissionRecord"][] | null;
+                    };
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    privacyCreateRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivacyRequestInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequest"];
+                };
             };
             default: components["responses"]["Error"];
         };

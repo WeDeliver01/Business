@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { acceptRegistrationTerms, signIn } from "./helpers";
 
 // Invitations travel by email. The local stack delivers to Mailpit, whose API this test reads.
 const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8025";
@@ -40,6 +40,7 @@ test("an invited accountant registers from the email and lands in the business",
   await page.fill("#full_name", "Sipho Nkosi");
   await page.fill("#email", email);
   await page.fill("#password", "ledgers balance on fridays");
+  await acceptRegistrationTerms(page);
   await page.click("button[type=submit]");
 
   await page.waitForURL(/\/accept-invite\?token=/);

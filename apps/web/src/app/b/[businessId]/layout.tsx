@@ -3,6 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AccessBanner } from "@/components/billing/access-banner";
+import { PolicyBanner } from "@/components/privacy/policy-banner";
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
 import { ErrorNote, Skeleton } from "@/components/ui/feedback";
@@ -43,6 +44,7 @@ export default function BusinessLayout({ children }: { children: React.ReactNode
       <div className="min-w-0">
         <Topbar onMenu={() => setOpen(true)} />
         <AccessBanner />
+        <PolicyBanner />
         <main className="mx-auto max-w-[1400px] px-4 py-8 md:px-8 md:py-10">
           {business.isPending ? (
             <div className="grid gap-4"><Skeleton className="h-9 w-64" /><Skeleton className="h-40" /><Skeleton className="h-72" /></div>
