@@ -2,6 +2,7 @@
 import { ArrowLeft, ArrowRight, BadgeCheck, BookOpen, Briefcase, Check, ShoppingBag, Wallet } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
+import { roleLinks } from "./areas";
 import { DashboardMock, DrillMock, ProcurementMock, ReconcileMock, StoresMock } from "./mocks";
 
 /** Runs once when the element first scrolls into view. */
@@ -129,14 +130,34 @@ const roles = [
   },
 ];
 
+/** The tab whose #role-<slug> is in the address, so Solutions links open the right one. */
+function roleFromHash() {
+  const i = roleLinks.findIndex((r) => window.location.hash === `#role-${r.slug}`);
+  return i < 0 ? null : i;
+}
+
 export function RoleAccordion() {
   const [active, setActive] = useState(0);
+  useEffect(() => {
+    // Opening a role collapses the one above it, which moves the page; bring the opened role back into view after.
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    const sync = () => {
+      const i = roleFromHash();
+      if (i === null) return;
+      setActive(i);
+      clearTimeout(settle);
+      settle = setTimeout(() => document.getElementById(`role-${roleLinks[i]!.slug}`)?.scrollIntoView({ block: "start" }), 350);
+    };
+    const t = setTimeout(sync, 0);
+    window.addEventListener("hashchange", sync);
+    return () => { clearTimeout(t); clearTimeout(settle); window.removeEventListener("hashchange", sync); };
+  }, []);
   const role = roles[active]!;
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
       <div role="tablist" aria-label="Roles" aria-orientation="vertical" className="grid content-start">
         {roles.map((r, i) => (
-          <div key={r.name} className="border-b first:border-t">
+          <div key={r.name} id={`role-${roleLinks[i]!.slug}`} className="scroll-mt-28 border-b first:border-t">
             <button type="button" role="tab" id={`role-tab-${i}`} aria-selected={i === active} aria-controls="role-panel" onClick={() => setActive(i)}
               className="flex w-full items-center gap-3 py-4 text-left">
               <r.icon className={cn("size-5 transition-colors", i === active ? "text-on-tertiary-fixed-variant" : "text-muted-foreground")} />
