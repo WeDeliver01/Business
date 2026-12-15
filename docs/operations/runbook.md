@@ -83,7 +83,7 @@ deploy/deploy.sh ubuntu@203.0.113.10 business.example.co.za
 
 It sends the committed code (`git archive HEAD`, never `.env`) to `~/business-os`, keeps the previous release in `~/business-os.previous`, and runs `deploy/server-up.sh` there, which:
 
-1. On the first run writes `.env` with generated secrets (mode 600) and `PUBLIC_URL=https://<domain>`. Later runs keep it.
+1. On the first run writes `.env` with generated secrets (mode 600) and `PUBLIC_URL=https://<domain>`. Later runs keep it. If there is no `.env` but the server already has this project's database volume (an install started from another folder), it stops and prints the `cp` command for the `.env` that created that database: new secrets would not open it.
 2. Chooses how HTTPS is served and saves the choice as `COMPOSE_PROFILES` in `.env`. With ports 80 and 443 free it starts the `https` profile: Caddy with a Let's Encrypt certificate it renews itself. With another web server on them it leaves that server alone and prints the nginx or Caddy block that proxies to the app on `127.0.0.1:WEB_PORT`.
 3. Builds and starts the stack, waits for every health check, and checks the API, the web server and the certificate.
 
