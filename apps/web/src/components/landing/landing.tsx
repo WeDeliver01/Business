@@ -41,11 +41,7 @@ function Hero() {
       <Container guides={false}>
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
           <div className="relative z-10 max-w-[540px] pt-2">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/70 py-1 pl-1 pr-3 text-[13px] font-semibold text-on-tertiary-fixed">
-              <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">ZA</span>
-              Built for rand, SARS VAT, CIPC and POPIA
-            </p>
-            <h1 className="mt-6 text-balance text-[42px] font-semibold leading-[1.04] tracking-[-0.045em] text-foreground sm:text-[60px] lg:text-[58px]">
+            <h1 className="text-balance text-[42px] font-semibold leading-[1.04] tracking-[-0.045em] text-foreground sm:text-[60px] lg:text-[58px]">
               Run the business. Keep the books. Get funding&#8209;ready.
             </h1>
             <p className="mt-6 max-w-[500px] text-[18px] leading-[1.55] text-on-tertiary-fixed sm:text-[19px]">
