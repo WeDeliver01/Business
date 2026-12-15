@@ -67,6 +67,22 @@ See the [Cycle 1 gap matrix](cycle1-gap-matrix.md) for what is built.
 | 31 | Part payments and refunds | Only full payments are recorded; short payments and refunds are settled outside the system |
 | 32 | Hand a business to a new owner | Access follows the owners' memberships, so moving ownership should say what happens to access |
 
+## Privacy, financial intelligence and funding
+
+See the [assessment](assessment-intelligence-and-funding.md) for what is held back and why.
+
+| # | Item | Why |
+|---|---|---|
+| 40 | Counsel-approved legal wording | The seeded documents are a framework; the interest form, sharing and the marketplace stay closed until reviewed versions are published |
+| 41 | Enforce the retention schedule | Periods are recorded and shown but nothing deletes or anonymises data when a period ends |
+| 42 | Self-service access and deletion | Requests are tracked and answered by hand; an export of a person's data and an erasure workflow would meet the 30 days reliably (with backlog item 3) |
+| 43 | Methodology review of the health score | Model 1's weights and bands are a starting hypothesis; review, then activate a model with the reasons recorded |
+| 44 | Provider integrations (mode B) and embedded applications (mode C) | Only document sharing works; each funder's API needs its own `Integration`, after a data processing agreement |
+| 45 | Bank feeds | Would allow the `bank_connected` verification level and fresher figures |
+| 46 | Explanations written by AI over the engine's figures | Plain-language commentary on the deterministic metrics, never producing them |
+| 47 | Product analytics with its own notice | Usage measurement needs a purpose, a basis and an opt-out before it is collected |
+| 48 | Snapshots for large books | The engine computes on request; cache per business and as-of date if it gets slow |
+
 ## Done in this release
 
-Ledger with posting rules enforced by the database; tenancy by row-level security with a direct database test; invoicing, bills, payments and transactions; CSV statement import and reconciliation with suggestions; operations costing and depreciation; procurement from request to bill; deterministic forecasting with scenarios and accuracy; statements, VAT, ageing, profitability, break-even and snapshots; readiness with history and funding pack; roles and permissions; two-factor sign-in, sessions and audit log; SMTP email; containers, compose stack, CI with contract and documentation drift checks; browser tests for figures, reconciliation, onboarding, isolation and invitations.
+Ledger with posting rules enforced by the database; tenancy by row-level security with a direct database test; invoicing, bills, payments and transactions; CSV statement import and reconciliation with suggestions; operations costing and depreciation; procurement from request to bill; deterministic forecasting with scenarios and accuracy; statements, VAT, ageing, profitability, break-even and snapshots; readiness with history and funding pack; roles and permissions; two-factor sign-in, sessions and audit log; SMTP email; containers, compose stack, CI with contract and documentation drift checks; browser tests for figures, reconciliation, onboarding, isolation and invitations. Privacy and consent records with versioned legal documents, the financial intelligence engine and profile, coming-soon funding with the console funding desk and data governance, and the disclosure gate behind feature flags.

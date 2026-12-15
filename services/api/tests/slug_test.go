@@ -26,7 +26,7 @@ func TestBusinessSlugs(t *testing.T) {
 
 	// The same name again, by another owner, gets its own slug.
 	b := env.Client()
-	b.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": "second.karoo@example.co.za", "password": "correct horse battery staple", "full_name": "Second Karoo"}, nil)
+	b.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": "second.karoo@example.co.za", "password": "correct horse battery staple", "full_name": "Second Karoo", "accept_terms": true, "acknowledge_privacy": true, "acknowledge_future_services": true}, nil)
 	var other bizOut
 	b.Must(201, "POST", "/api/v1/businesses", map[string]any{"legal_name": "Karoo Leather (Pty) Ltd"}, &other)
 	if other.Slug == biz.Slug || !strings.HasPrefix(other.Slug, "karoo-leather-") {

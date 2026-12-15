@@ -16,6 +16,13 @@ export async function signIn(page: Page, email = DEMO.email, password = DEMO.pas
   return page.url().match(/\/b\/([a-z0-9-]{3,})/)![1];
 }
 
+/** Ticks the three required boxes on the registration form (terms, privacy, future services). */
+export async function acceptRegistrationTerms(page: Page) {
+  await page.check("#accept_terms");
+  await page.check("#acknowledge_privacy");
+  await page.check("#acknowledge_future_services");
+}
+
 /** "R 1 234.56", "-R 12.00", "R 1 004 730" (any space characters) to cents. */
 export function cents(text: string): number {
   const m = text.replace(/[\s  ]/g, "").match(/(-?)R(-?)([\d]+)(?:\.(\d{2}))?/);

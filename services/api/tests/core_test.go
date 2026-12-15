@@ -35,9 +35,9 @@ func TestAuthLifecycle(t *testing.T) {
 	if s := c.Do("POST", "/api/v1/auth/register", map[string]any{"email": "a@b.co.za", "password": "short", "full_name": "A"}, &e); s != 422 || e.Error.Fields["password"] == "" {
 		t.Fatalf("weak password accepted: %d %+v", s, e)
 	}
-	c.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": "Owner@Example.co.za", "password": "a long enough passphrase", "full_name": "Owner"}, nil)
+	c.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": "Owner@Example.co.za", "password": "a long enough passphrase", "full_name": "Owner", "accept_terms": true, "acknowledge_privacy": true, "acknowledge_future_services": true}, nil)
 	c.Must(200, "GET", "/api/v1/me", nil, nil)
-	c.Must(409, "POST", "/api/v1/auth/register", map[string]any{"email": "owner@example.co.za", "password": "a long enough passphrase", "full_name": "Owner"}, nil)
+	c.Must(409, "POST", "/api/v1/auth/register", map[string]any{"email": "owner@example.co.za", "password": "a long enough passphrase", "full_name": "Owner", "accept_terms": true, "acknowledge_privacy": true, "acknowledge_future_services": true}, nil)
 	c.Must(204, "POST", "/api/v1/auth/logout", nil, nil)
 	c.Must(401, "GET", "/api/v1/me", nil, nil)
 
@@ -70,7 +70,7 @@ func TestRefreshRotationDetectsReuse(t *testing.T) {
 			RefreshToken string `json:"refresh_token"`
 		} `json:"tokens"`
 	}
-	c.Must(201, "POST", "/api/v1/auth/register?tokens=body", map[string]any{"email": "r@example.co.za", "password": "a long enough passphrase", "full_name": "R"}, &res)
+	c.Must(201, "POST", "/api/v1/auth/register?tokens=body", map[string]any{"email": "r@example.co.za", "password": "a long enough passphrase", "full_name": "R", "accept_terms": true, "acknowledge_privacy": true, "acknowledge_future_services": true}, &res)
 	first := res.Tokens.RefreshToken
 	var next struct {
 		Tokens struct {

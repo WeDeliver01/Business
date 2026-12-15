@@ -45,7 +45,7 @@ const past = (d) => d <= TODAY;
 async function main() {
   // Sign up, or sign in if the demo user exists already.
   try {
-    const r = await call("POST", "/api/v1/auth/register?tokens=body", { email: EMAIL, password: PASSWORD, full_name: "Thandi Mokoena" }, [201]);
+    const r = await call("POST", "/api/v1/auth/register?tokens=body", { email: EMAIL, password: PASSWORD, full_name: "Thandi Mokoena", accept_terms: true, acknowledge_privacy: true, acknowledge_future_services: true }, [201]);
     token = r.tokens.access_token;
   } catch {
     const r = await call("POST", "/api/v1/auth/login?tokens=body", { email: EMAIL, password: PASSWORD });

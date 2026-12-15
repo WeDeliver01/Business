@@ -115,6 +115,9 @@ var tagInfo = []struct{ name, description string }{
 	{"forecasting", "Cash flow forecast, scenarios, snapshots and accuracy"},
 	{"procurement", "Supplier catalogue, landed-cost comparison, requests, quotes, orders, receipts and 3-way match"},
 	{"readiness", "Funding readiness score, assessments and the lender pack"},
+	{"privacy", "Legal documents, permission records, privacy requests and the Information Officer's governance tools"},
+	{"intelligence", "Financial intelligence: metrics with their data quality, the financial health assessment and funding readiness"},
+	{"funding", "Funding interest, opportunities, sharing authorisations, the disclosure gate and the funding desk"},
 	{"system", "Health probes and this document"},
 }
 

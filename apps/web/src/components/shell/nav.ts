@@ -1,7 +1,8 @@
-import { Banknote, BarChart3, Boxes, Briefcase, Calculator, CheckSquare, ClipboardCheck, ClipboardList, FileStack, FileText, Gauge, Handshake, History, Inbox, Landmark, LineChart, ListChecks, Receipt, Settings, ShoppingBag, ShoppingCart, Truck, type LucideIcon, Users, Wallet, Workflow, Wrench } from "lucide-react";
+import { Activity, Banknote, BarChart3, Boxes, Briefcase, Calculator, CheckSquare, ClipboardCheck, ClipboardList, FileStack, FileText, Gauge, HandCoins, Handshake, History, Inbox, Landmark, LineChart, ListChecks, Receipt, Settings, ShoppingBag, ShoppingCart, Truck, type LucideIcon, Users, Wallet, Workflow, Wrench } from "lucide-react";
 
 export type Workspace = "business" | "finance";
-export type NavItem = { href: string; label: string; icon: LucideIcon; perms: string[]; exact?: boolean };
+/** badge "soon" shows "Coming soon" until the funding marketplace is switched on. */
+export type NavItem = { href: string; label: string; icon: LucideIcon; perms: string[]; exact?: boolean; badge?: "soon" };
 export type NavGroup = { label?: string; items: NavItem[] };
 
 /**
@@ -36,6 +37,9 @@ export const businessNav: NavGroup[] = [
     { href: "/documents", label: "Documents", icon: FileStack, perms: ["documents.view"] },
     { href: "/insights", label: "Performance", icon: BarChart3, perms: ["dashboard.view"] },
   ] },
+  { label: "Growth", items: [
+    { href: "/funding", label: "Funding Opportunities", icon: HandCoins, perms: ["funding.view"], badge: "soon" },
+  ] },
 ];
 
 /**
@@ -60,6 +64,7 @@ export const financeNav: NavGroup[] = [
   { label: "Reporting", items: [
     { href: "/finance/reports", label: "Financial reports", icon: BarChart3, perms: ["reports.view"] },
     { href: "/finance/forecasting", label: "Forecasting", icon: LineChart, perms: ["forecasts.view"] },
+    { href: "/finance/profile", label: "Financial profile", icon: Activity, perms: ["intelligence.view"] },
     { href: "/finance/readiness", label: "Financial readiness", icon: ClipboardList, perms: ["readiness.view"] },
   ] },
 ];

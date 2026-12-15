@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { acceptRegistrationTerms } from "./helpers";
 
 // Membership: a new owner is on a 14-day trial, presses Pay for membership to get an EFT
 // invoice with a reference, can open and print that invoice, and can withdraw it.
@@ -9,6 +10,7 @@ test("a new owner sees the trial, issues an EFT invoice and cancels it", async (
   await page.fill("#full_name", "Thandiwe Mokoena");
   await page.fill("#email", email);
   await page.fill("#password", "a long walk to the harbour");
+  await acceptRegistrationTerms(page);
   await page.click("button[type=submit]");
   await page.waitForURL(/\/businesses\/new/);
   await page.fill("#legal_name", "Mokoena Catering (Pty) Ltd");

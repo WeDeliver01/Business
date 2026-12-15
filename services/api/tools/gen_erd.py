@@ -35,6 +35,12 @@ DOMAINS = [
      ["users", "memberships", "membership_invoices", "membership_payments"]),
     ("Platform console", "Every console and command-line action by a platform admin, append-only; actions on a business are also written to its audit_logs.",
      ["platform_audit", "users", "businesses"]),
+    ("Privacy and data governance", "Versioned legal documents whose published wording never changes, and an append-only record of every acknowledgement and permission decision. Requests, incidents and retention are the Information Officer's.",
+     ["legal_documents", "legal_document_notices", "processing_purposes", "permission_records", "privacy_requests", "security_incidents", "retention_rules", "users", "businesses"]),
+    ("Financial intelligence", "A versioned score model and recorded assessments. Figures are calculated from journal lines per request; an assessment stores its result as calculated.",
+     ["health_score_models", "financial_health_assessments", "businesses"]),
+    ("Funding", "Providers and opportunities are global; interests, events, sharing authorisations and disclosure logs are tenant rows. Nothing is disclosed without an active authorisation, and every attempt is logged.",
+     ["funding_providers", "funding_opportunities", "funding_interests", "funding_interest_events", "data_sharing_authorisations", "data_disclosure_logs", "legal_documents", "businesses"]),
 ]
 
 def query(url, sql):

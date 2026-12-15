@@ -182,7 +182,7 @@ func (e *Env) Signup(name string, vat bool) *Client {
 	e.T.Helper()
 	c := e.Client()
 	email := strings.ToLower(strings.ReplaceAll(name, " ", ".")) + "@example.co.za"
-	c.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": email, "password": "correct horse battery staple", "full_name": name}, nil)
+	c.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": email, "password": "correct horse battery staple", "full_name": name, "accept_terms": true, "acknowledge_privacy": true, "acknowledge_future_services": true}, nil)
 	body := map[string]any{"legal_name": name + " (Pty) Ltd", "vat_registered": vat}
 	if vat {
 		body["vat_number"] = "4123456789"
@@ -250,7 +250,7 @@ func (e *Env) Invite(owner *Client, name, role string) *Client {
 	}
 	token := strings.Fields(msg.Text[i+len("token="):])[0]
 	c := e.Client()
-	c.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": email, "password": "correct horse battery staple", "full_name": name}, nil)
+	c.Must(201, "POST", "/api/v1/auth/register", map[string]any{"email": email, "password": "correct horse battery staple", "full_name": name, "accept_terms": true, "acknowledge_privacy": true, "acknowledge_future_services": true}, nil)
 	c.Must(200, "POST", "/api/v1/invitations/accept", map[string]any{"token": token}, nil)
 	c.Biz = owner.Biz
 	return c

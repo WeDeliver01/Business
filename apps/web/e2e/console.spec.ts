@@ -18,7 +18,7 @@ test("platform console: two-step door, payments desk, membership and log", async
   const ownerCtx = await browser.newContext({ baseURL });
   const owner = await ownerCtx.newPage();
   const name = `Console Test ${n}`;
-  expect((await owner.request.post("/api/v1/auth/register", { headers, data: { email: `owner${n}@example.co.za`, password, full_name: `Console Owner ${n}` } })).status()).toBe(201);
+  expect((await owner.request.post("/api/v1/auth/register", { headers, data: { email: `owner${n}@example.co.za`, password, full_name: `Console Owner ${n}`, accept_terms: true, acknowledge_privacy: true, acknowledge_future_services: true } })).status()).toBe(201);
   expect((await owner.request.post("/api/v1/businesses", { headers, data: { legal_name: `${name} (Pty) Ltd` } })).status()).toBe(201);
   const issued = await owner.request.post("/api/v1/me/billing/invoices", { headers, data: { kind: "monthly" } });
   expect(issued.status()).toBe(201);
@@ -26,7 +26,7 @@ test("platform console: two-step door, payments desk, membership and log", async
 
   // The admin's account, granted from the command line.
   const adminEmail = `admin${n}@example.co.za`;
-  expect((await page.request.post("/api/v1/auth/register", { headers, data: { email: adminEmail, password, full_name: "Console Admin" } })).status()).toBe(201);
+  expect((await page.request.post("/api/v1/auth/register", { headers, data: { email: adminEmail, password, full_name: "Console Admin", accept_terms: true, acknowledge_privacy: true, acknowledge_future_services: true } })).status()).toBe(201);
   execSync(`${grant} ${adminEmail}`, { stdio: "pipe" });
 
   await page.goto("/admin");

@@ -11,7 +11,9 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/billing"
 	"github.com/wedeliver01/business-os/services/api/internal/business"
 	"github.com/wedeliver01/business-os/services/api/internal/console"
+	"github.com/wedeliver01/business-os/services/api/internal/funding"
 	"github.com/wedeliver01/business-os/services/api/internal/identity"
+	"github.com/wedeliver01/business-os/services/api/internal/intelligence"
 	"github.com/wedeliver01/business-os/services/api/internal/ledger"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/authz"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/config"
@@ -19,6 +21,7 @@ import (
 	"github.com/wedeliver01/business-os/services/api/internal/platform/httpx"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/mailer"
 	"github.com/wedeliver01/business-os/services/api/internal/platform/ratelimit"
+	"github.com/wedeliver01/business-os/services/api/internal/privacy"
 	"github.com/wedeliver01/business-os/services/api/internal/stores"
 )
 
@@ -44,6 +47,10 @@ func New(d Deps) (http.Handler, error) {
 	bizH := business.NewHandler(d.DB, bizSvc)
 	led := ledger.NewService()
 	consoleH := console.NewHandler(d.DB, d.Config, bizSvc, d.Mailer)
+	privSvc := privacy.NewService(d.DB, d.Config, d.Mailer)
+	privH := privacy.NewHandler(d.DB, privSvc)
+	intelH := intelligence.NewHandler(d.DB)
+	fundH := funding.NewHandler(d.DB, funding.NewService(d.DB, d.Config, d.Mailer, privSvc))
 
 	modules := []Module{
 		ledger.NewHandler(d.DB, led),
@@ -61,6 +68,7 @@ func New(d Deps) (http.Handler, error) {
 	if d.Jobs != nil {
 		go storesH.Service().Run(d.Jobs)
 		go billH.Service().Run(d.Jobs)
+		go privSvc.Run(d.Jobs)
 	}
 
 	userLimiter := ratelimit.New(600, 120)
@@ -82,6 +90,7 @@ func New(d Deps) (http.Handler, error) {
 			_, _ = w.Write(openapi.JSON)
 		})
 		idH.PublicRoutes(r)
+		privH.PublicRoutes(r)   // legal documents are readable before signing up
 		storesH.PublicRoutes(r) // custom stores push orders with their own key, not a session
 		r.Group(func(r chi.Router) {
 			r.Use(idH.Middleware)
@@ -89,15 +98,22 @@ func New(d Deps) (http.Handler, error) {
 			idH.Routes(r)
 			bizH.UserRoutes(r)
 			billH.UserRoutes(r)
+			privH.UserRoutes(r)
 			// The platform console: platform admins on a second-factor session only.
 			r.Route("/admin", func(r chi.Router) {
 				r.Use(consoleH.Gate)
 				consoleH.AdminRoutes(r)
 				billH.AdminRoutes(r)
+				privH.AdminRoutes(r)
+				intelH.AdminRoutes(r)
+				fundH.AdminRoutes(r)
 			})
 			r.Route("/businesses/{businessID}", func(r chi.Router) {
 				r.Use(bizSvc.Membership)
 				bizH.Routes(r)
+				privH.Routes(r)
+				intelH.Routes(r)
+				fundH.Routes(r)
 				for _, m := range modules {
 					m.Routes(r)
 				}
