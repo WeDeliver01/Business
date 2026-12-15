@@ -2,12 +2,12 @@ import {
   Banknote, BookCheck, Building2, Check, FileText, Fingerprint, KeyRound, Landmark, Lock, Receipt, ScrollText, ShieldCheck, ShoppingCart, Store,
   UserPlus, Users,
 } from "lucide-react";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { type Area, areaHref, businessAreas, developerLinks, financeAreas, roleHref, roleLinks } from "./areas";
 import { JourneyCarousel, RoleAccordion, StatsBand } from "./interactive";
 import { DashboardMock, DrillMock, ForecastMock, Frame, InvoiceMock, ProcurementMock, ReadinessMock, ReconcileMock, StoresMock, VatMock } from "./mocks";
 import { LandingNav } from "./nav";
-import { ArrowLink, Container, Eyebrow, Pill, SectionTitle, Wordmark } from "./primitives";
+import { Anchor, ArrowLink, Container, Eyebrow, Pill, SectionTitle, Wordmark } from "./primitives";
 import { HeroRibbons } from "./ribbons";
 
 /*
@@ -22,6 +22,7 @@ export function Landing() {
         <Hero />
         <Marquee />
         <Platform />
+        <Areas />
         <Stats />
         <Roles />
         <Journeys />
@@ -143,6 +144,43 @@ function Platform() {
             </p>
             <div className="relative mt-6"><Pill href="/register" variant="sand">Start free trial</Pill></div>
           </article>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+function AreaList({ heading, lead, areas }: { heading: string; lead: string; areas: Area[] }) {
+  return (
+    <div>
+      <h3 className="text-[22px] font-semibold tracking-[-0.02em]">{heading}</h3>
+      <p className="mt-2 text-[15px] text-muted-foreground">{lead}</p>
+      <ul className="mt-6 border-t">
+        {areas.map((a) => (
+          <li key={a.slug} id={areaHref(a).slice(1)}
+            className="flex scroll-mt-28 gap-4 border-b px-3 py-5 transition-colors duration-700 -mx-3 target:rounded-lg target:bg-accent">
+            <span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent text-on-tertiary-fixed"><a.icon className="size-4" /></span>
+            <div>
+              <h4 className="text-[16px] font-semibold">{a.title}</h4>
+              <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{a.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Areas() {
+  return (
+    <section id="areas" className="relative scroll-mt-20 pb-20 sm:pb-28">
+      <Container>
+        <Eyebrow>Everything in the box</Eyebrow>
+        <SectionTitle className="mt-3" lead="Every area, for one price."
+          rest="Members get all of it, for every business they own and everyone they invite. Settings, team, roles, two-factor sign-in and the audit log are shared by both workspaces." />
+        <div className="mt-14 grid gap-14 lg:grid-cols-2 lg:gap-16">
+          <AreaList heading="Business management" lead="Where the business is run day to day." areas={businessAreas} />
+          <AreaList heading="Financial management" lead="The accounting system inside it." areas={financeAreas} />
         </div>
       </Container>
     </section>
@@ -310,7 +348,7 @@ function Developers() {
           </div>
         </div>
         <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <div className="overflow-hidden rounded-xl bg-[#0d1626] ring-1 ring-white/10">
+          <div id="push-api" className="scroll-mt-28 overflow-hidden rounded-xl bg-[#0d1626] ring-1 ring-white/10">
             <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
               <span className="flex gap-1.5" aria-hidden>{[0, 1, 2].map((i) => <span key={i} className="size-2 rounded-full bg-white/20" />)}</span>
               <span className="ml-2 text-[12px] font-semibold text-white/60">Push an order</span>
@@ -322,7 +360,7 @@ function Developers() {
 {"received": 1, "saved": 1, "new": 1, "changed": 0,
  "entries_posted": 1, "problems": []}`}</pre>
           </div>
-          <div className="grid content-start gap-8">
+          <div id="store-limits" className="grid scroll-mt-28 content-start gap-8">
             <div>
               <h3 className="text-[17px] font-semibold">Plain limits.</h3>
               <p className="mt-1.5 text-[15px] leading-relaxed text-white/65">Unknown fields are refused, so a typo is never silently ignored. Orders with a problem come back with their position and reason, and the rest are saved.</p>
@@ -337,7 +375,7 @@ function Developers() {
             </dl>
           </div>
         </div>
-        <div className="mt-16 grid gap-4 md:grid-cols-3">
+        <div id="store-sources" className="mt-16 grid scroll-mt-28 gap-4 md:grid-cols-3">
           {paths.map(([Icon, t, d]) => (
             <div key={t} className="rounded-2xl bg-white/[0.05] p-6 ring-1 ring-white/10">
               <Icon className="size-5 text-tertiary-fixed" />
@@ -345,7 +383,7 @@ function Developers() {
             </div>
           ))}
         </div>
-        <div id="security" className="mt-20 scroll-mt-24 border-t border-white/10 pt-14">
+        <div id="security" className="mt-20 scroll-mt-28 border-t border-white/10 pt-14">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div>
               <Eyebrow className="text-tertiary-fixed">Security</Eyebrow>
@@ -434,10 +472,10 @@ function PriceCard({ label, price, unit, text, featured }: { label: string; pric
 
 function Footer() {
   const cols: [string, [string, string][]][] = [
-    ["Business", [["Overview", "#platform"], ["Customers and pipeline", "#platform"], ["Work and people", "#platform"], ["Operations", "#platform"], ["Online stores", "#developers"]]],
-    ["Finance", [["Invoices and bills", "#platform"], ["Banking and reconciliation", "#platform"], ["Accounting and VAT", "#south-africa"], ["Reports and forecasting", "#platform"], ["Financial readiness", "#readiness"]]],
-    ["Solutions", [["Owners", "#roles"], ["Bookkeepers", "#roles"], ["Accountants", "#roles"], ["Procurement", "#roles"], ["Online sellers", "#roles"]]],
-    ["Platform", [["Pricing", "#pricing"], ["Security", "#security"], ["Store push API", "#developers"], ["Made for South Africa", "#south-africa"]]],
+    ["Business", businessAreas.map((x) => [x.title, areaHref(x)] as [string, string])],
+    ["Finance", financeAreas.map((x) => [x.title, areaHref(x)] as [string, string])],
+    ["Solutions", roleLinks.map((r) => [r.title, roleHref(r.slug)] as [string, string])],
+    ["Platform", [["Pricing", "#pricing"], ["Made for South Africa", "#south-africa"], ...developerLinks.map((d) => [d.title, d.href] as [string, string])]],
     ["Account", [["Sign in", "/login"], ["Create an account", "/register"], ["Forgot password", "/forgot-password"]]],
   ];
   return (
@@ -453,7 +491,7 @@ function Footer() {
               <p className="text-sm font-semibold">{h}</p>
               <ul className="mt-4 grid gap-2.5">
                 {links.map(([l, href]) => (
-                  <li key={l}><Link href={href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">{l}</Link></li>
+                  <li key={l}><Anchor href={href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">{l}</Anchor></li>
                 ))}
               </ul>
             </div>

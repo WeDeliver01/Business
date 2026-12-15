@@ -21,6 +21,13 @@ function Guides() {
   );
 }
 
+/** A plain anchor for in-page targets (#...), so the browser scrolls and sets the hash; Next's Link for routes. */
+export function Anchor({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
+  return href.startsWith("#")
+    ? <a href={href} className={className}>{children}</a>
+    : <Link href={href} className={className}>{children}</Link>;
+}
+
 /** The chevron that grows a stem on hover, the way the arrow on a link starts to move. */
 export function HoverArrow({ className }: { className?: string }) {
   return (
@@ -43,19 +50,19 @@ export function Pill({ href, variant = "primary", className, children }: {
   href: string; variant?: keyof typeof pill; className?: string; children: React.ReactNode;
 }) {
   return (
-    <Link href={href} className={cn("group/arrow inline-flex h-10 items-center rounded-full px-[18px] text-[15px] font-semibold transition-colors", pill[variant], className)}>
+    <Anchor href={href} className={cn("group/arrow inline-flex h-10 items-center rounded-full px-[18px] text-[15px] font-semibold transition-colors", pill[variant], className)}>
       {children}
       <HoverArrow />
-    </Link>
+    </Anchor>
   );
 }
 
 export function ArrowLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className={cn("group/arrow inline-flex items-center text-[15px] font-semibold text-on-tertiary-fixed-variant hover:text-foreground", className)}>
+    <Anchor href={href} className={cn("group/arrow inline-flex items-center text-[15px] font-semibold text-on-tertiary-fixed-variant hover:text-foreground", className)}>
       {children}
       <HoverArrow />
-    </Link>
+    </Anchor>
   );
 }
 
