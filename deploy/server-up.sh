@@ -55,6 +55,28 @@ env_get() { sed -n "s/^$1=//p" .env | tail -1; }
 free_port() { local p="$1"; while port_in_use "$p"; do p=$((p + 1)); done; echo "$p"; }
 
 # Configuration. Secrets are generated once and never printed.
+# New secrets cannot open a database that already exists: Postgres keeps the passwords it was
+# created with, and APP_ENCRYPTION_KEY is needed to read the two-factor seeds stored in it. So
+# with no .env here but this project's database volume on the server, stop and point at the
+# .env that created it instead of writing new secrets.
+project="$(sed -n 's/^name: *//p' compose.yaml | head -1)"
+project="${COMPOSE_PROJECT_NAME:-${project:-$(basename "$PWD")}}"
+if [[ ! -f .env ]] && "${DOCKER[@]}" volume inspect "${project}_pgdata" >/dev/null 2>&1; then
+  origin="$("${DOCKER[@]}" ps -a --filter "label=com.docker.compose.project=$project" \
+    --format '{{.Label "com.docker.compose.project.working_dir"}}' 2>/dev/null | grep -vx "$PWD" | head -1 || true)"
+  {
+    echo "Stopped: there is no .env in $PWD, but the database volume ${project}_pgdata already exists."
+    echo "New secrets would not match the passwords and encryption key that database was set up with."
+    if [[ -n "$origin" && -f "$origin/.env" ]]; then
+      echo "The running install was started from $origin. Copy its .env here and run this again:"
+      echo "  cp -p '$origin/.env' '$PWD/.env'"
+    else
+      echo "Copy the .env that created that database into $PWD (or restore it from deploy/backup.sh), then run this again."
+    fi
+    echo "Only for a deliberate fresh start, after a backup: docker volume rm ${project}_pgdata (this deletes the data)."
+  } >&2
+  exit 1
+fi
 if [[ ! -f .env ]]; then
   say "Writing .env with new secrets"
   web_port="$(free_port 3000)"
