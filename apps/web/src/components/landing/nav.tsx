@@ -3,22 +3,13 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { areaHref, businessAreas, developerLinks, financeAreas, roleHref, roleLinks } from "./areas";
+import { developerLinks, roleHref, roleLinks } from "./areas";
 import { ArrowLink, Pill, Wordmark } from "./primitives";
 
 type Item = { icon: React.ComponentType<{ className?: string }>; title: string; text: string; href: string };
 type NavMenu = { label: string; groups: { heading: string; items: Item[] }[]; width: string };
 
 const menus: NavMenu[] = [
-  {
-    label: "Product",
-    width: "w-[980px] max-w-[calc(100vw-2rem)]",
-    groups: [
-      { heading: "Business management", items: businessAreas.map((a) => ({ icon: a.icon, title: a.title, text: a.short, href: areaHref(a) })) },
-      { heading: "Money and books", items: financeAreas.slice(0, 6).map((a) => ({ icon: a.icon, title: a.title, text: a.short, href: areaHref(a) })) },
-      { heading: "Accounting and reporting", items: financeAreas.slice(6).map((a) => ({ icon: a.icon, title: a.title, text: a.short, href: areaHref(a) })) },
-    ],
-  },
   {
     label: "Solutions",
     width: "w-[400px]",
@@ -61,7 +52,7 @@ export function LandingNav() {
 
         <ul className="hidden items-center lg:flex" onMouseLeave={hide}>
           {menus.map((m) => (
-            <li key={m.label} className={m.groups.length > 1 ? "" : "relative"} onMouseEnter={() => show(m.label)}>
+            <li key={m.label} className="relative" onMouseEnter={() => show(m.label)}>
               <button type="button" aria-expanded={open === m.label} aria-haspopup="true"
                 onClick={() => setOpen(open === m.label ? null : m.label)} onFocus={() => show(m.label)}
                 className={cn("rounded-full px-3.5 py-2 text-[15px] font-semibold transition-colors", open === m.label ? "text-on-tertiary-fixed-variant" : "text-foreground")}>
@@ -70,9 +61,8 @@ export function LandingNav() {
               <div className={cn("absolute left-1/2 top-full pt-3 transition-[opacity,transform] duration-200",
                 open === m.label ? "visible -translate-x-1/2 opacity-100" : "invisible -translate-x-1/2 translate-y-1 opacity-0")}
                 onMouseEnter={() => show(m.label)}>
-                {m.groups.length === 1 && <span aria-hidden className="absolute left-1/2 top-[7px] size-3 -translate-x-1/2 rotate-45 rounded-[2px] bg-white shadow-[-1px_-1px_0_rgb(3_8_19/0.06)]" />}
-                <div className={cn("relative grid gap-8 rounded-xl bg-white p-7 shadow-[0_24px_48px_-12px_rgb(3_8_19/0.18),0_0_0_1px_rgb(3_8_19/0.05)]", m.width,
-                  m.groups.length > 1 && "grid-cols-3")}>
+                <span aria-hidden className="absolute left-1/2 top-[7px] size-3 -translate-x-1/2 rotate-45 rounded-[2px] bg-white shadow-[-1px_-1px_0_rgb(3_8_19/0.06)]" />
+                <div className={cn("relative grid gap-8 rounded-xl bg-white p-7 shadow-[0_24px_48px_-12px_rgb(3_8_19/0.18),0_0_0_1px_rgb(3_8_19/0.05)]", m.width)}>
                   {m.groups.map((g) => (
                     <div key={g.heading}>
                       <p className="label-caps mb-3 text-[11px] text-muted-foreground">{g.heading}</p>
