@@ -91,6 +91,43 @@ Before the first run, point the domain's A record at the server's public IP and 
 
 `deploy/backup.sh` on the server writes the database, the documents and `.env` to `~/business-os-backups` and keeps the last 14; its header has the cron line. Copy those backups off the server.
 
+### From GitHub Actions
+
+The **Deploy** workflow runs the same `deploy/deploy.sh` from GitHub, so a deploy needs no machine with SSH access. Start it from the Actions tab: Deploy, Run workflow, branch `main`. It deploys the commit at the head of `main`, refuses one whose CI has not passed, and finishes by loading `https://<domain>/login`. Only one deploy runs at a time.
+
+One-time setup, from a machine that already deploys with `deploy/deploy.sh` (Git Bash on Windows works):
+
+1. Make a key for GitHub alone, with no passphrase, and let it log in to the server:
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C github-deploy -f github-deploy
+   ```
+
+   ```bash
+   ssh-copy-id -i github-deploy.pub ubuntu@203.0.113.10
+   ```
+
+   Without `ssh-copy-id`, append `github-deploy.pub` to `~/.ssh/authorized_keys` on the server. The login must reach Docker without a password (it is in the `docker` group, or has passwordless sudo): the workflow has no terminal to type one into.
+2. Copy the server's host key from this machine's `known_hosts`, which you already trust:
+
+   ```bash
+   ssh-keygen -F 203.0.113.10
+   ```
+
+   Use the lines it prints that do not start with `#`. If it prints nothing, read the key on the server itself (`cat /etc/ssh/ssh_host_ed25519_key.pub`) and write it as `203.0.113.10 ssh-ed25519 AAAA...`.
+3. In the repository's Settings, Environments, create `production` (add yourself as a required reviewer if every deploy should wait for approval) and add:
+
+   | Kind | Name | Value |
+   |---|---|---|
+   | Secret | `DEPLOY_SSH_KEY` | the whole of the `github-deploy` file (the private key) |
+   | Secret | `DEPLOY_KNOWN_HOSTS` | the line or lines from step 2 |
+   | Variable | `DEPLOY_TARGET` | the login and server, such as `ubuntu@203.0.113.10` |
+   | Variable | `DEPLOY_DOMAIN` | the site's host name, such as `business.example.co.za` |
+
+   Then delete the local `github-deploy` file: the private key now lives only in the secret. To revoke it, remove its line (it ends in `github-deploy`) from the server's `authorized_keys`.
+
+The server must accept SSH on port 22 from GitHub's runners. The workflow never passes `--demo`.
+
 ### Other platforms
 
 The compose file is a complete single-host deployment. Elsewhere:
