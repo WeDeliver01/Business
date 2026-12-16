@@ -30,7 +30,7 @@ To put it on a server with HTTPS, from a machine that can SSH to it:
 deploy/deploy.sh ubuntu@203.0.113.10 business.example.co.za
 ```
 
-See the [runbook](docs/operations/runbook.md#one-server-over-ssh) for what it does, DNS and backups.
+See the [runbook](docs/operations/runbook.md#one-server-over-ssh) for what it does, DNS and backups, and for deploying [from GitHub Actions](docs/operations/runbook.md#from-github-actions) instead.
 
 ## What is in the box
 
