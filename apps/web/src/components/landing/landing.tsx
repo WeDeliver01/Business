@@ -37,7 +37,7 @@ export function Landing() {
 
 function Hero() {
   return (
-    <section className="relative pb-[300px] pt-[112px] sm:pb-[320px] lg:min-h-[980px] lg:pb-40 lg:pt-[148px]">
+    <section className="relative pb-[calc(152px+21.3vw)] pt-[112px] sm:pb-[320px] lg:min-h-[980px] lg:pb-40 lg:pt-[148px]">
       <HeroRibbons />
       <Container guides={false}>
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
@@ -55,9 +55,10 @@ function Hero() {
             </div>
             <p className="mt-4 text-sm text-on-tertiary-fixed-variant">14 days free with everything. Then R99 a month, or R1999 once.</p>
           </div>
-          <div className="relative hidden pt-2 sm:block lg:-mr-24 lg:pt-6">
+          <div className="relative hidden pt-2 sm:block lg:pt-6 xl:-mr-24">
             <div className="hero-float"><DashboardMock /></div>
-            <ReadinessMock className="hero-float-late absolute -bottom-16 -left-6 lg:-left-12" />
+            {/* Hangs below the dashboard, overlapping only its bottom padding, so no text sits under it. */}
+            <ReadinessMock className="hero-float-late absolute -left-6 top-[calc(100%-12px)] lg:left-6" />
           </div>
         </div>
       </Container>
@@ -472,8 +473,6 @@ function PriceCard({ label, price, unit, text, featured }: { label: string; pric
 
 function Footer() {
   const cols: [string, [string, string][]][] = [
-    ["Business", businessAreas.map((x) => [x.title, areaHref(x)] as [string, string])],
-    ["Finance", financeAreas.map((x) => [x.title, areaHref(x)] as [string, string])],
     ["Solutions", roleLinks.map((r) => [r.title, roleHref(r.slug)] as [string, string])],
     ["Platform", [["Pricing", "#pricing"], ["Made for South Africa", "#south-africa"], ...developerLinks.map((d) => [d.title, d.href] as [string, string])]],
     ["Account", [["Sign in", "/login"], ["Create an account", "/register"], ["Forgot password", "/forgot-password"]]],
@@ -481,7 +480,7 @@ function Footer() {
   return (
     <footer className="border-t bg-background">
       <Container className="py-16">
-        <div className="grid gap-10 md:grid-cols-[minmax(0,2fr)_repeat(5,minmax(0,1fr))]">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
           <div>
             <Wordmark />
             <p className="mt-4 max-w-[240px] text-sm leading-relaxed text-muted-foreground">The financial operating system for small and medium businesses.</p>
