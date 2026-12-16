@@ -28,16 +28,16 @@ test("a new owner sees the trial, issues an EFT invoice and cancels it", async (
   await expect(page.getByText(/R\s1\s999\.00/).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Pay for membership" }).click();
-  const heading = page.getByRole("heading", { name: /Pay invoice MYB\d{6} by EFT/ });
+  const heading = page.getByRole("heading", { name: /Pay invoice MMB\d{6} by EFT/ });
   await expect(heading).toBeVisible();
-  const number = (await heading.textContent())!.match(/MYB\d{6}/)![0];
+  const number = (await heading.textContent())!.match(/MMB\d{6}/)![0];
   await expect(page.getByRole("link", { name: number })).toBeVisible();
 
   // The invoice opens as a printable document.
   await page.getByRole("link", { name: "View invoice" }).click();
   await expect(page).toHaveURL(/\/billing\/invoices\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("article", { name: `Invoice ${number}` })).toBeVisible();
-  await expect(page.getByText("Mind your Business membership: one month")).toBeVisible();
+  await expect(page.getByText("Mind my Business membership: one month")).toBeVisible();
   await expect(page.getByText("Thandiwe Mokoena")).toBeVisible();
   await page.getByRole("link", { name: "Membership and billing" }).click();
   await expect(page).toHaveURL(/\/billing$/);

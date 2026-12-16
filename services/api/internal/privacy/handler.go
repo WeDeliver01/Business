@@ -546,7 +546,7 @@ func (s *Service) CreateRequest(ctx context.Context, in PrivacyRequestInput) (*P
 	e.Panels = []mailer.Panel{{Rows: []mailer.Row{{Label: "Reference", Value: out.Reference, Mono: true}, {Label: "Request", Value: kindLabels[out.Kind]}}}}
 	s.send(ctx, e.Message(out.UserEmail, "Privacy request "+out.Reference+" received"))
 	if to := s.cfg.PrivacyEmail; to != "" {
-		n := mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + to + ", the Information Officer's address for Mind your Business."}
+		n := mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + to + ", the Information Officer's address for Mind my Business."}
 		n.Eyebrow = "Information Officer"
 		n.Title = "New privacy request"
 		n.Lead = []string{"A " + strings.ToLower(kindLabels[out.Kind]) + " request is due by " + out.DueAt.In(sast).Format("2 January 2006") + "."}

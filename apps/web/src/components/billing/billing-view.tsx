@@ -97,7 +97,7 @@ function StatusCard({ m }: { m: Membership }) {
   return (
     <Card>
       <CardHeader>
-        <div><CardTitle>Membership</CardTitle><CardDescription>Everything in Mind your Business, for every business you own and the people you invite.</CardDescription></div>
+        <div><CardTitle>Membership</CardTitle><CardDescription>Everything in Mind my Business, for every business you own and the people you invite.</CardDescription></div>
         <Badge tone={statusTone[m.status as keyof typeof statusTone] ?? "neutral"}>{statusLabel[m.status] ?? m.status}</Badge>
       </CardHeader>
       <CardContent className="grid gap-3 text-sm">

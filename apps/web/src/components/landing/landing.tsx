@@ -498,7 +498,7 @@ function Footer() {
           ))}
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t pt-8 text-[13px] text-muted-foreground">
-          <p>© 2026 Mind your Business</p>
+          <p>© 2026 Mind my Business</p>
           <p>Prices in South African rand.</p>
         </div>
       </Container>

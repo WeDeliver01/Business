@@ -76,7 +76,7 @@ function Register() {
             I have read the <DocLink type="privacy_policy">Privacy Policy</DocLink>{version("privacy_policy") && <> (version {version("privacy_policy")})</>} and understand how my information is used.
           </Check>
           <Check id="acknowledge_future_services" error={errors.acknowledge_future_services?.message} {...form.register("acknowledge_future_services")}>
-            I understand that Mind your Business intends to offer financial assessments and optional funding opportunities through participating financial institutions, and that my business information will not be shared with them without my specific authorisation (<DocLink type="financial_intelligence_disclosure">read the disclosure</DocLink>).
+            I understand that Mind my Business intends to offer financial assessments and optional funding opportunities through participating financial institutions, and that my business information will not be shared with them without my specific authorisation (<DocLink type="financial_intelligence_disclosure">read the disclosure</DocLink>).
           </Check>
           <Check id="marketing_opt_in" {...form.register("marketing_opt_in")}>
             Email me about new financial intelligence features and funding opportunities. Optional; change it any time in Settings.

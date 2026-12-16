@@ -24,7 +24,7 @@ type SMTP struct {
 	Port     int
 	Username string
 	Password string
-	From     string // "Mind your Business <no-reply@example.co.za>"
+	From     string // "Mind my Business <no-reply@example.co.za>"
 	Timeout  time.Duration
 }
 

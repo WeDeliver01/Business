@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { Landing } from "@/components/landing/landing";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mind your Business: run the business, keep the books, get funding-ready" },
+  title: { absolute: "Mind my Business: run the business, keep the books, get funding-ready" },
   description:
     "Customers, work, people, stock and money in one place, with double-entry books underneath. Built for South African businesses: rand, SARS VAT, CIPC and POPIA. 14 days free, then R99 a month.",
   robots: { index: true, follow: true },

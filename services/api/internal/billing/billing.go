@@ -417,9 +417,9 @@ func (s *Service) Issue(ctx context.Context, uid uuid.UUID, in IssueInput) (*Inv
 		if row.Name != nil {
 			name = *row.Name
 		}
-		total, desc := MonthlyPriceCents, "Mind your Business membership: one month"
+		total, desc := MonthlyPriceCents, "Mind my Business membership: one month"
 		if in.Kind == "lifetime" {
-			total, desc = LifetimePriceCents, "Mind your Business membership: lifetime access"
+			total, desc = LifetimePriceCents, "Mind my Business membership: lifetime access"
 		}
 		seller := s.seller()
 		vat := int64(0)
@@ -452,7 +452,7 @@ func (s *Service) Issue(ctx context.Context, uid uuid.UUID, in IssueInput) (*Inv
 }
 
 // InvoiceNumber is also the EFT reference: short, no spaces or punctuation to mistype.
-func InvoiceNumber(seq int64) string { return fmt.Sprintf("MYB%06d", seq) }
+func InvoiceNumber(seq int64) string { return fmt.Sprintf("MMB%06d", seq) }
 
 // Cancel withdraws an unpaid invoice. A member cancels their own; an administrator any.
 func (s *Service) Cancel(ctx context.Context, q database.Querier, id uuid.UUID, owner *uuid.UUID) (*Invoice, error) {

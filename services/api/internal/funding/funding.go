@@ -145,7 +145,7 @@ func interestByID(ctx context.Context, q database.Querier, id uuid.UUID) (*Inter
 func events(ctx context.Context, q database.Querier, id uuid.UUID, console bool) ([]Event, error) {
 	// The business sees who at the business acted and that the funding team acted, not which
 	// member of the team.
-	name := `CASE WHEN e.actor_kind = 'business' THEN u.full_name ELSE 'Mind your Business funding team' END`
+	name := `CASE WHEN e.actor_kind = 'business' THEN u.full_name ELSE 'Mind my Business funding team' END`
 	if console {
 		name = `u.full_name`
 	}

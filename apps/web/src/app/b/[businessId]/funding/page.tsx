@@ -160,10 +160,10 @@ function InterestForm({ overview, businessId }: { overview: Schemas["FundingOver
           <fieldset className="grid gap-3 rounded-lg border p-4">
             <legend className="px-1 text-sm font-semibold">Your permissions</legend>
             <Tick id="consent_to_keep" checked={f.consent_to_keep} onChange={set("consent_to_keep")} error={err("consent_to_keep")}>
-              <span className="font-medium text-foreground">Required.</span> I allow Mind your Business to keep this information and contact me about funding. This is not an application, and nothing is sent to a funder.
+              <span className="font-medium text-foreground">Required.</span> I allow Mind my Business to keep this information and contact me about funding. This is not an application, and nothing is sent to a funder.
             </Tick>
             <Tick id="allow_review" checked={f.allow_review} onChange={set("allow_review")}>
-              <span className="font-medium text-foreground">Optional.</span> Let the Mind your Business funding team read a financial health summary taken now, to suggest suitable options. It stays inside Mind your Business, and withdrawing this deletes the summary.
+              <span className="font-medium text-foreground">Optional.</span> Let the Mind my Business funding team read a financial health summary taken now, to suggest suitable options. It stays inside Mind my Business, and withdrawing this deletes the summary.
             </Tick>
             <Tick id="funding_updates" checked={f.funding_updates} onChange={set("funding_updates")}>
               <span className="font-medium text-foreground">Optional.</span> Email me when funding opportunities that match become available.

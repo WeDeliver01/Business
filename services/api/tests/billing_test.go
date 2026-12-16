@@ -99,7 +99,7 @@ func TestMembershipTrialInvoiceAndPayment(t *testing.T) {
 
 	var inv invoiceOut
 	owner.Must(201, "POST", "/api/v1/me/billing/invoices", map[string]any{"kind": "monthly"}, &inv)
-	if inv.Status != "awaiting_payment" || inv.TotalCents != 9900 || inv.VATCents != 0 || inv.TaxInvoice || !strings.HasPrefix(inv.Reference, "MYB") || inv.Reference != inv.Number {
+	if inv.Status != "awaiting_payment" || inv.TotalCents != 9900 || inv.VATCents != 0 || inv.TaxInvoice || !strings.HasPrefix(inv.Reference, "MMB") || inv.Reference != inv.Number {
 		t.Fatalf("issued: %+v", inv)
 	}
 	if inv.BillToName != "Fynbos Bakery" {
@@ -313,7 +313,7 @@ func TestTaxInvoiceWithBankDetails(t *testing.T) {
 	env := testkit.NewWith(t, func(c *config.Config) {
 		c.Billing.SellerVATNumber = "4123456789"
 		c.Billing.BankName = "Test Bank"
-		c.Billing.BankAccountHolder = "Mind your Business"
+		c.Billing.BankAccountHolder = "Mind my Business"
 		c.Billing.BankAccountNumber = "62000000000"
 		c.Billing.BankBranchCode = "250655"
 		c.Billing.Email = "billing@example.co.za"

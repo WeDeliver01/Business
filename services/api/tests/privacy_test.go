@@ -96,8 +96,12 @@ func TestRegistrationRecordsAcknowledgements(t *testing.T) {
 		Versions []any  `json:"versions"`
 	}
 	c.Must(200, "GET", "/api/v1/legal/privacy_policy", nil, &doc)
-	if doc.Content == "" || strings.Contains(doc.Content, "{{") || len(doc.Versions) != 1 {
+	// 1.0 as first published, and 1.1 from the rename to Mind my Business (migration 00010).
+	if doc.Content == "" || strings.Contains(doc.Content, "{{") || len(doc.Versions) != 2 {
 		t.Fatalf("privacy policy not rendered: %d versions", len(doc.Versions))
+	}
+	if !strings.Contains(doc.Content, "Mind my Business") || strings.Contains(doc.Content, "Mind your Business") {
+		t.Fatal("privacy policy still names the platform Mind your Business")
 	}
 	// A stale version id is refused: the person must accept what is in force.
 	if got := c.Do("POST", "/api/v1/auth/register", map[string]any{"email": "stale@example.co.za", "password": "correct horse battery staple",
@@ -124,7 +128,7 @@ func TestRegistrationRecordsAcknowledgements(t *testing.T) {
 		t.Fatalf("records: %+v", recs.Data)
 	}
 	for _, r := range recs.Data {
-		if r.CollectionMethod != "registration" || (r.PurposeCode != "marketing" && (r.DocumentVersion == nil || *r.DocumentVersion != "1.0")) {
+		if r.CollectionMethod != "registration" || (r.PurposeCode != "marketing" && (r.DocumentVersion == nil || *r.DocumentVersion != "1.1")) {
 			t.Fatalf("record: %+v", r)
 		}
 	}
@@ -173,7 +177,7 @@ func TestMaterialPolicyUpdateWaitsForAcknowledgement(t *testing.T) {
 	owner := env.Signup("Policy Co", false)
 	admin := consoleAdmin(t, env, "io@example.co.za")
 
-	body := map[string]any{"document_type": "financial_intelligence_disclosure", "version": "1.1", "title": "Financial Intelligence and Funding Services Disclosure",
+	body := map[string]any{"document_type": "financial_intelligence_disclosure", "version": "2.0", "title": "Financial Intelligence and Funding Services Disclosure",
 		"summary": "Adds a named funding team.", "content": strings.Repeat("Updated disclosure wording for testing. ", 4), "material": true}
 	var draft struct {
 		ID string `json:"id"`
@@ -188,7 +192,7 @@ func TestMaterialPolicyUpdateWaitsForAcknowledgement(t *testing.T) {
 
 	var me accountPrivacy
 	owner.Must(200, "GET", "/api/v1/me/privacy", nil, &me)
-	if me.state("future_services_disclosure") != "superseded" || len(me.Pending) != 1 || me.Pending[0].Version != "1.1" {
+	if me.state("future_services_disclosure") != "superseded" || len(me.Pending) != 1 || me.Pending[0].Version != "2.0" {
 		t.Fatalf("after a material update: %s, pending %+v", me.state("future_services_disclosure"), me.Pending)
 	}
 	// /me carries the count, so the app shell shows the banner without another request.

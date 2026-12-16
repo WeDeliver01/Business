@@ -553,7 +553,7 @@ func (h *Handler) connect(w http.ResponseWriter, r *http.Request) {
 		var credHint, key *string
 		var hashBytes []byte
 		if in.Platform == "custom" {
-			k := "myb_" + crypto.Token(24)
+			k := "mmb_" + crypto.Token(24)
 			key = &k
 			hashBytes = crypto.Hash(k)
 			hh := "..." + k[len(k)-4:]
@@ -876,7 +876,7 @@ func (h *Handler) rotateKey(w http.ResponseWriter, r *http.Request) {
 		if before.Platform != "custom" || before.Status == "disconnected" {
 			return nil, httpx.Unprocessable("not_custom", "only a connected custom store has a push key")
 		}
-		k := "myb_" + crypto.Token(24)
+		k := "mmb_" + crypto.Token(24)
 		if _, err := tx.Exec(ctx, `UPDATE stores SET ingest_key_hash = $2, credential_hint = $3 WHERE id = $1`, id, crypto.Hash(k), "..."+k[len(k)-4:]); err != nil {
 			return nil, err
 		}

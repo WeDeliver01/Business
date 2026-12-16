@@ -4,7 +4,7 @@ Status: accepted
 
 ## Context
 
-Every screen so far belongs to one business. Running Mind your Business as a service needs a place outside any business: to see who has signed up and whose membership is running out, to match EFT payments to membership invoices (ADR 0014), and to help people who are locked out or need more time. Making the operator a member of every business would have shown them every set of books, which nobody signed up for.
+Every screen so far belongs to one business. Running Mind my Business as a service needs a place outside any business: to see who has signed up and whose membership is running out, to match EFT payments to membership invoices (ADR 0014), and to help people who are locked out or need more time. Making the operator a member of every business would have shown them every set of books, which nobody signed up for.
 
 ## Decision
 

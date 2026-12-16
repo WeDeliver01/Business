@@ -96,7 +96,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   } else if (me.error) {
     body = <ErrorNote error={me.error} />;
   } else if (!me.data?.platform_admin) {
-    body = <Gate title="Not available" body="The platform console is for the people who run Mind your Business. Your account is not a platform admin."
+    body = <Gate title="Not available" body="The platform console is for the people who run Mind my Business. Your account is not a platform admin."
       action={<Button asChild variant="secondary"><Link href="/businesses">Go to my businesses</Link></Button>} />;
   } else if (err?.code === "mfa_required") {
     body = <MfaGate />;

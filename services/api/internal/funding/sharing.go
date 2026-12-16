@@ -534,7 +534,7 @@ type PackageAgeing struct {
 func BuildPackage(ctx context.Context, q database.Querier, categories []string, asOf time.Time) (*Package, error) {
 	pkg := &Package{Schema: PackageSchema, GeneratedAt: time.Now().UTC(), AsOf: web.D(asOf), Categories: categories,
 		Verification: []string{
-			"Figures are calculated from records the business keeps in Mind your Business. They are not audited.",
+			"Figures are calculated from records the business keeps in Mind my Business. They are not audited.",
 			"Bank feeds are not available: bank statements are imported by the business, so no figure is bank connected.",
 			"Nothing in this package has been verified by an independent party.",
 		}}

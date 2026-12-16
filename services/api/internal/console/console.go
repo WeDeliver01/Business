@@ -1,4 +1,4 @@
-// Package console is the platform console: where the people who run Mind your Business see
+// Package console is the platform console: where the people who run Mind my Business see
 // every business and account, follow memberships, give support and (through the billing
 // package's admin routes, mounted beside these) record EFT payments.
 //
@@ -63,7 +63,7 @@ func (h *Handler) Gate(next http.Handler) http.Handler {
 			return
 		}
 		if !p.PlatformAdmin {
-			httpx.Fail(w, r, httpx.E(http.StatusForbidden, "not_platform_admin", "the platform console is for the people who run Mind your Business"))
+			httpx.Fail(w, r, httpx.E(http.StatusForbidden, "not_platform_admin", "the platform console is for the people who run Mind my Business"))
 			return
 		}
 		if !p.SecondFactor {
@@ -368,7 +368,7 @@ func (h *Handler) addMember(out http.ResponseWriter, r *http.Request) {
 		if err := record(ctx, tx, p, "member.invite", "invitation", iid.String(), &id, map[string]string{"email": in.Email, "role": in.Role}); err != nil {
 			return nil, err
 		}
-		invite = &[4]string{in.Email, d.Name, "Mind your Business support", token}
+		invite = &[4]string{in.Email, d.Name, "Mind my Business support", token}
 		d, err = loadBusiness(ctx, tx, id)
 		return &MemberResult{Outcome: "invited", Business: d}, err
 	})

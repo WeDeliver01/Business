@@ -825,7 +825,7 @@ func (s *Service) NotifyOpportunity(ctx context.Context, id uuid.UUID) (*NotifyR
 		e := mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + pp.Email + " because you asked for funding opportunity updates. Turn them off in Settings, Privacy and data permissions."}
 		e.Eyebrow = "Funding opportunities"
 		e.Title = o.Title
-		e.Lead = []string{"Hello " + pp.Name + ", a new funding opportunity is available in Mind your Business.", o.Description}
+		e.Lead = []string{"Hello " + pp.Name + ", a new funding opportunity is available in Mind my Business.", o.Description}
 		e.Body = []string{"Reading about an opportunity shares nothing about your business. Nothing is sent to a funder without your specific authorisation."}
 		e.Button = &mailer.Button{Label: "View funding opportunities", URL: s.cfg.PublicURL + "/funding"}
 		s.send(ctx, e.Message(pp.Email, "New funding opportunity available"))
