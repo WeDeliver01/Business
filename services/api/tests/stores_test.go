@@ -386,7 +386,7 @@ func TestCustomStorePush(t *testing.T) {
 
 	var st storeOut
 	c.Must(201, "POST", c.B("/stores"), map[string]any{"platform": "custom", "name": "bakkiebakes.co.za", "post_to_books": true, "track_stock": true}, &st)
-	if st.IngestKey == nil || !strings.HasPrefix(*st.IngestKey, "myb_") || st.IngestURL == nil || !strings.Contains(*st.IngestURL, c.Biz) {
+	if st.IngestKey == nil || !strings.HasPrefix(*st.IngestKey, "mmb_") || st.IngestURL == nil || !strings.Contains(*st.IngestURL, c.Biz) {
 		t.Fatalf("a custom store gets a push key and URL once: %+v", st)
 	}
 	push := func(key string, body any) (int, map[string]any) {
@@ -409,7 +409,7 @@ func TestCustomStorePush(t *testing.T) {
 		"items":    []map[string]any{{"name": "Koeksister box", "sku": "KB-6", "quantity": 3, "unit_price": "90.00", "total": "270.00"}}}
 	badOrder := map[string]any{"id": "A-2", "created_at": created, "status": "shipped", "total": "10"}
 
-	if code, _ := push("myb_wrong", map[string]any{"orders": []any{good}}); code != 401 {
+	if code, _ := push("mmb_wrong", map[string]any{"orders": []any{good}}); code != 401 {
 		t.Fatalf("a wrong key must be refused: %d", code)
 	}
 	code, out := push(*st.IngestKey, map[string]any{"orders": []any{good, badOrder}})

@@ -224,7 +224,7 @@ func (h *Handler) pushStore(w http.ResponseWriter, r *http.Request) (*storeRow, 
 		return nil, false
 	}
 	if st.Status == "paused" {
-		httpx.Fail(w, r, httpx.Conflict("paused", "this store is paused in Mind your Business; resume it to accept orders"))
+		httpx.Fail(w, r, httpx.Conflict("paused", "this store is paused in Mind my Business; resume it to accept orders"))
 		return nil, false
 	}
 	return st, true

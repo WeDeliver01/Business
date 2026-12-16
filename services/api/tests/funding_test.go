@@ -213,7 +213,7 @@ func TestFundingInterest(t *testing.T) {
 	wantCode(t, owner, "PATCH", owner.B("/funding/interests/"+in.ID), upd, 409, "not_editable")
 	owner.Must(200, "GET", owner.B("/funding/interests/"+in.ID), nil, &in)
 	for _, ev := range in.Events {
-		if ev.ActorKind == "platform" && (ev.ActorName == nil || *ev.ActorName != "Mind your Business funding team") {
+		if ev.ActorKind == "platform" && (ev.ActorName == nil || *ev.ActorName != "Mind my Business funding team") {
 			t.Fatalf("the business should see the team, not the person: %+v", ev)
 		}
 	}

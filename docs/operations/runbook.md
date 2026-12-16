@@ -1,6 +1,6 @@
 # Runbook
 
-How to run, deploy, back up, upgrade and troubleshoot Mind your Business.
+How to run, deploy, back up, upgrade and troubleshoot Mind my Business.
 
 ## Run it locally
 
@@ -61,7 +61,7 @@ The API reads its environment once at start-up (`internal/platform/config`). In 
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_USE_SSL` | | Object storage; the bucket is created on first start |
 | `MAX_UPLOAD_BYTES` | 20 MiB | Largest accepted upload |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `MAIL_FROM` | unset, `587` | Email relay. Unset: emails are logged (recipient and subject only) and not delivered |
-| `BILLING_SELLER_NAME` | `Mind your Business` | Who membership invoices are from |
+| `BILLING_SELLER_NAME` | `Mind my Business` | Who membership invoices are from |
 | `BILLING_SELLER_ADDRESS`, `BILLING_SELLER_REGISTRATION_NUMBER` | unset | Printed on membership invoices when set |
 | `BILLING_VAT_NUMBER` | unset | Set: membership invoices are tax invoices with 15% VAT included in the price |
 | `BILLING_BANK_NAME`, `BILLING_BANK_ACCOUNT_HOLDER`, `BILLING_BANK_ACCOUNT_NUMBER`, `BILLING_BANK_BRANCH_CODE`, `BILLING_BANK_ACCOUNT_TYPE` | unset | The account members pay into by EFT. Until the first four are set, members are told bank details are not set up yet |

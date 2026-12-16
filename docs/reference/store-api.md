@@ -1,6 +1,6 @@
 # Custom store push API
 
-A custom-built store sends its orders, and optionally its products, to Mind your Business. Connect the store under Business, Online stores, Connect a store, Custom-built store. The address and the push key are shown once. If the key is lost, use Replace key on the store's Connection tab; the old key stops working at once.
+A custom-built store sends its orders, and optionally its products, to Mind my Business. Connect the store under Business, Online stores, Connect a store, Custom-built store. The address and the push key are shown once. If the key is lost, use Replace key on the store's Connection tab; the old key stops working at once.
 
 ## Endpoints
 
@@ -47,7 +47,7 @@ Orders with a problem are listed in `problems` as `{"index", "id", "message"}` (
 |---|---|
 | 400 | Not valid JSON, or a field this page does not list. Unknown fields are refused so a typo is not silently ignored |
 | 401 | Missing or wrong key |
-| 409 | The store is paused in Mind your Business |
+| 409 | The store is paused in Mind my Business |
 | 422 | A field has the wrong type, or more than 200 orders or products in one request |
 | 429 | More than 120 requests a minute for this store. Wait for `Retry-After` |
 

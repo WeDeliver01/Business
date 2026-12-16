@@ -83,9 +83,9 @@ export function SectionTitle({ lead, rest, dark, className }: { lead: string; re
 /** The wordmark from the app shell, set on any background. */
 export function Wordmark({ dark, className }: { dark?: boolean; className?: string }) {
   return (
-    <span role="img" aria-label="Mind your Business"
+    <span role="img" aria-label="Mind my Business"
       className={cn("inline-flex items-baseline whitespace-nowrap text-[19px] font-medium tracking-[-0.02em]", dark ? "text-white" : "text-foreground", className)}>
-      <span aria-hidden>mind your <b className="font-extrabold">business</b></span>
+      <span aria-hidden>mind my <b className="font-extrabold">business</b></span>
       <span aria-hidden className={cn("ml-1 inline-block size-[7px] rounded-full border-[1.5px] bg-tertiary-fixed", dark ? "border-white" : "border-foreground")} />
     </span>
   );

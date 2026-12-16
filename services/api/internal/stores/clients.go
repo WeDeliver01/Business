@@ -236,7 +236,7 @@ func (c *wooClient) get(ctx context.Context, path string, q url.Values) ([]byte,
 			return nil, nil, err
 		}
 		req.Header.Set("Accept", "application/json")
-		req.Header.Set("User-Agent", "MindYourBusiness-StoreSync/1.0")
+		req.Header.Set("User-Agent", "MindMyBusiness-StoreSync/1.0")
 		if !c.query {
 			req.SetBasicAuth(c.creds.ConsumerKey, c.creds.ConsumerSecret)
 		}

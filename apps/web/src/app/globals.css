@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Mind your Business design tokens.
+ * Mind my Business design tokens.
  * Surfaces and ink follow the Stitch / Material 3 set: navy primary (#030813), warm sand tertiary
  * (#f5dfc4 / #d8c3a9 / #524531), neutral secondary. No gradients anywhere: depth comes from the
  * ambient shadows and hairline borders. Chart colours are a separate, validated set (see --series-*).

@@ -32,7 +32,7 @@ func (s *Service) billingLink() string { return s.cfg.PublicURL + "/billing" }
 
 // email starts an email with the parts every billing email shares.
 func (s *Service) email(to string) mailer.Email {
-	return mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + to + " about your Mind your Business membership."}
+	return mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + to + " about your Mind my Business membership."}
 }
 
 func kindLabel(kind string) string {
@@ -71,7 +71,7 @@ func (s *Service) sendIssued(ctx context.Context, inv *Invoice, replaced string)
 	e.Preheader = money.Format(inv.TotalCents) + " by EFT, with " + inv.Reference + " as the payment reference."
 	e.Eyebrow = "Invoice " + inv.Number
 	e.Title = "Your invoice is ready"
-	e.Lead = []string{"Hello " + inv.BillToName + ", here is your invoice for Mind your Business membership. Your membership is extended as soon as the payment is confirmed."}
+	e.Lead = []string{"Hello " + inv.BillToName + ", here is your invoice for Mind my Business membership. Your membership is extended as soon as the payment is confirmed."}
 	if replaced != "" {
 		e.Lead = append(e.Lead, "It replaces invoice "+replaced+", which has been cancelled.")
 	}
@@ -91,10 +91,10 @@ func (s *Service) sendIssued(ctx context.Context, inv *Invoice, replaced string)
 		e.Body = []string{noBank}
 	}
 	e.Button = &mailer.Button{Label: "View invoice", URL: s.billingLink()}
-	s.send(ctx, e.Message(inv.BillToEmail, "Invoice "+inv.Number+": Mind your Business membership"))
+	s.send(ctx, e.Message(inv.BillToEmail, "Invoice "+inv.Number+": Mind my Business membership"))
 
 	if to := s.cfg.Billing.Email; to != "" {
-		n := mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + to + ", the billing address for Mind your Business."}
+		n := mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + to + ", the billing address for Mind my Business."}
 		n.Preheader = inv.BillToName + " was invoiced " + money.Format(inv.TotalCents) + ". Record the EFT when it arrives."
 		n.Eyebrow = "Payments desk"
 		n.Title = "New invoice to collect"
@@ -121,7 +121,7 @@ func (s *Service) sendReceipt(ctx context.Context, inv *Invoice) {
 	rows := []mailer.Row{{Label: "Invoice", Value: inv.Number, Mono: true}, {Label: "For", Value: kindLabel(inv.Kind)}}
 	if inv.Kind == "lifetime" {
 		e.Preheader = "You now have lifetime access. There is nothing more to pay."
-		e.Lead = append(e.Lead, "You now have lifetime access to Mind your Business. There is nothing more to pay.")
+		e.Lead = append(e.Lead, "You now have lifetime access to Mind my Business. There is nothing more to pay.")
 		rows = append(rows, mailer.Row{Label: "Access", Value: "For life"})
 	} else if inv.PeriodEnd != nil {
 		e.Preheader = "Your membership is paid up to " + day(*inv.PeriodEnd) + "."
@@ -255,7 +255,7 @@ func (s *Service) reminder(kind string, d due) mailer.Message {
 		e.Title = subject
 		e.Preheader = "Your businesses are read-only until you pay. Nothing has been deleted."
 		e.Lead = []string{
-			"Hello " + d.Name + ", " + strings.ToLower(what[:1]) + what[1:] + " of Mind your Business ended on " + day(d.Ends) + ".",
+			"Hello " + d.Name + ", " + strings.ToLower(what[:1]) + what[1:] + " of Mind my Business ended on " + day(d.Ends) + ".",
 			"Your businesses are now read-only: everything is still there and can be viewed and exported, but nothing new can be recorded. Pay for membership to carry on where you left off.",
 		}
 	}

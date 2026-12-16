@@ -437,8 +437,8 @@ func (s *Service) ForgotPassword(ctx context.Context, email string) error {
 			},
 			Button: &mailer.Button{Label: "Choose a new password", URL: s.cfg.PublicURL + "/reset-password?token=" + tok, Fallback: true},
 			Note:   "If you did not ask for this, ignore this email. Your password has not changed, and it cannot be changed without this link.",
-			Footer: "Sent to " + email + " because a password reset was requested on Mind your Business.",
-		}.Message(email, "Reset your password for Mind your Business")
+			Footer: "Sent to " + email + " because a password reset was requested on Mind my Business.",
+		}.Message(email, "Reset your password for Mind my Business")
 		msg = &m
 		return nil
 	})
@@ -526,7 +526,7 @@ type MFASetup struct {
 }
 
 func (s *Service) SetupMFA(ctx context.Context, p *authz.Principal) (*MFASetup, error) {
-	key, err := totp.Generate(totp.GenerateOpts{Issuer: "Mind your Business", AccountName: p.Email})
+	key, err := totp.Generate(totp.GenerateOpts{Issuer: "Mind my Business", AccountName: p.Email})
 	if err != nil {
 		return nil, err
 	}

@@ -211,7 +211,7 @@ func (s *Service) SendNotices(ctx context.Context) (int, error) {
 		return 0, err
 	}
 	for _, n := range batch {
-		e := mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + n.Email + " about your Mind your Business account. This is a service message, sent whatever your marketing choices."}
+		e := mailer.Email{Site: s.cfg.PublicURL, Footer: "Sent to " + n.Email + " about your Mind my Business account. This is a service message, sent whatever your marketing choices."}
 		e.Eyebrow = n.Title + ", version " + n.Version
 		e.Title = "We have updated our " + n.Title
 		e.Lead = []string{"Hello " + n.Name + ", we have published a new version of our " + n.Title + ". You will be asked to read and acknowledge it the next time you sign in."}

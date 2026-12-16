@@ -13,12 +13,12 @@ func sample() Email {
 	return Email{
 		Site:      "https://business.example.co.za",
 		Preheader: "R 99.00 by EFT",
-		Eyebrow:   "Invoice MYB000123",
+		Eyebrow:   "Invoice MMB000123",
 		Title:     "Your invoice is ready",
 		Lead:      []string{"Hello <Thandi> & co, here is your invoice."},
 		Figure:    &Figure{Label: "Amount due", Value: "R 99.00", Caption: "Due by 13 December 2026"},
 		Panels: []Panel{{Title: "Pay by EFT", Rows: []Row{{Label: "Bank", Value: "Test Bank"}, {Label: "Account number", Value: "62000000000", Mono: true}},
-			Highlight: &Row{Label: "Payment reference", Value: "MYB000123"}, Note: "Use the reference exactly as shown."}},
+			Highlight: &Row{Label: "Payment reference", Value: "MMB000123"}, Note: "Use the reference exactly as shown."}},
 		Button: &Button{Label: "Accept invitation", URL: "https://business.example.co.za/accept-invite?token=abc.def", Fallback: true},
 		Note:   "If you did not ask for this, ignore this email.",
 		Footer: "Sent to thandi@example.co.za.",
@@ -26,8 +26,8 @@ func sample() Email {
 }
 
 func TestRenderCarriesTheSameWordsInBothParts(t *testing.T) {
-	html, text := sample().Render("Invoice MYB000123")
-	for _, want := range []string{"Your invoice is ready", "R 99.00", "62000000000", "MYB000123", "Use the reference exactly as shown.", "If you did not ask for this", "Sent to thandi@example.co.za."} {
+	html, text := sample().Render("Invoice MMB000123")
+	for _, want := range []string{"Your invoice is ready", "R 99.00", "62000000000", "MMB000123", "Use the reference exactly as shown.", "If you did not ask for this", "Sent to thandi@example.co.za."} {
 		if !strings.Contains(html, want) || !strings.Contains(text, want) {
 			t.Errorf("%q missing from a part", want)
 		}
@@ -51,9 +51,9 @@ func TestRenderCarriesTheSameWordsInBothParts(t *testing.T) {
 }
 
 func TestComposeSendsTextAndHTMLAsAlternatives(t *testing.T) {
-	from := &mail.Address{Name: "Mind your Business", Address: "no-reply@example.co.za"}
+	from := &mail.Address{Name: "Mind my Business", Address: "no-reply@example.co.za"}
 	to := &mail.Address{Address: "thandi@example.co.za"}
-	raw := string(compose(from, to, sample().Message(to.Address, "Invoice MYB000123")))
+	raw := string(compose(from, to, sample().Message(to.Address, "Invoice MMB000123")))
 	for _, line := range strings.Split(raw, "\r\n") {
 		if len(line) > 998 {
 			t.Fatalf("line of %d bytes breaks the SMTP limit", len(line))

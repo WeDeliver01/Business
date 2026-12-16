@@ -22,7 +22,7 @@ test("connect a custom store, push an order and see it recorded", async ({ page 
   await expect(keys).toBeVisible();
   const url = (await keys.locator("code").nth(0).textContent())!.trim();
   const key = (await keys.locator("code").nth(1).textContent())!.trim();
-  expect(key).toMatch(/^myb_/);
+  expect(key).toMatch(/^mmb_/);
   expect(url).toMatch(/\/businesses\/[0-9a-f-]{36}\/stores\/[0-9a-f-]{36}\/ingest\/orders$/);
 
   const today = new Date().toISOString().slice(0, 10);
@@ -32,7 +32,7 @@ test("connect a custom store, push an order and see it recorded", async ({ page 
     items: [{ name: "Rooibos tin", sku: `RB-${n}`, quantity: 2, unit_price: "575.00", total: "1150.00" }],
   };
   const push = (k: string) => page.request.post(new URL(url).pathname, { headers: { Authorization: `Bearer ${k}` }, data: { orders: [order] } });
-  expect((await push("myb_wrong")).status()).toBe(401);
+  expect((await push("mmb_wrong")).status()).toBe(401);
   const res = await push(key);
   expect(res.status()).toBe(200);
   expect(await res.json()).toMatchObject({ received: 1, saved: 1, new: 1, entries_posted: 1 });

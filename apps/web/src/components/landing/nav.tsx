@@ -57,7 +57,7 @@ export function LandingNav() {
     <header className={cn("fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-200",
       scrolled || mobile ? "bg-white/95 shadow-[0_1px_0_rgb(3_8_19/0.06)] supports-[backdrop-filter]:bg-white/85 supports-[backdrop-filter]:backdrop-blur" : "bg-transparent")}>
       <nav aria-label="Main" className="relative mx-auto flex h-[68px] max-w-[1112px] items-center px-4 sm:px-8">
-        <Link href="/" aria-label="Mind your Business home" className="mr-8"><Wordmark /></Link>
+        <Link href="/" aria-label="Mind my Business home" className="mr-8"><Wordmark /></Link>
 
         <ul className="hidden items-center lg:flex" onMouseLeave={hide}>
           {menus.map((m) => (

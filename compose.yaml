@@ -1,4 +1,4 @@
-# Mind your Business: the whole platform on one machine.
+# Mind my Business: the whole platform on one machine.
 #   cp .env.example .env   # then replace every secret (see docs/operations/runbook.md)
 #   docker compose up -d --build
 #   open http://localhost:3000
@@ -81,9 +81,9 @@ services:
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      MAIL_FROM: ${MAIL_FROM:-Mind your Business <no-reply@localhost>}
+      MAIL_FROM: ${MAIL_FROM:-Mind my Business <no-reply@localhost>}
       # Membership billing (see .env.example).
-      BILLING_SELLER_NAME: ${BILLING_SELLER_NAME:-Mind your Business}
+      BILLING_SELLER_NAME: ${BILLING_SELLER_NAME:-Mind my Business}
       BILLING_SELLER_ADDRESS: ${BILLING_SELLER_ADDRESS:-}
       BILLING_SELLER_REGISTRATION_NUMBER: ${BILLING_SELLER_REGISTRATION_NUMBER:-}
       BILLING_VAT_NUMBER: ${BILLING_VAT_NUMBER:-}

@@ -142,11 +142,11 @@ func Load() (Config, error) {
 		SMTPPort:          num("SMTP_PORT", 587),
 		SMTPUsername:      os.Getenv("SMTP_USERNAME"),
 		SMTPPassword:      os.Getenv("SMTP_PASSWORD"),
-		MailFrom:          get("MAIL_FROM", "Mind your Business <no-reply@localhost>"),
+		MailFrom:          get("MAIL_FROM", "Mind my Business <no-reply@localhost>"),
 		StoreSyncInterval: dur("STORE_SYNC_INTERVAL", 15*time.Minute),
 	}
 	c.Billing = Billing{
-		SellerName:        get("BILLING_SELLER_NAME", "Mind your Business"),
+		SellerName:        get("BILLING_SELLER_NAME", "Mind my Business"),
 		SellerAddress:     os.Getenv("BILLING_SELLER_ADDRESS"),
 		SellerRegNumber:   os.Getenv("BILLING_SELLER_REGISTRATION_NUMBER"),
 		SellerVATNumber:   os.Getenv("BILLING_VAT_NUMBER"),
