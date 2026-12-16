@@ -472,8 +472,6 @@ function PriceCard({ label, price, unit, text, featured }: { label: string; pric
 
 function Footer() {
   const cols: [string, [string, string][]][] = [
-    ["Business", businessAreas.map((x) => [x.title, areaHref(x)] as [string, string])],
-    ["Finance", financeAreas.map((x) => [x.title, areaHref(x)] as [string, string])],
     ["Solutions", roleLinks.map((r) => [r.title, roleHref(r.slug)] as [string, string])],
     ["Platform", [["Pricing", "#pricing"], ["Made for South Africa", "#south-africa"], ...developerLinks.map((d) => [d.title, d.href] as [string, string])]],
     ["Account", [["Sign in", "/login"], ["Create an account", "/register"], ["Forgot password", "/forgot-password"]]],
@@ -481,7 +479,7 @@ function Footer() {
   return (
     <footer className="border-t bg-background">
       <Container className="py-16">
-        <div className="grid gap-10 md:grid-cols-[minmax(0,2fr)_repeat(5,minmax(0,1fr))]">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
           <div>
             <Wordmark />
             <p className="mt-4 max-w-[240px] text-sm leading-relaxed text-muted-foreground">The financial operating system for small and medium businesses.</p>
