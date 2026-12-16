@@ -26,11 +26,11 @@ export function Frame({ className, children, title }: { className?: string; chil
   );
 }
 
-function Tile({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "good" | "warning" }) {
+function Tile({ label, value, note, tone, className }: { label: string; value: string; note?: string; tone?: "good" | "warning"; className?: string }) {
   return (
-    <div className="rounded-lg border p-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{label}</p>
-      <p className="tabular mt-1 text-[17px] font-semibold tracking-[-0.02em]">{value}</p>
+    <div className={cn("@container min-w-0 rounded-lg border p-3", className)}>
+      <p className="text-[clamp(8.5px,7.5cqi,10px)] font-bold uppercase tracking-[0.08em] text-muted-foreground">{label}</p>
+      <p className="tabular mt-1 whitespace-nowrap text-[clamp(12px,13cqi,17px)] font-semibold tracking-[-0.02em]">{value}</p>
       {note && <p className={cn("mt-0.5 text-[10.5px] font-semibold", tone === "good" ? "text-good" : tone === "warning" ? "text-warning" : "text-muted-foreground")}>{note}</p>}
     </div>
   );
@@ -50,11 +50,13 @@ export function DashboardMock() {
           </div>
           <span className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold">This month <ChevronDown className="size-3" /></span>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <Tile label="Cash in bank" value={R(412860.2)} note="Opens the bank ledger" />
-          <Tile label="Cash runway" value="7.4 months" note="Above 3 months" tone="good" />
-          <Tile label="Owed to you" value={R(96410)} note={`${R(21300)} overdue`} tone="warning" />
-          <Tile label="VAT owed" value={R(18233.4)} note="Opens the VAT ledger" />
+        <div className="@container">
+          <div className="grid grid-cols-2 gap-2.5 @[34rem]:grid-cols-4">
+            <Tile label="Cash in bank" value={R(412860.2)} note="Opens the bank ledger" />
+            <Tile label="Cash runway" value="7.4 months" note="Above 3 months" tone="good" />
+            <Tile label="Owed to you" value={R(96410)} note={`${R(21300)} overdue`} tone="warning" />
+            <Tile label="VAT owed" value={R(18233.4)} note="Opens the VAT ledger" />
+          </div>
         </div>
         <div className="rounded-lg border p-3">
           <div className="flex items-baseline justify-between">
@@ -283,10 +285,12 @@ export function StoresMock() {
         <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">WooCommerce</span>
         <span className="ml-auto inline-flex items-center gap-1 text-[10.5px] text-good"><span className="size-1.5 rounded-full bg-good-mark" />Read 4 minutes ago</span>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <Tile label="Sales this month" value={R(18975)} />
-        <Tile label="Orders" value="33" />
-        <Tile label="Awaiting payment" value="2" />
+      <div className="@container mt-3">
+        <div className="grid grid-cols-2 gap-2 @[26rem]:grid-cols-3">
+          <Tile label="Sales this month" value={R(18975)} className="col-span-2 @[26rem]:col-span-1" />
+          <Tile label="Orders" value="33" />
+          <Tile label="Awaiting payment" value="2" />
+        </div>
       </div>
       <div className="mt-3 flex h-16 items-end gap-[3px]" aria-hidden>
         {daily.map((v, i) => <div key={i} className="bar-grow flex-1 rounded-t-[2px] bg-series-3" style={{ height: `${(v / 14) * 100}%`, animationDelay: `${i * 20}ms` }} />)}

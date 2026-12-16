@@ -55,9 +55,10 @@ function Hero() {
             </div>
             <p className="mt-4 text-sm text-on-tertiary-fixed-variant">14 days free with everything. Then R99 a month, or R1999 once.</p>
           </div>
-          <div className="relative hidden pt-2 sm:block lg:-mr-24 lg:pt-6">
+          <div className="relative hidden pt-2 sm:block lg:pt-6 xl:-mr-24">
             <div className="hero-float"><DashboardMock /></div>
-            <ReadinessMock className="hero-float-late absolute -bottom-16 -left-6 lg:-left-12" />
+            {/* Hangs below the dashboard, overlapping only its bottom padding, so no text sits under it. */}
+            <ReadinessMock className="hero-float-late absolute -left-6 top-[calc(100%-12px)] lg:left-6" />
           </div>
         </div>
       </Container>
