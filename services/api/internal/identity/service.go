@@ -498,7 +498,7 @@ func (s *Service) ResetPassword(ctx context.Context, in ResetInput) error {
 type CurrentUser struct {
 	User
 	// PolicyUpdatesPending counts current legal documents the person has not acknowledged.
-	PolicyUpdatesPending int               `json:"policy_updates_pending"`
+	PolicyUpdatesPending int              `json:"policy_updates_pending"`
 	Features             privacy.Features `json:"features"`
 }
 
