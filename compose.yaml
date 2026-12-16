@@ -125,7 +125,13 @@ services:
     depends_on:
       web: { condition: service_healthy }
     environment:
-      DOMAIN: ${DOMAIN:?set DOMAIN in .env for the https profile}
+      DOMAIN: ${DOMAIN:-}
+    # The DOMAIN check runs here, not as ${DOMAIN:?} above: compose interpolates every service,
+    # profile or not, so that form stopped every compose command on a host without DOMAIN.
+    entrypoint:
+      - sh
+      - -c
+      - ': "$${DOMAIN:?set DOMAIN in .env for the https profile}"; exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile'
     ports:
       - "80:80"
       - "443:443"
