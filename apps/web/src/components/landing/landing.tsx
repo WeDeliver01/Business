@@ -37,7 +37,7 @@ export function Landing() {
 
 function Hero() {
   return (
-    <section className="relative pb-[300px] pt-[112px] sm:pb-[320px] lg:min-h-[980px] lg:pb-40 lg:pt-[148px]">
+    <section className="relative pb-[calc(152px+21.3vw)] pt-[112px] sm:pb-[320px] lg:min-h-[980px] lg:pb-40 lg:pt-[148px]">
       <HeroRibbons />
       <Container guides={false}>
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
