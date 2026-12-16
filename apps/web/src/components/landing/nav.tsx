@@ -103,6 +103,7 @@ export function LandingNav() {
 
       {mobile && (
         <div className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t bg-white px-4 pb-8 pt-4 sm:px-8 lg:hidden">
+          <Pill href="/register" className="mb-2 h-14 w-full justify-center text-[17px]">Start free trial</Pill>
           {menus.map((m) => (
             <div key={m.label} className="border-b py-4">
               <p className="label-caps mb-2 text-[11px] text-muted-foreground">{m.label}</p>
@@ -118,8 +119,7 @@ export function LandingNav() {
             </div>
           ))}
           <a href="#pricing" onClick={() => setMobile(false)} className="block border-b py-4 text-[15px] font-semibold">Pricing</a>
-          <div className="mt-6 flex flex-wrap items-center gap-5">
-            <Pill href="/register">Start free trial</Pill>
+          <div className="mt-6">
             <ArrowLink href="/login" className="text-foreground">Sign in</ArrowLink>
           </div>
         </div>
